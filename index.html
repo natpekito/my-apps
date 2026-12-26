@@ -1892,7 +1892,7 @@ function buildSunday() {
   const todayDateKey = todayKey();
   const override = state.workoutOverride[todayDateKey];
   if (state.activeDay === 'Sunday' && override && override !== 'Sunday') {
-    return buildWorkoutDay('Sunday');
+    return buildWorkoutDay(override);
   }
 
   const s = PLAN.Sunday;
@@ -3310,3 +3310,4 @@ const FRONT_ZONES = [
     d: 'M84,88 C88,84 94,83 100,83 C106,83 112,84 116,88 C112,92 106,94 100,94 C94,94 88,92 84,88 Z' },
   { id: 'front-delts', muscles: ['Front Delts','Side Delts','Shoulders'],
     d: 'M76,88 C72,90 68,94 68,100 C68,106 70,112 73,116 C76,112 78,106 79,100 C80,95 78,91 76,88 Z M124,88 C128,91 132,95 132,100 C132,106 130,112 127,116 C124,110 122,104 121,100 C120,95 122,91 
+
