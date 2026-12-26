@@ -1,0 +1,3312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Workout" />
+<title>Workout Tracker</title>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Workout Tracker&quot;,&quot;short_name&quot;:&quot;Workout&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230d0d12&quot;,&quot;theme_color&quot;:&quot;%230d0d12&quot;,&quot;start_url&quot;:&quot;.&quot;}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d0d12; color: #fff; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  input, textarea, button { font-family: 'DM Sans', sans-serif; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+  a { text-decoration: none; color: inherit; }
+
+  #app { min-height: 100vh; padding-bottom: 80px; }
+
+  /* Header */
+  .header { padding: 30px 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .header-eyebrow { font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 4px; }
+  .header-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; line-height: 1; color: #fff; }
+  .header-sub { margin-top: 5px; font-size: 12px; color: rgba(255,255,255,0.35); }
+  .save-badge { margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); border-radius: 20px; padding: 3px 10px; }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+  .save-label { font-size: 10px; color: #22c55e; }
+  .today-banner { margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; border-radius: 14px; padding: 10px 16px; cursor: pointer; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .tab-btn { flex: 1; padding: 13px 0; border: none; cursor: pointer; background: transparent; color: rgba(255,255,255,0.3); font-weight: 400; font-size: 13px; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab-btn.active { color: #fff; font-weight: 700; border-bottom-color: #fff; }
+
+  /* Day pills */
+  .day-pills { display: flex; overflow-x: auto; gap: 8px; padding: 16px 0 16px; scrollbar-width: none; }
+  .day-pills::-webkit-scrollbar { display: none; }
+  .day-pill { flex-shrink: 0; padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: rgba(255,255,255,0.45); font-weight: 500; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .day-pill.active { border: none; color: #fff; font-weight: 700; }
+
+  /* Content */
+  .content { padding: 18px 20px 0; }
+
+  /* Day header */
+  .day-header { border-radius: 20px; padding: 18px 16px; margin-bottom: 14px; }
+  .day-header-inner { display: flex; align-items: center; gap: 12px; }
+  .day-emoji { font-size: 30px; }
+  .day-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1.5px; }
+  .day-focus { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .day-badges { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .badge { border-radius: 10px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+  .badge-time { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 600; }
+
+  /* Buttons */
+  .complete-btn { margin-top: 14px; width: 100%; padding: 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .complete-btn.done { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: #22c55e; }
+  .reset-btn { margin-top: 8px; width: 100%; padding: 9px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.3); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .reset-btn.confirm { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #ef4444; }
+
+  /* Video card */
+  .video-card { display: flex; align-items: center; gap: 14px; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .video-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+  .video-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+  .video-title { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .video-meta { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 3px; }
+  .video-arrow { color: rgba(255,255,255,0.2); font-size: 16px; flex-shrink: 0; margin-left: auto; }
+
+  /* Exercise card */
+  .exercise-card { border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; transition: all 0.2s; }
+  .exercise-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .exercise-name-row { display: flex; align-items: center; gap: 7px; }
+  .exercise-name { color: #fff; font-weight: 600; font-size: 14px; }
+  .ex-badge-done { font-size: 11px; color: #22c55e; }
+  .ex-badge-progress { font-size: 11px; }
+  .exercise-tags { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .tag-muted { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4); font-weight: 400; }
+  .chevron { color: rgba(255,255,255,0.3); font-size: 14px; margin-left: 8px; }
+
+  /* Set logger */
+  .sets-container { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .set-row { display: flex; align-items: center; gap: 10px; }
+  .set-check { width: 26px; height: 26px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 13px; font-weight: 700; color: #fff; }
+  .set-check.checked { background: #22c55e; border-color: #22c55e; }
+  .set-label { color: rgba(255,255,255,0.4); font-size: 12px; width: 42px; flex-shrink: 0; }
+  .set-input { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-size: 12px; padding: 4px 8px; width: 100%; outline: none; }
+  .set-input-group { display: flex; gap: 6px; flex: 1; align-items: center; }
+  .set-input-small { width: 60px; flex-shrink: 0; }
+  .set-input-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 2px; }
+  .reps-controls { display: flex; flex-direction: column; gap: 2px; margin-left: -4px; }
+  .reps-arrow { width: 24px; height: 18px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; color: rgba(255,255,255,0.6); font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .reps-arrow:active { background: rgba(255,255,255,0.15); }
+  .weight-quick-select { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
+  .weight-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; color: rgba(255,255,255,0.6); font-size: 11px; font-weight: 600; padding: 4px 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .weight-btn:hover { background: rgba(255,255,255,0.15); }
+  .weight-btn.active { background: #FF6B35; border-color: #FF6B35; color: #fff; }
+  .weight-override-btn { width: 20px; height: 20px; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; margin-left: 4px; }
+  .weight-override-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+  .set-weight-picker { display: none; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
+  .set-weight-picker.open { display: flex; }
+  .set-weight-picker .weight-btn { font-size: 10px; padding: 3px 6px; }
+
+  /* Notes */
+  .notes-label { font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 8px; margin-top: 16px; }
+  .notes-area { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; font-size: 13px; padding: 12px 14px; outline: none; resize: none; }
+
+  /* Tips */
+  .tips-card { margin-top: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px 16px; }
+  .tips-title { font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 10px; }
+  .tips-text { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.9; }
+  .tips-text b { color: #fff; font-weight: 600; }
+
+  /* Calendar */
+  .calendar-wrap { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 18px 16px; margin-bottom: 20px; }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .cal-nav-btn { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 22px; cursor: pointer; padding: 4px 10px; line-height: 1; }
+  .cal-month { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-day-label { text-align: center; font-size: 9px; color: rgba(255,255,255,0.22); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 0 6px; }
+  .cal-cell { aspect-ratio: 1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border: 1px solid transparent; cursor: pointer; }
+  .cal-num { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.6); }
+  .cal-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; }
+  .cal-check { font-size: 7px; position: absolute; top: 2px; right: 3px; }
+  .cal-legend { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .legend-label { font-size: 10px; color: rgba(255,255,255,0.35); }
+
+  /* Streak */
+  .streak-row { display: flex; gap: 10px; margin-top: 14px; }
+  .streak-box { flex: 1; background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px; text-align: center; }
+  .streak-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+  .streak-lbl { font-size: 10px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Sunday */
+  .stretch-section { margin-bottom: 20px; }
+  .stretch-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .stretch-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .stretch-section-dur { font-size: 11px; color: rgba(255,255,255,0.3); }
+  .stretch-move { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .stretch-name { color: #fff; font-weight: 500; font-size: 14px; }
+  .stretch-hold { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; flex-shrink: 0; margin-left: 10px; }
+
+  /* Rest timer */
+  #rest-timer-overlay { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 999; background: #1a1a24; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); min-width: 240px; }
+  #rest-timer-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+  #rest-timer-count { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; }
+  #rest-timer-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.1); margin-top: 4px; }
+  #rest-timer-bar-fill { height: 3px; border-radius: 2px; transition: width 1s linear; }
+  #rest-timer-skip { background: rgba(255,255,255,0.08); border: none; border-radius: 10px; color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 600; padding: 6px 12px; cursor: pointer; flex-shrink: 0; font-family: 'DM Sans', sans-serif; }
+
+  /* Session timer */
+  #session-timer { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 12px; margin-top: 8px; }
+  #session-timer-dot { width: 6px; height: 6px; border-radius: 50%; }
+  #session-timer-val { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.6); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* PR badge */
+  .pr-badge { display: inline-flex; align-items: center; gap: 3px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 2px 7px; font-size: 10px; font-weight: 700; color: #F59E0B; margin-left: 6px; }
+
+  /* Stretch timer btn */
+  .stretch-timer-btn { background: rgba(96,184,255,0.12); border: 1px solid rgba(96,184,255,0.25); border-radius: 10px; color: #60B8FF; font-size: 11px; font-weight: 600; padding: 5px 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; flex-shrink: 0; transition: all 0.2s; }
+  .stretch-timer-btn.running { background: rgba(96,184,255,0.25); }
+  .stretch-timer-btn.done { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.4); color: #22c55e; }
+
+  /* Guided stretch overlay */
+  #guided-stretch-overlay { position: fixed; inset: 0; z-index: 2000; background: #0d0d14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  #guided-stretch-overlay.hidden { display: none; }
+  .gs-progress-bar-track { width: 100%; max-width: 360px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-bottom: 8px; }
+  .gs-progress-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s linear; }
+  .gs-step { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 28px; }
+  .gs-name { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: #fff; text-align: center; margin-bottom: 10px; line-height: 1.1; }
+  .gs-cue { font-size: 13px; color: rgba(255,255,255,0.55); text-align: center; max-width: 320px; line-height: 1.6; margin-bottom: 32px; }
+  .gs-ring { position: relative; width: 160px; height: 160px; margin-bottom: 32px; }
+  .gs-ring svg { transform: rotate(-90deg); }
+  .gs-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 56px; color: #fff; }
+  .gs-side-label { font-size: 12px; color: rgba(255,255,255,0.4); text-align: center; margin-top: -24px; margin-bottom: 32px; }
+  .gs-btn-row { display: flex; gap: 12px; margin-bottom: 20px; }
+  .gs-btn { padding: 12px 28px; border-radius: 14px; font-size: 14px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: all 0.2s; }
+  .gs-btn-primary { background: #fff; color: #0d0d14; }
+  .gs-btn-secondary { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.12); }
+  .gs-btn-skip { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; padding: 9px 20px; }
+  .gs-done-screen { text-align: center; }
+  .gs-done-icon { font-size: 64px; margin-bottom: 16px; }
+  .gs-done-title { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: #22c55e; margin-bottom: 8px; }
+  .gs-done-sub { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 32px; }
+
+  /* Heatmap */
+  .heatmap-body { position: relative; width: 160px; height: 280px; margin: 0 auto; }
+  .heatmap-zone { position: absolute; border-radius: 6px; cursor: default; transition: opacity 0.3s; }
+  .prev-weight-hint { font-size: 10px; color: rgba(255,255,255,0.28); font-style: italic; margin-left: 4px; }
+
+  /* Muscle Modal */
+  #muscle-modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  #muscle-modal-overlay.open { opacity: 1; pointer-events: all; }
+  #muscle-modal {
+    width: 100%; max-width: 480px;
+    background: #14141e; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px 24px 0 0; padding: 0 0 32px;
+    transform: translateY(40px); transition: transform 0.3s cubic-bezier(.22,1,.36,1);
+    max-height: 90vh; overflow-y: auto; position: relative;
+  }
+  #muscle-modal-overlay.open #muscle-modal { transform: translateY(0); }
+  .muscle-modal-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); margin: 12px auto 0; }
+  .muscle-modal-header { padding: 16px 20px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .muscle-modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; }
+  .muscle-modal-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+  .muscle-modal-close { position: absolute; top: 14px; right: 18px; background: rgba(255,255,255,0.08); border: none; color: rgba(255,255,255,0.5); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; }
+  .muscle-figure-wrap { display: flex; gap: 12px; justify-content: center; padding: 20px 16px 10px; }
+  .muscle-figure-wrap svg { width: 120px; height: auto; }
+  .muscle-group-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin: 3px; }
+  .muscle-primary-chip { background: rgba(255,107,53,0.2); border: 1px solid rgba(255,107,53,0.5); color: #FF6B35; }
+  .muscle-secondary-chip { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.45); }
+  .muscle-section-label { font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin: 12px 0 6px; }
+  .tag-target { cursor: pointer; transition: opacity 0.15s; }
+  .tag-target:hover { opacity: 0.75; }
+
+  /* Completion Summary Modal */
+  #completion-modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  #completion-modal-overlay.open { opacity: 1; pointer-events: all; }
+  #completion-modal { width: 90%; max-width: 380px; max-height: 85vh; overflow-y: auto; background: #14141e; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 24px; transform: scale(0.9); transition: transform 0.3s cubic-bezier(.22,1,.36,1); }
+  #completion-modal-overlay.open #completion-modal { transform: scale(1); }
+  .completion-emoji { font-size: 48px; text-align: center; margin-bottom: 12px; }
+  .completion-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; text-align: center; margin-bottom: 8px; }
+  .completion-subtitle { font-size: 13px; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 20px; }
+  .completion-stat { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 8px; }
+  .completion-stat-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .completion-stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; }
+  .completion-close-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg, #FF6B35, #F59E0B); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 16px; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .completion-close-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.4); }
+
+  /* Today's Stats Card */
+  .today-stats-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .today-stats-row { display: flex; gap: 10px; }
+  .today-stat-box { flex: 1; text-align: center; }
+  .today-stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+  .today-stat-label { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* Exercise Quick Actions */
+  .exercise-quick-actions { display: flex; gap: 6px; margin-left: auto; }
+  .quick-action-btn { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .quick-action-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); transform: translateY(-1px); }
+  .quick-action-btn:active { transform: translateY(0); }
+
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @keyframes timerFlash { 0% { opacity:0; transform:scale(0.95); } 100% { opacity:1; transform:scale(1); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Muscle Heatmap Modal -->
+<div id="muscle-modal-overlay" onclick="closeMuscleModal(event)">
+  <div id="muscle-modal">
+    <div class="muscle-modal-handle"></div>
+    <div class="muscle-modal-header">
+      <div class="muscle-modal-title" id="muscle-modal-title">MUSCLE MAP</div>
+      <div class="muscle-modal-sub" id="muscle-modal-sub"></div>
+      <button class="muscle-modal-close" onclick="closeMuscleModal()">✕</button>
+    </div>
+    <div id="muscle-modal-body"></div>
+  </div>
+</div>
+
+<!-- Completion Summary Modal -->
+<div id="completion-modal-overlay" onclick="closeCompletionModal(event)">
+  <div id="completion-modal">
+    <div class="completion-emoji" id="completion-emoji">🎉</div>
+    <div class="completion-title" id="completion-title">SESSION COMPLETE!</div>
+    <div class="completion-subtitle" id="completion-subtitle">Great work today</div>
+    <div id="completion-stats"></div>
+    <button class="completion-close-btn" onclick="closeCompletionModal()">Continue</button>
+  </div>
+</div>
+
+<div id="chart-modal-overlay" onclick="closeChartModal(event)" style="position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s">
+  <div id="chart-modal" style="width:92%;max-width:380px;background:#14141e;border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:22px;transform:scale(0.9);transition:transform 0.3s cubic-bezier(.22,1,.36,1)">
+    <div id="chart-modal-content"></div>
+    <button onclick="closeChartModal()" style="width:100%;margin-top:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;padding:12px;cursor:pointer;font-family:'DM Sans',sans-serif">Close</button>
+  </div>
+</div>
+
+<div id="day-detail-overlay" onclick="closeDayDetail(event)" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s">
+  <div id="day-detail-modal" style="width:90%;max-width:380px;max-height:80vh;overflow-y:auto;background:#14141e;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:24px;transform:scale(0.9);transition:transform 0.3s cubic-bezier(.22,1,.36,1)">
+    <div id="day-detail-content"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button id="day-detail-unmark" style="flex:1;padding:12px;border-radius:12px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#ef4444;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Unmark</button>
+      <button onclick="closeDayDetail()" style="flex:2;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'natalia-workout-completed-dates';
+const SET_LOGS_KEY = 'natalia-set-logs';
+const OVERRIDE_KEY = 'natalia-workout-override';
+const PR_KEY = 'natalia-prs';
+const PREV_WEIGHTS_KEY = 'natalia-prev-weights';
+const SESSION_START_KEY = 'natalia-session-start';
+const SESSION_DURATIONS_KEY = 'natalia-session-durations';
+const SESSION_NOTES_KEY = 'natalia-session-notes';
+const VOLUME_KEY = 'natalia-volume';
+const REPS_KEY = 'natalia-reps';
+const PROG_PB_KEY = 'natalia-prog-pbs';
+const COMPLETED_EX_KEY = 'natalia-completed-exercises';
+const WEIGHT_FEEL_KEY = 'natalia-weight-feel';
+const WEIGHT_HISTORY_KEY = 'natalia-weight-history';
+const WEEKLY_GOAL_KEY = 'natalia-weekly-goal';
+const BODYWEIGHT_KEY  = 'natalia-bodyweight';
+
+const PROGRESSION_START = new Date('2026-05-22');
+const PIKE_PROGRESSION_START = new Date('2026-06-29');
+
+const PULLUP_PHASES = [
+  {
+    phase: 1, weeks: '1–2', label: 'Dead Hangs & Scapular Pulls',
+    color: '#60B8FF',
+    why: 'Before you can pull yourself up, your hands, wrists, and shoulder joints need to get used to supporting your full bodyweight. This phase builds grip strength and teaches your shoulder blades to move correctly.',
+    exercises: [
+      { name: 'Dead Hang', sets: '3', reps: '20–30 sec',
+        note: 'Jump up and grip the bar with both hands slightly wider than shoulder-width. Let your body hang completely — arms straight, feet off the floor.' },
+      { name: 'Scapular Pull-ups', sets: '3', reps: '5–8 reps',
+        note: 'Start from a dead hang. Without bending your elbows, squeeze your shoulder blades down and together.' },
+      { name: 'Band-Assisted Negative Pull-ups', sets: '3', reps: '3–5 slow negatives',
+        note: 'Loop a resistance band over the bar and step or kneel in it for support. Lower yourself as slowly as possible.' },
+    ],
+    tip: 'Build grip strength and shoulder stability. Focus on scapular control.'
+  },
+  {
+    phase: 2, weeks: '3–4', label: 'Eccentric Pull-ups & Flexed Hangs',
+    color: '#A78BFA',
+    why: 'This phase focuses on holding your bodyweight at the top and controlling the descent.',
+    exercises: [
+      { name: 'Flexed Arm Hang', sets: '3', reps: '10–20 sec hold',
+        note: 'Use a box or jump to get your chin above the bar and hold that position.' },
+      { name: 'Slow Negative Pull-ups', sets: '3', reps: '5 reps (8 sec down)',
+        note: 'Lower yourself as slowly as humanly possible — count to 8 in your head.' },
+      { name: 'Band-Assisted Pull-ups', sets: '3', reps: '5–8 reps',
+        note: 'Pull from a dead hang all the way up until your chin clears the bar.' },
+    ],
+    tip: 'Eccentric strength builds fast. Your first full pull-up is very close after this phase.'
+  },
+  {
+    phase: 3, weeks: '5–6', label: 'First Full Pull-up Attempts',
+    color: '#34D399',
+    why: 'Time to try the real thing. The goal here is neural patterning: training your brain and muscles to coordinate the movement.',
+    exercises: [
+      { name: 'Full Pull-up Attempts', sets: '3–5', reps: 'Max reps (even if just 1)',
+        note: 'Dead hang start, overhand grip. Drive your chest toward the bar.' },
+      { name: 'Band-Assisted Pull-ups', sets: '2', reps: '8–10 reps',
+        note: 'Use a very light band to add volume after your max effort sets.' },
+      { name: 'Slow Negatives', sets: '2', reps: '5 reps',
+        note: 'Same as Phase 2 but with more control. Try to go super slow.' },
+    ],
+    tip: 'Go for your first unassisted rep! Every attempt builds neural patterning.'
+  },
+  {
+    phase: 4, weeks: '7–8', label: 'Building Reps',
+    color: '#F59E0B',
+    why: 'You can do at least one pull-up now. The goal shifts to doing more through quality volume.',
+    exercises: [
+      { name: 'Pull-ups', sets: '4–5', reps: '2–5 reps per set',
+        note: 'Stop 1 rep before you think you will fail. Rest 2 minutes between sets.' },
+      { name: 'Chin-ups (underhand)', sets: '3', reps: 'Max reps',
+        note: 'Grip with palms facing you. This targets biceps more to add volume.' },
+      { name: 'L-Sit Pull-ups', sets: '2', reps: '3–5 reps',
+        note: 'Do pull-ups with your legs straight out in front parallel to the floor.' },
+    ],
+    tip: 'Volume is key now. Multiple sets of low reps beats grinding to failure.'
+  },
+  {
+    phase: 5, weeks: '9+', label: 'Strength & Progression',
+    color: '#FF6B35',
+    why: 'You have built a real foundation. Now you train like an athlete — adding weight and varying grips.',
+    exercises: [
+      { name: 'Weighted Pull-ups', sets: '4', reps: '4–6 reps',
+        note: 'Put a small weight in a backpack or use a dip belt. Keep perfect form.' },
+      { name: 'Wide-Grip Pull-ups', sets: '3', reps: '5–8 reps',
+        note: 'Grip the bar wider than usual to shift work directly to your lats.' },
+      { name: 'Archer Pull-ups', sets: '3', reps: '3–5 each side',
+        note: 'Grip wide and shift your weight towards one arm as you pull.' },
+    ],
+    tip: 'Strength mode. Add weight, vary grip, and work toward advanced skills.'
+  }
+];
+
+const PIKE_PHASES = [
+  {
+    phase: 1, weeks: '1–2', label: 'Downward Dog Hold + Elevated Pike',
+    color: '#F472B6',
+    why: 'Before you can press, your shoulders need to get used to supporting weight at this inverted angle.',
+    exercises: [
+      { name: 'Downward Dog Hold', sets: '3', reps: '20–30 sec',
+        note: 'Form an inverted V with your body and hold to build shoulder stability.' },
+      { name: 'Elevated Pike Push-ups (table height)', sets: '3', reps: '8–10 reps',
+        note: 'Incline setup to reduce bodyweight, getting used to the movement pattern.' },
+    ],
+    tip: 'Zero pressure here — just building the position and the pattern.'
+  },
+  {
+    phase: 2, weeks: '3–4', label: 'Bent-Knee Pike Push-ups',
+    color: '#F59E0B',
+    why: 'Bending your knees brings your center of mass lower and reduces how much bodyweight your shoulders have to press.',
+    exercises: [
+      { name: 'Bent-Knee Pike Push-ups', sets: '3', reps: '5–8 reps',
+        note: 'Start in downward dog, bend your knees slightly to hover, and perform the shoulder press.' },
+      { name: 'Downward Dog Hold', sets: '2', reps: '30 sec',
+        note: 'Finisher hold to keep shoulder position and muscular endurance.' },
+    ],
+    tip: 'First real pressing strength. Take it slow and add reps before moving on.'
+  },
+  {
+    phase: 3, weeks: '5–6', label: 'Partial Pike Push-ups',
+    color: '#A78BFA',
+    why: 'Straight legs shift significantly more weight onto your shoulders. Going partial depth first builds that specific strength.',
+    exercises: [
+      { name: 'Partial Pike Push-ups', sets: '3', reps: '6–8 reps',
+        note: 'Full downward dog with straight legs. Lower halfway down and press back up.' },
+      { name: 'Bent-Knee Pike Push-ups', sets: '2', reps: '10 reps',
+        note: 'Volume finisher to lock in the pushing strength.' },
+    ],
+    tip: 'Add a little more depth each session — don\'t rush to the bottom.'
+  },
+  {
+    phase: 4, weeks: '7+', label: 'Full Pike Push-ups',
+    color: '#34D399',
+    why: 'This is the goal. Full pike push-up with straight legs, hips high, head to floor.',
+    exercises: [
+      { name: 'Full Pike Push-ups', sets: '3–4', reps: '5–10 reps',
+        note: 'Lower head all the way to the floor between your hands and press up to extension.' },
+      { name: 'Slow Negative Pike Push-ups', sets: '2', reps: '5 reps (4 sec down)',
+        note: 'Take 4 full seconds to lower down to build eccentric strength.' },
+    ],
+    tip: '🏆 You made it. A clean pike push-up is a real shoulder strength milestone.'
+  }
+];
+
+const PUSHUP_PHASES = [
+  {
+    phase: 1, weeks: '1–2', label: 'Wall & Incline Push-ups',
+    color: '#FF6B35',
+    why: 'A full push-up requires moving your entire bodyweight. These variations reduce the loading for proper form.',
+    exercises: [
+      { name: 'Wall Push-ups', sets: '3', reps: '15–20 reps',
+        note: 'Lean against a wall. Lower chest and push back to learn the basic pattern.' },
+      { name: 'Elevated Push-ups (high)', sets: '3', reps: '10–15 reps',
+        note: 'Place hands on a sturdy countertop or table to perform incline pushups.' },
+      { name: 'Knee Push-ups', sets: '3', reps: '10 reps',
+        note: 'Keep hands shoulder-width and body straight from knees to head.' },
+    ],
+    tip: 'Build the movement pattern with zero wrist/shoulder strain.'
+  },
+  {
+    phase: 2, weeks: '3–4', label: 'Incline to Knee Push-ups',
+    color: '#F59E0B',
+    why: 'Increasing load progressively. The slow lowering phase is the secret weapon to build pushing power.',
+    exercises: [
+      { name: 'Lower Incline Push-ups', sets: '3', reps: '12–15 reps',
+        note: 'Use a lower surface like a chair seat to increase the work.' },
+      { name: 'Knee Push-ups', sets: '3', reps: '15 reps',
+        note: 'Focus on getting chest to floor every single rep with elbows at 45 degrees.' },
+      { name: 'Negative Full Push-ups', sets: '3', reps: '5 slow reps (5 sec down)',
+        note: 'Take 5 full seconds to lower from a full plank, push up on knees.' },
+    ],
+    tip: 'Focus on chest touching the ground on every rep. Depth is everything.'
+  },
+  {
+    phase: 3, weeks: '5–6', label: 'First Full Push-ups',
+    color: '#34D399',
+    why: 'Your muscles are ready. The incline and knee work has built your chest, shoulders, and triceps.',
+    exercises: [
+      { name: 'Full Push-ups', sets: '3–5', reps: 'Max reps (even 1–2)',
+        note: 'Complete full range of motion. Lower chest to floor with core locked.' },
+      { name: 'Knee Push-ups', sets: '2', reps: '15–20 reps',
+        note: 'Finisher sets to add volume and exhaust the pushing muscles.' },
+      { name: 'Diamond Push-ups (knees)', sets: '2', reps: '10 reps',
+        note: 'Bring hands close to form a diamond shape to emphasize triceps.' },
+    ],
+    tip: 'Your first full push-up is here! Even 1 real one is massive progress.'
+  },
+  {
+    phase: 4, weeks: '7–8', label: 'Building Push-up Volume',
+    color: '#A78BFA',
+    why: 'Now it\'s about doing more of it. Different hand placements build strength at multiple angles.',
+    exercises: [
+      { name: 'Full Push-ups', sets: '4–5', reps: '5–10 reps',
+        note: 'Stop each set 1-2 reps before failure. Build up the volume.' },
+      { name: 'Wide-Grip Push-ups', sets: '3', reps: '10 reps',
+        note: 'Place hands wider than shoulder-width to stretch chest more at the bottom.' },
+      { name: 'Close-Grip Push-ups', sets: '3', reps: '8–10 reps',
+        note: 'Hands under shoulders with elbows staying close to your sides.' },
+    ],
+    tip: 'Volume now. Aim to add 1 rep to your max per session.'
+  },
+  {
+    phase: 5, weeks: '9+', label: 'Strength Push-up Variations',
+    color: '#60B8FF',
+    why: 'Regular push-ups are no longer enough of a challenge. These variations add progressive difficulty.',
+    exercises: [
+      { name: 'Archer Push-ups', sets: '3', reps: '5 each side',
+        note: 'Shift weight to one side with wide hands to overload one arm.' },
+      { name: 'Decline Push-ups', sets: '3', reps: '10–12 reps',
+        note: 'Elevate your feet on a chair to target the upper chest.' },
+      { name: 'Weighted Push-ups', sets: '3', reps: '8–10 reps',
+        note: 'Wear a loaded backpack or put weight plate on upper back.' },
+    ],
+    tip: 'Advanced territory. Mix variations to keep gains coming.'
+  }
+];
+
+function getProgressionPhase(type) {
+  const PULLUP_DAYS   = new Set(['Wednesday', 'Friday']);
+  const PUSHUP_DAYS   = new Set(['Monday', 'Friday']);
+  const PIKE_DAYS     = new Set(['Monday']);
+  const days = type === 'pullup' ? PULLUP_DAYS : type === 'pike' ? PIKE_DAYS : PUSHUP_DAYS;
+  const sessionsPerPhase = type === 'pullup' ? 10 : 8;
+  const totalPhases = type === 'pullup' ? PULLUP_PHASES.length : type === 'pike' ? PIKE_PHASES.length : PUSHUP_PHASES.length;
+  const maxPhaseIndex = totalPhases - 1;
+
+  const start = new Date(type === 'pike' ? PIKE_PROGRESSION_START : PROGRESSION_START);
+  start.setHours(0, 0, 0, 0);
+
+  let sessionCount = 0;
+  for (const [key, planDay] of Object.entries(state.completed)) {
+    if (!planDay) continue;
+    const parts = key.split('-');
+    const d = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
+    d.setHours(0, 0, 0, 0);
+    if (d >= start && days.has(planDay)) sessionCount++;
+  }
+
+  let phaseIndex = Math.min(Math.floor(sessionCount / sessionsPerPhase), maxPhaseIndex);
+
+  try {
+    const overrideKey = type === 'pullup' ? 'natalia-pullup-phase-override' : type === 'pike' ? 'natalia-pike-phase-override' : 'natalia-pushup-phase-override';
+    const override = localStorage.getItem(overrideKey);
+    if (override !== null) phaseIndex = Math.min(parseInt(override), maxPhaseIndex);
+  } catch(e) {}
+
+  const sessionsIntoPhase = sessionCount - phaseIndex * sessionsPerPhase;
+  const sessionsUntilNext = phaseIndex < maxPhaseIndex ? Math.max(sessionsPerPhase - sessionsIntoPhase, 0) : 0;
+
+  return { sessionCount, phaseIndex, sessionsIntoPhase: Math.max(sessionsIntoPhase, 0), sessionsUntilNext, sessionsPerPhase };
+}
+
+// Warmup definition
+const WARMUP_STRETCHES = [
+  { name: 'Jump Rope',                  secs: 120, segments: null,
+    cue: 'Jump at a comfortable pace — both feet together, wrists doing the work.' },
+  { name: 'Runners Stretch',          secs: 45, segments: ['Left Leg', 'Right Leg'],
+    cue: 'Step one foot forward into a deep lunge, back knee on the floor. Beep = switch legs.' },
+  { name: 'Active Hamstring Stretch', secs: 45, segments: null,
+    cue: 'Shift hips back and straighten your front leg to stretch hamstrings.' },
+  { name: 'Quad Stretch',             secs: 40, segments: null,
+    cue: 'Stand tall, pull one heel up to your glutes and hold your ankle.' },
+  { name: 'Arm Circles',              secs: 30, segments: ['Backward', 'Forward'],
+    cue: 'Extend both arms out to the side. Make big slow circles. Beep = switch direction.' },
+  { name: 'Arm Swings',               secs: 30, segments: null,
+    cue: 'Stand with feet shoulder-width. Swing both arms across your chest.' },
+  { name: 'Forearm Stretch',          secs: 30, segments: ['Palms Down', 'Palms Up'],
+    cue: 'Palms Down: place both hands flat on floor pointing to knees. Beep: flip hands.' },
+  { name: 'Wrist Circles',            secs: 20, segments: ['Apart ← →', 'Together → ←'],
+    cue: 'Hold both hands in front of you. Apart: tilt wrists away. Beep: Together.' },
+  { name: 'T Spine Rotations',        secs: 35, segments: ['Left Side', 'Right Side'],
+    cue: 'Sit back on knees. Place hand behind head. Rotate elbow up. Beep = switch sides.' },
+  { name: 'Cat / Cow Stretch',        secs: 40, segments: null,
+    cue: 'Cat: round your spine. Cow: drop your belly. Flow with your breath.' },
+  { name: 'Plank to Downward Dog',    secs: 45, segments: ['Plank', 'Downward Dog', 'Plank', 'Downward Dog', 'Plank', 'Downward Dog', 'Plank', 'Downward Dog'],
+    cue: 'Move between a solid plank and a high downward dog. Beep = switch position.' },
+];
+
+const SUNDAY_CUES = {
+  '90/90 Hip Stretch':        'Sit on floor. Front leg 90 degrees bent, back leg 90 degrees. Lean over front shin.',
+  'Deep Squat Hold':          'Squat low into deep posture. Use elbows to push knees outward.',
+  'Hip Flexor Lunge Stretch': 'From a lunge on back knee, squeeze glute and shift weight forward.',
+  'Pigeon Pose':              'Bring knee forward behind wrist. Straighten back leg and sink chest.',
+  'Fire Hydrants':            'On all fours, lift knee out sideways keeping hip square.',
+  'Cat-Cow':                  'Alternate between arching and rounding back with deep breath.',
+  'Thread the Needle':        'Slide arm under chest to rest shoulder on floor.',
+  "Child's Pose":             'Sit on heels, arms stretched long forward on floor.',
+  'Chest Opener / Doorway Stretch': 'Lean through doorway with elbows resting at 90 degrees on frame.',
+  'Lat Stretch Against Wall': 'Rest hand on wall and lean hips away to stretch the lat.',
+  'Hamstring Stretch':        'Seated hamstring reach over straight leg.',
+  'Seated Spinal Twist':      'Cross leg over, use opposite elbow to twist upper body.',
+};
+
+const PLAN = {
+  Monday: {
+    label: 'Push', color: '#FF6B35', emoji: '🔥',
+    focus: 'Chest · Shoulders · Triceps', duration: '~90 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: 'Post Workout Stretch: Chest & Shoulders', url: 'https://www.youtube.com/watch?v=hTYtjamIkCM', dur: '~8 min' },
+    exercises: [
+      { name: 'Dumbbell Bench Press',    sets: 4, reps: '10–12', eq: 'DB + Bench',  rest: '90 sec', muscles: 'Chest · Front Delts · Triceps',
+        setup: '🛋️ Lie flat on bench. Lower DBs to chest level with elbows at ~45°. Press up and squeeze.' },
+      { name: 'Push-ups',                sets: 3, reps: 'Phase-based', eq: 'Push-up Handles',  rest: '60 sec', muscles: 'Chest · Triceps · Core', progression: 'pushup' },
+      { name: 'Dumbbell Shoulder Press', sets: 3, reps: '10',    eq: 'DB',          rest: '90 sec', muscles: 'Front & Side Delts · Triceps',
+        setup: '🪑 Sit tall. Press DBs from shoulder height to straight arm extension.' },
+      { name: 'Lateral Raises',          sets: 3, reps: '12',    eq: 'DB',          rest: '60 sec', muscles: 'Side Delts',
+        setup: '⬆️ Lift DBs to sides leading with elbows. Avoid shrugging.' },
+      { name: 'Tricep Dips on Bench',    sets: 3, reps: '12',    eq: 'Bench',       rest: '60 sec', muscles: 'Triceps · Chest · Front Delts',
+        setup: '🪑 Lower hips by bending elbows to 90 degrees. Keep back close to bench.' },
+      { name: 'Band Tricep Pushdowns',   sets: 3, reps: '15',    eq: 'Band',        rest: '60 sec', muscles: 'Triceps (all 3 heads)',
+        setup: '🎗️ Keep elbows pinned to sides. Extend band downwards with squeeze.' },
+      { name: 'Overhead Tricep Extension', sets: 3, reps: '12', eq: 'DB', rest: '60 sec', muscles: 'Triceps (long head)',
+        setup: '☝️ Hold one DB overhead with both hands. Lower behind head and press up.' },
+    ]
+  },
+  Tuesday: {
+    label: 'Lower + Abs', color: '#4ECDC4', emoji: '⚡',
+    focus: 'Quads · Glutes · Core', duration: '~75 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: '10 Min Lower Body Stretch — Hamstrings & Hip Flexors', url: 'https://www.youtube.com/watch?v=UIRTPXj1Q1U', dur: '~10 min' },
+    exercises: [
+      { name: 'Dumbbell Squats',              sets: 3, reps: '10–12',    eq: 'DB',          rest: '90 sec', muscles: 'Quads · Glutes · Core',
+        setup: '🏋️ Feet shoulder-width. Lower hips down to parallel while keeping chest tall.' },
+      { name: 'Sumo Squats',                  sets: 3, reps: '12',       eq: 'Kettlebell',  rest: '60 sec', muscles: 'Inner Thighs · Glutes · Quads',
+        setup: '🦵 Stance wider than shoulders, toes out. Lower down with straight arms.' },
+      { name: 'Glute Bridges',               sets: 3, reps: '12',       eq: 'Bodyweight',  rest: '60 sec', muscles: 'Glutes · Hamstrings · Core',
+        setup: '🍑 Lie on back, bend knees and push through heels to raise hips with squeeze.' },
+      { name: 'Kettlebell Romanian Deadlifts', sets: 3, reps: '8',        eq: 'Kettlebell',  rest: '90 sec', muscles: 'Hamstrings · Glutes · Lower Back',
+        setup: '📏 Soft bend in knees. Hinge hips backwards to lower kettlebell to mid-shins.' },
+      { name: 'Lateral Band Walks',           sets: 3, reps: '12 each',  eq: 'Band',        rest: '45 sec', muscles: 'Outer Glutes · Hip Abductors · Glute Med',
+        setup: '↔️ Place band around ankles or above knees. Step sideways keeping band taut.' },
+      { name: 'Wall Sit',                     sets: 3, reps: '30–45 sec', eq: 'Bodyweight', rest: '60 sec', muscles: 'Quads · Glutes · Core',
+        setup: '🧱 Sit against wall with thighs parallel to floor.' },
+      { name: 'Plank',                        sets: 3, reps: '30 sec',   eq: 'Bodyweight',  rest: '45 sec', muscles: 'Core · Shoulders · Glutes',
+        setup: '🔒 Elbows under shoulders. Hold body straight. Do not let hips sag.' },
+      { name: 'Leg Raises',                   sets: 3, reps: '10',       eq: 'Bodyweight',  rest: '45 sec', muscles: 'Lower Abs · Hip Flexors',
+        setup: '🦵 Lie on back and lift straight legs to 90 degrees. Lower slowly.' },
+    ]
+  },
+  Wednesday: {
+    label: 'Pull', color: '#A78BFA', emoji: '💪',
+    focus: 'Back · Biceps', duration: '~90 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: 'Upper Body Cool Down & Stretch — Post Workout Mobility', url: 'https://www.youtube.com/watch?v=gLE3Ga3usdU', dur: '~10 min' },
+    exercises: [
+      { name: 'Pull-up Bar Work',            sets: 3, reps: 'Phase-based', eq: 'Pull-up Bar', rest: '2 min',  muscles: 'Lats · Biceps · Rear Delts', progression: 'pullup' },
+      { name: 'Chin-up Dead Hangs',          sets: 3, reps: '10–30 sec', eq: 'Pull-up Bar', rest: '90 sec', muscles: 'Biceps · Lats · Grip',
+        setup: '🔄 Hold underhand grip on bar and hang to build grip and bicep resilience.' },
+      { name: 'Inverted Rows',               sets: 3, reps: '8–10',  eq: 'Table / Bar', rest: '90 sec', muscles: 'Lats · Mid Back · Biceps · Rear Delts',
+        setup: '🔄 Hold bar or table edge and row chest up with straight-body posture.' },
+      { name: 'Seated Resistance Band Rows', sets: 4, reps: '10–12', eq: 'Band', rest: '90 sec', muscles: 'Mid Back · Biceps · Rear Delts',
+        setup: '🪢 Loop band around feet. Pull to ribs squeezing shoulder blades.' },
+      { name: 'Dumbbell Bent-over Rows',     sets: 4, reps: '12',    eq: 'DB',   rest: '90 sec', muscles: 'Lats · Mid Back · Biceps',
+        setup: '🔽 Hinge forward with flat back. Drive elbows up to bring DBs to waist.' },
+      { name: 'Band Pull-Aparts',            sets: 3, reps: '15',    eq: 'Band', rest: '60 sec', muscles: 'Rear Delts · Upper Back',
+        setup: '↔️ Hold band straight out. Pull shoulder blades together to separate hands.' },
+      { name: 'Band Face Pulls',             sets: 3, reps: '15',    eq: 'Band', rest: '60 sec', muscles: 'Rear Delts · Rotator Cuff · Traps',
+        setup: '🎯 Pull band to face level flaring elbows out to side.' },
+      { name: 'Dumbbell Bicep Curls',        sets: 3, reps: '12',    eq: 'DB',   rest: '60 sec', muscles: 'Biceps (long head)',
+        setup: '💪 Keep elbows stationary at sides while curling DBs up.' },
+      { name: 'Hammer Curls',                sets: 3, reps: '12',    eq: 'DB',   rest: '60 sec', muscles: 'Biceps · Brachialis · Forearms',
+        setup: '🔨 Palms facing each other. Curl DBs up without swinging torso.' },
+      { name: 'Farmer Carries',              sets: 3, reps: '30–40 sec', eq: 'DB', rest: '60 sec', muscles: 'Grip · Core · Traps · Posture',
+        setup: '🚶 Walk in straight line with proud chest holding heavy DBs.' },
+    ]
+  },
+  Thursday: {
+    label: 'Lower + Abs', color: '#34D399', emoji: '🦵',
+    focus: 'Hamstrings · Glutes · Core', duration: '~75 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: '5 Min Lower Body Cool Down Stretch Routine', url: 'https://www.youtube.com/watch?v=myN0dGpJabc', dur: '~5 min' },
+    exercises: [
+      { name: 'Bodyweight Lunges',        sets: 3, reps: '8 each',  eq: 'Bodyweight', rest: '90 sec', muscles: 'Quads · Glutes · Hamstrings',
+        setup: '👟 Step forward and lower back knee. Front knee stays behind toes.' },
+      { name: 'Glute Bridges',           sets: 3, reps: '12',      eq: 'Bodyweight', rest: '60 sec', muscles: 'Glutes · Hamstrings · Core',
+        setup: '🍑 Lie on back. Push through heels to drive hips upward.' },
+      { name: 'Band Standing Kickbacks', sets: 3, reps: '12',      eq: 'Band',       rest: '60 sec', muscles: 'Glutes (all 3) · Hamstrings',
+        setup: '🍑 Loop band low. Stand tall and kick leg back squeezing glute.' },
+      { name: 'Lateral Band Walks',      sets: 3, reps: '12 each', eq: 'Band',       rest: '45 sec', muscles: 'Outer Glutes · Hip Abductors · Glute Med',
+        setup: '↔️ Take small sideward steps with band tension on upper calves.' },
+      { name: 'Wall Sit',                sets: 3, reps: '30–45 sec', eq: 'Bodyweight', rest: '60 sec', muscles: 'Quads · Glutes · Core',
+        setup: '🧱 Support body with back on wall and knees bent at 90 degrees.' },
+      { name: 'Bicycle Crunches',        sets: 3, reps: '15',      eq: 'Bodyweight', rest: '45 sec', muscles: 'Obliques · Upper & Lower Abs',
+        setup: '🚲 Touch elbow to opposite knee while cycling legs.' },
+      { name: 'Mountain Climbers',       sets: 3, reps: '20 sec',  eq: 'Bodyweight', rest: '45 sec', muscles: 'Core · Hip Flexors · Shoulders',
+        setup: '🧗 High plank start. Alternative driving knees dynamically to chest.' },
+    ]
+  },
+  Friday: {
+    label: 'Full Upper', color: '#F59E0B', emoji: '💥',
+    focus: 'Strength Focus — Heavier', duration: '~90 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: 'Upper Body Post-Workout Stretch — Neck, Shoulders, Chest, Back, Arms', url: 'https://www.youtube.com/watch?v=SnczdEkUBvg', dur: '~12 min' },
+    exercises: [
+      { name: 'Dumbbell Incline Press',   sets: 4, reps: '10',       eq: 'DB + Bench',  rest: '2 min',  muscles: 'Upper Chest · Front Delts · Triceps',
+        setup: '📐 Bench at 30-45° incline. Lower to chest level and press.' },
+      { name: 'Dumbbell Rows',            sets: 4, reps: '10',       eq: 'DB',          rest: '2 min',  muscles: 'Lats · Mid Back · Biceps',
+        setup: '🗜️ Row DB to waist on bench support. Keep spine flat.' },
+      { name: 'Arnold Press',             sets: 3, reps: '10',       eq: 'DB',          rest: '90 sec', muscles: 'All 3 Delt Heads · Triceps',
+        setup: '🌀 Press upwards while rotating palms from facing-in to facing-out.' },
+      { name: 'Band Chest Flyes',         sets: 3, reps: '15',       eq: 'Band',        rest: '60 sec', muscles: 'Chest (inner) · Front Delts',
+        setup: '🦋 Anchor band behind. Hug arms in a circular arc.' },
+      { name: 'Pull-up Practice',         sets: 3, reps: 'Phase-based', eq: 'Pull-up Bar', rest: '2 min',  muscles: 'Lats · Biceps · Core', progression: 'pullup' },
+      { name: 'Chin-up Dead Hangs',       sets: 3, reps: '10–30 sec', eq: 'Pull-up Bar', rest: '90 sec', muscles: 'Biceps · Lats · Grip',
+        setup: '🔄 Hang from bar with underhand grip to reinforce bicep/grip.' },
+      { name: 'Dumbbell Skull Crushers', sets: 3, reps: '12',       eq: 'DB',          rest: '90 sec', muscles: 'Triceps (long head)',
+        setup: '💀 Lower DBs to ears by bending elbow only. Press straight up.' },
+    ]
+  },
+  Saturday: {
+    label: 'Arms + Abs', color: '#F472B6', emoji: '✨',
+    focus: 'Biceps · Triceps · Core', duration: '~60 min',
+    pre:  { title: '10 Min Full Body Pre-Workout Stretch & Warm-Up', url: 'https://www.youtube.com/watch?v=ixZVPFJWnRY', dur: '~10 min' },
+    post: { title: 'Post Workout Stretch: Biceps & Triceps', url: 'https://www.youtube.com/watch?v=I8hQpBI9vDM', dur: '~7 min' },
+    exercises: [
+      { name: 'Dumbbell Curl to Press',         sets: 3, reps: '10',     eq: 'DB',         rest: '60 sec', muscles: 'Biceps · Front Delts · Triceps',
+        setup: '🔄 Stand tall. Execute a bicep curl directly into a shoulder press.' },
+      { name: 'Concentration Curls',            sets: 3, reps: '12',     eq: 'DB',         rest: '60 sec', muscles: 'Biceps (peak)',
+        setup: '🎯 Bracing elbow on inner thigh. Curl DB to shoulder level.' },
+      { name: 'Tricep Kickbacks',               sets: 3, reps: '12',     eq: 'DB',         rest: '60 sec', muscles: 'Triceps (lateral head)',
+        setup: '↩️ Bend over, elbow parallel to floor. Straighten forearm backwards.' },
+      { name: 'Overhead Tricep Extension',      sets: 3, reps: '12',     eq: 'DB',         rest: '60 sec', muscles: 'Triceps (long head)',
+        setup: '☝️ Lower single DB behind head. Press straight up.' },
+      { name: 'Band Bicep Curls',               sets: 3, reps: '15',     eq: 'Band',       rest: '45 sec', muscles: 'Biceps · Brachialis',
+        setup: '🎗️ Stand on band and curl handles to shoulder level.' },
+      { name: 'Crunches + Leg Raises + Plank', sets: 3, reps: 'Circuit', eq: 'Bodyweight', rest: '45 sec', muscles: 'Upper Abs · Lower Abs · Core', circuit: true,
+        setup: '🔁 Circuit: Perform Crunches, Leg Raises, then Plank with no rest.' },
+    ]
+  },
+  Sunday: {
+    label: 'Active Recovery', color: '#60B8FF', emoji: '🧘',
+    focus: 'Hip Mobility · Full Body Stretch', duration: '~35 min',
+    hipVideo:     { title: '12 Minute Hip Mobility Routine',         url: 'https://www.youtube.com/watch?v=jj2AAH6jbHk', dur: '~12 min', author: 'Bodyweight Warrior' },
+    stretchVideo: { title: '10 Minute Full Body Recovery Stretch',   url: 'https://www.youtube.com/watch?v=Lq-a6kww0b4', dur: '~10 min', author: 'Juice & Toya' },
+    sections: [
+      { title: 'Hip Mobility', duration: '15 min', moves: [
+        { name: '90/90 Hip Stretch',         hold: '60 sec each side', secs: 60, mini: 'Sit with both legs at 90°, lean over front shin' },
+        { name: 'Deep Squat Hold',           hold: '60 sec',           secs: 60, mini: 'Feet wide, squat low, push knees out with elbows' },
+        { name: 'Hip Flexor Lunge Stretch',  hold: '45 sec each side', secs: 45, mini: 'Step forward, back knee down, shift weight forward' },
+        { name: 'Pigeon Pose',               hold: '60 sec each side', secs: 60, mini: 'Front knee behind wrist, back leg straight, sink forward' },
+        { name: 'Fire Hydrants',             hold: '15 reps each side', secs: 40, mini: 'On all fours, lift knee out to the side like a dog' },
+      ]},
+      { title: 'Full Body Stretch', duration: '20 min', moves: [
+        { name: 'Cat-Cow',                         hold: '10 reps slow',      secs: 40, mini: 'On all fours, arch and round your back with breath' },
+        { name: 'Thread the Needle',               hold: '45 sec each side',  secs: 45, mini: 'Slide one arm under your body, shoulder to floor' },
+        { name: "Child's Pose",                    hold: '60 sec',            secs: 60, mini: 'Kneel, sit back on heels, arms stretched forward' },
+        { name: 'Chest Opener / Doorway Stretch',  hold: '45 sec',            secs: 45, mini: 'Arms at 90° on doorframe, step forward to open chest' },
+        { name: 'Lat Stretch Against Wall',        hold: '45 sec each side',  secs: 45, mini: 'Hand on wall at shoulder height, lean away to stretch side' },
+        { name: 'Hamstring Stretch',               hold: '60 sec each side',  secs: 60, mini: 'Seated, one leg out, hinge forward keeping back flat' },
+        { name: 'Seated Spinal Twist',             hold: '45 sec each side',  secs: 45, mini: 'Cross one knee over, rotate torso toward it' },
+      ]},
+    ]
+  }
+};
+
+const ALL_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_ABBR  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// State Management
+let state = {
+  activeDay: ALL_DAYS[new Date().getDay()],
+  view: 'workout',
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  completed: {},
+  setLogs: {},
+  expanded: {},
+  setupVisible: {},
+  resetConfirm: null,
+  workoutOverride: {},
+  prs: {},
+  prevWeights: {},
+  sessionStart: null,
+  sessionPaused: false,
+  sessionPausedAt: null,
+  sessionElapsedBeforePause: 0,
+  sessionDurations: {},
+  sessionNotes: {},
+  volume: {},
+  progPBs: {},
+  completedExercises: {},
+  weightFeel: {},
+  weightHistory: {},
+  weeklyGoal: 4,
+  bodyweight: {},
+};
+
+// Rest Timer logic
+let restTimer = { active: false, total: 0, remaining: 0, color: '#fff', interval: null, endTime: null, paused: false, pausedAt: null };
+
+function requestNotificationPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function playTimerBeep() {
+  try {
+    const ctx = getAudioCtx();
+    const doPlay = () => {
+      [0, 0.25, 0.5].forEach(offset => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.7, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.2);
+      });
+    };
+    if (ctx.state === 'suspended') ctx.resume().then(doPlay); else doPlay();
+  } catch(e) {}
+}
+
+function fireTimerDoneAlert() {
+  playTimerBeep();
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300]);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('Rest done! 💪', { body: 'Time for your next set.' });
+  }
+  showTimerDoneBanner();
+}
+
+function showTimerDoneBanner() {
+  let banner = document.getElementById('timer-done-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'timer-done-banner';
+    document.body.appendChild(banner);
+  }
+  banner.style.cssText = `
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;
+    background:linear-gradient(135deg,#22c55e,#10b981);
+    color:#fff;font-family:'DM Sans',sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    animation:timerFlash 0.6s ease;
+  `;
+  banner.innerHTML = `
+    <div style="font-size:80px;margin-bottom:16px;animation:pulse 1s infinite">💪</div>
+    <div style="font-size:32px;font-weight:900;letter-spacing:1px;margin-bottom:8px">REST DONE!</div>
+    <div style="font-size:18px;opacity:0.85;margin-bottom:40px">Time for your next set</div>
+    <button onclick="document.getElementById('timer-done-banner').remove()" style="background:rgba(0,0,0,0.25);border:2px solid rgba(255,255,255,0.5);border-radius:16px;color:#fff;font-size:20px;font-weight:900;padding:16px 48px;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:1px">
+      LET'S GO
+    </button>
+  `;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && restTimer.active && !restTimer.paused) {
+    const remaining = Math.round((restTimer.endTime - Date.now()) / 1000);
+    if (remaining <= 0) {
+      clearInterval(restTimer.interval);
+      restTimer.active = false;
+      restTimer.remaining = 0;
+      fireTimerDoneAlert();
+      const el = document.getElementById('rest-timer-overlay');
+      if (el) el.remove();
+    }
+  }
+});
+
+function startRestTimer(seconds, color) {
+  unlockAudio();
+  if (restTimer.interval) clearInterval(restTimer.interval);
+  const endTime = Date.now() + seconds * 1000;
+  restTimer = { active: true, total: seconds, remaining: seconds, color: color || '#fff', interval: null, endTime, paused: false, pausedAt: null };
+  showRestTimer();
+  restTimer.interval = setInterval(() => {
+    if (restTimer.paused) return;
+    const remaining = Math.max(Math.round((restTimer.endTime - Date.now()) / 1000), 0);
+    restTimer.remaining = remaining;
+    updateRestTimerUI();
+    if (remaining <= 0) {
+      clearInterval(restTimer.interval);
+      restTimer.active = false;
+      fireTimerDoneAlert();
+      setTimeout(() => {
+        const el = document.getElementById('rest-timer-overlay');
+        if (el) el.remove();
+      }, 800);
+    }
+  }, 500);
+}
+
+function pauseRestTimer() {
+  if (!restTimer.active) return;
+  if (restTimer.paused) {
+    restTimer.endTime += Date.now() - restTimer.pausedAt;
+    restTimer.paused = false;
+    restTimer.pausedAt = null;
+  } else {
+    restTimer.remaining = Math.max(Math.round((restTimer.endTime - Date.now()) / 1000), 0);
+    restTimer.pausedAt = Date.now();
+    restTimer.paused = true;
+  }
+  updateRestTimerUI();
+}
+
+function restartRestTimer() {
+  if (!restTimer.active && !restTimer.paused) return;
+  restTimer.paused = false;
+  restTimer.endTime = Date.now() + restTimer.total * 1000;
+  restTimer.remaining = restTimer.total;
+  updateRestTimerUI();
+}
+
+function showRestTimer() {
+  let el = document.getElementById('rest-timer-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'rest-timer-overlay';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `
+    <div style="flex:1">
+      <div id="rest-timer-label">Rest</div>
+      <div id="rest-timer-count" style="color:${restTimer.color}">${restTimer.remaining}s</div>
+      <div id="rest-timer-bar"><div id="rest-timer-bar-fill" style="width:100%;background:${restTimer.color}"></div></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-shrink:0">
+      <button onclick="addRestTime(-30)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.6);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">-30s</button>
+      <button onclick="addRestTime(30)" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.6);font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">+30s</button>
+      <button id="rest-timer-pause" onclick="pauseRestTimer()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">⏸</button>
+      <button onclick="restartRestTimer()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">↺</button>
+    </div>
+    <button id="rest-timer-skip" onclick="skipRestTimer()">Skip ✕</button>`;
+}
+
+function updateRestTimerUI() {
+  const count = document.getElementById('rest-timer-count');
+  const fill = document.getElementById('rest-timer-bar-fill');
+  const pauseBtn = document.getElementById('rest-timer-pause');
+  const remaining = restTimer.remaining;
+  if (count) {
+    count.textContent = remaining + 's';
+    count.style.color = restTimer.paused ? 'rgba(255,255,255,0.4)' : (remaining <= 5 ? '#ef4444' : restTimer.color);
+  }
+  if (fill) fill.style.width = (remaining / restTimer.total * 100) + '%';
+  if (pauseBtn) pauseBtn.textContent = restTimer.paused ? '▶' : '⏸';
+}
+
+function skipRestTimer() {
+  if (restTimer.interval) clearInterval(restTimer.interval);
+  restTimer.active = false;
+  const el = document.getElementById('rest-timer-overlay');
+  if (el) el.remove();
+}
+
+function addRestTime(sec) {
+  restTimer.endTime += sec * 1000;
+  restTimer.total += sec;
+  restTimer.remaining = Math.max(Math.round((restTimer.endTime - Date.now()) / 1000), 0);
+  if (restTimer.remaining <= 0) {
+    skipRestTimer();
+    return;
+  }
+  updateRestTimerUI();
+}
+
+// Session Timer logic
+let sessionTimerInterval = null;
+
+function getSessionElapsed() {
+  if (!state.sessionStart && !state.sessionElapsedBeforePause) return 0;
+  if (state.sessionPaused) return Math.floor(state.sessionElapsedBeforePause / 1000);
+  return Math.floor((state.sessionElapsedBeforePause + (Date.now() - (state.sessionStart || Date.now()))) / 1000);
+}
+
+function startSessionTimer() {
+  if (!state.sessionStart) {
+    state.sessionStart = Date.now();
+    state.sessionElapsedBeforePause = 0;
+    state.sessionPaused = false;
+    saveSessionState();
+  }
+  if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+  if (!state.sessionPaused) {
+    sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+  }
+}
+
+function pauseSessionTimer() {
+  if (state.sessionPaused) {
+    state.sessionStart = Date.now();
+    state.sessionPaused = false;
+    saveSessionState();
+    sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+  } else {
+    state.sessionElapsedBeforePause += Date.now() - (state.sessionStart || Date.now());
+    state.sessionStart = Date.now();
+    state.sessionPaused = true;
+    saveSessionState();
+    if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+  }
+  updateSessionTimerUI();
+  const btn = document.getElementById('session-pause-btn');
+  if (btn) btn.textContent = state.sessionPaused ? '▶' : '⏸';
+  const dot = document.getElementById('session-timer-dot');
+  if (dot) {
+    dot.style.background = state.sessionPaused ? '#F59E0B' : '#22c55e';
+    dot.style.animation = state.sessionPaused ? 'none' : 'pulse 1.5s infinite';
+  }
+  const label = document.getElementById('session-timer-label');
+  if (label) label.textContent = state.sessionPaused ? 'Paused' : 'Session';
+}
+
+function updateSessionTimerUI() {
+  const el = document.getElementById('session-timer-val');
+  if (!el) return;
+  const elapsed = getSessionElapsed();
+  const m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const s = (elapsed % 60).toString().padStart(2,'0');
+  el.textContent = m + ':' + s;
+}
+
+function getSessionTimerDisplay() {
+  const elapsed = getSessionElapsed();
+  if (!elapsed && !state.sessionStart && !state.sessionPaused) return '';
+  const m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const s = (elapsed % 60).toString().padStart(2,'0');
+  return m + ':' + s;
+}
+
+function resetSessionTimer() {
+  state.sessionStart = Date.now();
+  state.sessionElapsedBeforePause = 0;
+  state.sessionPaused = false;
+  saveSessionState();
+  if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+  sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+  updateSessionTimerUI();
+  const btn = document.getElementById('session-pause-btn');
+  if (btn) btn.textContent = '⏸';
+}
+
+function computeSessionVolume(dayName) {
+  const day = PLAN[dayName];
+  if (!day || !day.exercises) return 0;
+  let total = 0;
+  day.exercises.forEach(ex => {
+    if (ex.progression) return;
+    const k = exKey(dayName, ex.name);
+    const log = state.setLogs[k];
+    if (!log) return;
+    log.weights.forEach((w, i) => {
+      const lbs = parseFloat(w);
+      const actualReps = log.reps && log.reps[i] ? parseInt(log.reps[i]) : null;
+      const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || 1;
+      const repsToUse = actualReps || targetReps;
+
+      if (!isNaN(lbs) && lbs > 0 && log.checked[i] && repsToUse > 0) {
+        total += lbs * repsToUse;
+      }
+    });
+  });
+  return Math.round(total);
+}
+
+// Stretch Timers
+let stretchTimers = {};
+
+function startStretchTimer(id, seconds) {
+  if (stretchTimers[id] && stretchTimers[id].interval) {
+    clearInterval(stretchTimers[id].interval);
+  }
+  if (stretchTimers[id] && stretchTimers[id].done) {
+    stretchTimers[id] = null;
+    updateStretchTimerBtn(id, seconds, false, false);
+    return;
+  }
+  const endTime = Date.now() + seconds * 1000;
+  stretchTimers[id] = { total: seconds, endTime, interval: null, done: false };
+  updateStretchTimerBtn(id, seconds, true, false);
+  stretchTimers[id].interval = setInterval(() => {
+    const remaining = Math.max(Math.round((stretchTimers[id].endTime - Date.now()) / 1000), 0);
+    if (remaining <= 0) {
+      clearInterval(stretchTimers[id].interval);
+      stretchTimers[id].done = true;
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      updateStretchTimerBtn(id, 0, false, true);
+    } else {
+      updateStretchTimerBtn(id, remaining, true, false);
+    }
+  }, 500);
+}
+
+function updateStretchTimerBtn(id, val, running, done) {
+  const btn = document.getElementById('stimer-' + id);
+  if (!btn) return;
+  btn.className = 'stretch-timer-btn' + (running ? ' running' : '') + (done ? ' done' : '');
+  if (done) btn.textContent = '✓ Done — tap reset';
+  else if (running) btn.textContent = val + 's';
+  else btn.textContent = '▶ Start';
+}
+
+function checkAndSavePR(k, weights) {
+  const nums = weights.map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+  if (!nums.length) return false;
+  const maxThisSession = Math.max(...nums);
+  const existing = state.prs[k];
+  if (!existing || maxThisSession > existing.weight) {
+    state.prs[k] = { weight: maxThisSession, date: new Date().toLocaleDateString() };
+    try { localStorage.setItem(PR_KEY, JSON.stringify(state.prs)); } catch(e) {}
+    return true;
+  }
+  return false;
+}
+
+function loadState() {
+  try { const c = localStorage.getItem(STORAGE_KEY); if (c) state.completed = JSON.parse(c); } catch(e) {}
+  try { const s = localStorage.getItem(SET_LOGS_KEY); if (s) state.setLogs = JSON.parse(s); } catch(e) {}
+  try { const o = localStorage.getItem(OVERRIDE_KEY); if (o) state.workoutOverride = JSON.parse(o); } catch(e) {}
+  try { const p = localStorage.getItem(PR_KEY); if (p) state.prs = JSON.parse(p); } catch(e) {}
+  try { const pw = localStorage.getItem(PREV_WEIGHTS_KEY); if (pw) state.prevWeights = JSON.parse(pw); } catch(e) {}
+  try { const dur = localStorage.getItem(SESSION_DURATIONS_KEY); if (dur) state.sessionDurations = JSON.parse(dur); } catch(e) {}
+  try {
+    const notes = localStorage.getItem(SESSION_NOTES_KEY);
+    if (notes) {
+      const parsed = JSON.parse(notes);
+      const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      for (const dayName of dayNames) {
+        if (parsed[dayName]) {
+          const matchingDates = Object.keys(state.completed).filter(k => {
+            const parts = k.split('-');
+            const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+            return ALL_DAYS[d.getDay()] === dayName;
+          }).sort().reverse();
+          if (matchingDates.length > 0) {
+            if (!parsed[matchingDates[0]]) parsed[matchingDates[0]] = parsed[dayName];
+          }
+          delete parsed[dayName];
+        }
+      }
+      state.sessionNotes = parsed;
+      localStorage.setItem(SESSION_NOTES_KEY, JSON.stringify(parsed));
+    }
+  } catch(e) {}
+  try { const vol = localStorage.getItem(VOLUME_KEY); if (vol) state.volume = JSON.parse(vol); } catch(e) {}
+  try { const pb = localStorage.getItem(PROG_PB_KEY); if (pb) state.progPBs = JSON.parse(pb); } catch(e) {}
+  try { const ce = localStorage.getItem(COMPLETED_EX_KEY); if (ce) state.completedExercises = JSON.parse(ce); } catch(e) {}
+  try { const wf = localStorage.getItem(WEIGHT_FEEL_KEY); if (wf) state.weightFeel = JSON.parse(wf); } catch(e) {}
+  try { const wh = localStorage.getItem(WEIGHT_HISTORY_KEY); if (wh) state.weightHistory = JSON.parse(wh); } catch(e) {}
+  try { const wg = localStorage.getItem(WEEKLY_GOAL_KEY); if (wg) state.weeklyGoal = parseInt(wg); } catch(e) {}
+  try { const bw = localStorage.getItem(BODYWEIGHT_KEY); if (bw) state.bodyweight = JSON.parse(bw); } catch(e) {}
+  try {
+    const ss = localStorage.getItem(SESSION_START_KEY);
+    if (ss) {
+      try {
+        const parsed = JSON.parse(ss);
+        if (parsed && typeof parsed === 'object') {
+          state.sessionStart = parsed.start || null;
+          state.sessionPaused = parsed.paused || false;
+          state.sessionElapsedBeforePause = parsed.elapsed || 0;
+        } else {
+          state.sessionStart = parseInt(ss) || null;
+        }
+      } catch(e2) {
+        state.sessionStart = parseInt(ss) || null;
+      }
+    }
+  } catch(e) {}
+}
+
+function saveCompleted() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed)); } catch(e) {}
+}
+
+function saveSetLogs() {
+  try { localStorage.setItem(SET_LOGS_KEY, JSON.stringify(state.setLogs)); } catch(e) {}
+}
+
+function savePrevWeights() {
+  try { localStorage.setItem(PREV_WEIGHTS_KEY, JSON.stringify(state.prevWeights)); } catch(e) {}
+}
+
+function saveSessionStart() {
+  try {
+    if (state.sessionStart) localStorage.setItem(SESSION_START_KEY, state.sessionStart);
+    else localStorage.removeItem(SESSION_START_KEY);
+  } catch(e) {}
+}
+
+function saveSessionState() {
+  try {
+    localStorage.setItem(SESSION_START_KEY, JSON.stringify({
+      start: state.sessionStart,
+      paused: state.sessionPaused,
+      pausedAt: state.sessionPausedAt,
+      elapsed: state.sessionElapsedBeforePause
+    }));
+  } catch(e) {}
+}
+
+function saveDurations() {
+  try { localStorage.setItem(SESSION_DURATIONS_KEY, JSON.stringify(state.sessionDurations)); } catch(e) {}
+}
+
+function saveNotes() {
+  try { localStorage.setItem(SESSION_NOTES_KEY, JSON.stringify(state.sessionNotes)); } catch(e) {}
+}
+
+function saveProgPBs() {
+  try { localStorage.setItem(PROG_PB_KEY, JSON.stringify(state.progPBs)); } catch(e) {}
+}
+
+function setWeightFeel(k, feel) {
+  if (state.weightFeel[k] === feel) {
+    delete state.weightFeel[k];
+  } else {
+    state.weightFeel[k] = feel;
+  }
+  try { localStorage.setItem(WEIGHT_FEEL_KEY, JSON.stringify(state.weightFeel)); } catch(e) {}
+  render();
+}
+
+function saveWeightHistory() {
+  try { localStorage.setItem(WEIGHT_HISTORY_KEY, JSON.stringify(state.weightHistory)); } catch(e) {}
+}
+function saveWeeklyGoal() {
+  try { localStorage.setItem(WEEKLY_GOAL_KEY, state.weeklyGoal.toString()); } catch(e) {}
+}
+function saveBodyweight() {
+  try { localStorage.setItem(BODYWEIGHT_KEY, JSON.stringify(state.bodyweight)); } catch(e) {}
+}
+
+function checkProgPB(exKey, peName, value, unit) {
+  const pbKey = exKey + '__' + peName;
+  const existing = state.progPBs[pbKey];
+  if (!existing || value > existing.value) {
+    state.progPBs[pbKey] = { value, unit, date: new Date().toLocaleDateString() };
+    saveProgPBs();
+    return true;
+  }
+  return false;
+}
+
+function saveProgPB(exKey, peName, value, unit) {
+  checkProgPB(exKey, peName, parseFloat(value), unit);
+  render();
+}
+
+function advanceProgPhase(type) {
+  const prog = getProgressionPhase(type);
+  const phases = type === 'pullup' ? PULLUP_PHASES : type === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+  if (prog.phaseIndex < phases.length - 1) {
+    const key = type === 'pullup' ? 'natalia-pullup-phase-override' : type === 'pike' ? 'natalia-pike-phase-override' : 'natalia-pushup-phase-override';
+    const newPhase = prog.phaseIndex + 1;
+    try { localStorage.setItem(key, newPhase.toString()); } catch(e) {}
+    render();
+  }
+}
+
+function saveVolume() {
+  try { localStorage.setItem(VOLUME_KEY, JSON.stringify(state.volume)); } catch(e) {}
+}
+
+function saveOverride() {
+  try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(state.workoutOverride)); } catch(e) {}
+}
+
+// Helpers
+function dateKey(d) { return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
+function todayKey() { return dateKey(new Date()); }
+function todayDayName() { return ALL_DAYS[new Date().getDay()]; }
+function exKey(dayName, exName) { return dayName + '__' + exName; }
+
+function getLog(dayName, exName, sets, circuit) {
+  const k = exKey(dayName, exName);
+  const weightSlots = circuit ? sets * 2 : sets;
+  return state.setLogs[k] || { checked: Array(sets).fill(false), weights: Array(weightSlots).fill(''), reps: Array(sets).fill('') };
+}
+
+function render() {
+  document.getElementById('app').innerHTML = buildApp();
+}
+
+function buildApp() {
+  const td = todayDayName();
+  const tData = PLAN[td];
+  const tColor = tData ? tData.color : '#60B8FF';
+  const tEmoji = tData ? tData.emoji : '🧘';
+  const tLabel = tData ? tData.label : 'Active Recovery';
+  const tFocus = tData ? tData.focus : 'Hip Mobility · Full Body Stretch';
+  const tComplete = !!state.completed[todayKey()];
+
+  return `
+  <div class="header">
+    <div class="header-eyebrow">7-Day Program</div>
+    <div class="header-title">WORKOUT TRACKER</div>
+    <div class="header-sub">Upper body priority · Calisthenics + Dumbbells + Bands</div>
+    <div class="save-badge">
+      <div class="save-dot"></div>
+      <span class="save-label">Progress saves automatically</span>
+    </div>
+    <div class="today-banner" style="background:${tColor}18;border:1px solid ${tColor}40" onclick="goToToday()">
+      <span style="font-size:18px">${tEmoji}</span>
+      <div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Today</div>
+        <div style="font-size:14px;font-weight:700;color:${tColor}">${tLabel} · ${tFocus}</div>
+      </div>
+      ${tComplete ? '<span style="font-size:16px">✅</span>' : ''}
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn ${state.view==='workout'?'active':''}" onclick="setView('workout')">💪&nbsp; Workout</button>
+    <button class="tab-btn ${state.view==='calendar'?'active':''}" onclick="setView('calendar')">📅&nbsp; Calendar</button>
+    <button class="tab-btn ${state.view==='stats'?'active':''}" onclick="setView('stats')">📈&nbsp; Stats</button>
+  </div>
+
+  <div class="content">
+    ${state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : buildWorkoutTab()}
+  </div>`;
+}
+
+function buildWeeklyGoalBar() {
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  weekStart.setHours(0,0,0,0);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  weekEnd.setHours(23,59,59,999);
+
+  let doneThisWeek = 0;
+  for (const [key, planDay] of Object.entries(state.completed)) {
+    if (!planDay) continue;
+    const parts = key.split('-');
+    const d = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
+    if (d >= weekStart && d <= weekEnd) doneThisWeek++;
+  }
+
+  const goal = state.weeklyGoal;
+  const pct = Math.min(doneThisWeek / goal * 100, 100);
+  const done = doneThisWeek >= goal;
+  const color = done ? '#22c55e' : '#60B8FF';
+  const dots = Array.from({length: goal}, (_, i) =>
+    `<div style="width:${Math.floor(100/goal) - 1}%;height:6px;border-radius:3px;background:${i < doneThisWeek ? color : 'rgba(255,255,255,0.1)'}"></div>`
+  ).join('');
+
+  const msg = done ? '🎉 Week complete!' : `${doneThisWeek}/${goal} workouts this week`;
+
+  return `
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px 14px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:12px;font-weight:600;color:${color}">${msg}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;color:rgba(255,255,255,0.3)">Goal:</span>
+        <button onclick="setWeeklyGoal(Math.max(1,state.weeklyGoal-1))" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.5);font-size:12px;padding:1px 7px;cursor:pointer;font-family:'DM Sans',sans-serif">−</button>
+        <span style="font-size:13px;font-weight:700;color:#fff;min-width:14px;text-align:center">${goal}</span>
+        <button onclick="setWeeklyGoal(Math.min(7,state.weeklyGoal+1))" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.5);font-size:12px;padding:1px 7px;cursor:pointer;font-family:'DM Sans',sans-serif">+</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:2px;width:100%">${dots}</div>
+  </div>`;
+}
+
+function setWeeklyGoal(n) {
+  state.weeklyGoal = n;
+  saveWeeklyGoal();
+  render();
+}
+
+function buildWorkoutTab() {
+  const pills = ALL_DAYS.map(d => {
+    const c = d==='Sunday' ? '#60B8FF' : PLAN[d].color;
+    const active = d === state.activeDay;
+    return `<button class="day-pill${active?' active':''}"
+      style="${active ? `background:${c};box-shadow:0 4px 20px ${c}55;border:none` : ''}"
+      onclick="setDay('${d}')">${d}</button>`;
+  }).join('');
+
+  if (!state.sessionStart) {
+    state.sessionStart = Date.now();
+    saveSessionStart();
+  }
+  setTimeout(startSessionTimer, 0);
+
+  const content = state.activeDay === 'Sunday' ? buildSunday() : buildWorkoutDay(state.activeDay);
+  return `<div class="day-pills">${pills}</div>${buildWeeklyGoalBar()}<div>${content}</div>`;
+}
+
+function buildWorkoutDay(dayName) {
+  const todayDateKey = todayKey();
+  const planDay = (state.activeDay === todayDayName() && state.workoutOverride[todayDateKey]) || dayName;
+  const day = PLAN[planDay];
+  const c = day.color;
+  const complete = !!state.completed[todayKey()];
+  const isOverridden = planDay !== dayName;
+
+  const hasAnyLog = day.exercises.some(ex => {
+    const log = state.setLogs[exKey(planDay, ex.name)];
+    if (!log) return false;
+    return log.checked.some(Boolean) || log.weights.some(w => w !== '');
+  });
+
+  const isConfirming = state.resetConfirm === planDay;
+
+  const swapOptions = ALL_DAYS.filter(d => d !== 'Sunday').map(d => {
+    const selected = planDay === d ? 'selected' : '';
+    return `<option value="${d}" ${selected}>${d} — ${PLAN[d].label}</option>`;
+  }).join('');
+
+  return `
+  <div class="day-header" style="background:linear-gradient(135deg,${c}18,${c}06);border:1px solid ${c}30">
+    <div class="day-header-inner">
+      <span class="day-emoji">${day.emoji}</span>
+      <div>
+        <div class="day-title" style="color:${c}">${day.label}</div>
+        <div class="day-focus">${day.focus}</div>
+      </div>
+      <div class="day-badges">
+        <div class="badge" style="background:${c}22;color:${c}">${day.exercises.length} exercises</div>
+        <div class="badge badge-time">⏱ ${day.duration}</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">
+        ${isOverridden ? '🔀 Doing a different workout today' : '📋 Swap today\'s workout'}
+      </div>
+      <select onchange="setWorkoutOverride('${dayName}', this.value)"
+        style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;color:#fff;font-size:13px;font-weight:600;padding:9px 12px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:'DM Sans',sans-serif">
+        ${swapOptions}
+      </select>
+      ${isOverridden ? `<div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:5px;text-align:center">
+        Showing <b style="color:${c}">${planDay}</b> workout on <b style="color:#fff">${dayName}</b>
+        &nbsp;·&nbsp; <span onclick="clearOverride('${dayName}')" style="color:rgba(255,100,100,0.7);cursor:pointer;text-decoration:underline">Reset</span>
+      </div>` : ''}
+    </div>
+
+    <div id="session-timer" style="margin-top:10px">
+      <div id="session-timer-dot" style="background:${state.sessionPaused ? '#F59E0B' : '#22c55e'};animation:${state.sessionPaused ? 'none' : 'pulse 1.5s infinite'}"></div>
+      <span id="session-timer-label" style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">${state.sessionPaused ? 'Paused' : 'Session'}</span>
+      <span id="session-timer-val" style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.7)">${getSessionTimerDisplay() || '00:00'}</span>
+      <button id="session-pause-btn" onclick="pauseSessionTimer()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:rgba(255,255,255,0.5);font-size:11px;cursor:pointer;padding:2px 8px;font-family:'DM Sans',sans-serif;margin-left:4px">${state.sessionPaused ? '▶' : '⏸'}</button>
+      <button onclick="resetSessionTimer()" style="background:none;border:none;color:rgba(255,255,255,0.2);font-size:10px;cursor:pointer;padding:0 0 0 4px;font-family:'DM Sans',sans-serif">↺</button>
+    </div>
+
+    <button class="complete-btn${complete?' done':''}" onclick="toggleToday()">
+      ${complete ? '✅ Logged — tap to undo' : "✅ Mark today's session complete"}
+    </button>
+    ${hasAnyLog ? `<button class="reset-btn${isConfirming?' confirm':''}" onclick="handleReset('${planDay}')">
+      ${isConfirming ? '⚠ Tap again to confirm reset' : '🔄 Reset today\'s set logs'}
+    </button>` : ''}
+  </div>
+
+  ${buildTodayStats(planDay)}
+  ${buildSkippedExercisesBanner(planDay)}
+  ${buildWarmUpCard(c)}
+  ${day.exercises.map(ex => buildExercise(ex, planDay, c)).join('')}
+
+  <div class="notes-label">Session Notes</div>
+  <textarea id="session-notes-area" class="notes-area" rows="3" placeholder="How did this session feel? Any PRs? Notes for next time..."
+    oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea>
+
+  ${day.post ? buildVideoCard(day.post, 'post') : ''}
+
+  <div class="tips-card">
+    <div class="tips-title">💡 Tips</div>
+    <div class="tips-text">
+      • Add weight when you hit the <b>top of the rep range</b> with clean form<br>
+      • Rest <b>60–90 sec</b> for toning, <b>2 min</b> for strength sets<br>
+      • Use the swap menu above to do a different day's workout any time
+    </div>
+  </div>`;
+}
+
+function buildExercise(ex, dayName, color) {
+  const k = exKey(dayName, ex.name);
+  const open = !!state.expanded[k];
+
+  if (ex.progression) {
+    const prog = getProgressionPhase(ex.progression);
+    const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+    const phase = phases[prog.phaseIndex];
+    const pc = phase.color;
+
+    const phaseExCount = phase.exercises.length;
+    const doneSets = (() => {
+      const l = state.setLogs[k];
+      return l ? l.checked.filter(Boolean).length : 0;
+    })();
+    const _psc = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+    const _fl = state.setLogs[k];
+    const allDone = _fl ? phase.exercises.every((pe, exIdx) => {
+      const offset = _psc.slice(0, exIdx).reduce((a, b) => a + b, 0);
+      const numSets = _psc[exIdx];
+      return Array.from({length: numSets}, (_, s) => _fl.checked[offset + s]).every(Boolean);
+    }) : false;
+
+    const bg = allDone ? 'rgba(34,197,94,0.06)' : `rgba(${pc === '#60B8FF' ? '96,184,255' : pc === '#A78BFA' ? '167,139,250' : pc === '#34D399' ? '52,211,153' : pc === '#F59E0B' ? '245,158,11' : '255,107,53'},0.06)`;
+    const border = allDone ? '1px solid rgba(34,197,94,0.25)' : `1px solid ${pc}40`;
+
+    const phaseDots = phases.map((p, i) => {
+      const done = i < prog.phaseIndex;
+      const cur = i === prog.phaseIndex;
+      return `<div style="flex:1;height:3px;border-radius:2px;background:${done ? p.color : (cur ? p.color+'99' : 'rgba(255,255,255,0.1)')}"></div>`;
+    }).join('');
+
+    const sessionDots = Array.from({length: prog.sessionsPerPhase}, (_, i) => {
+      const filled = i < prog.sessionsIntoPhase;
+      return `<div style="width:7px;height:7px;border-radius:50%;background:${filled ? pc : 'rgba(255,255,255,0.12)'};border:1px solid ${filled ? pc : 'rgba(255,255,255,0.2)'}"></div>`;
+    }).join('');
+
+    const nextMsg = prog.phaseIndex < phases.length - 1
+      ? `${prog.sessionsUntilNext} session${prog.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${prog.phaseIndex + 2}`
+      : '🏆 Final Phase';
+
+    const typeLabel = ex.progression === 'pullup' ? '🏋️ Pull-up' : ex.progression === 'pike' ? '🔺 Pike Push-up' : '💪 Push-up';
+
+    const phaseSetCounts = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+    const totalPhaseSets = phaseSetCounts.reduce((a, b) => a + b, 0);
+
+    const progLastSession = buildLastSessionPreview(dayName, ex.name, totalPhaseSets, pc);
+    if (!state.setLogs[k] || state.setLogs[k].checked.length !== totalPhaseSets) {
+      state.setLogs[k] = { checked: Array(totalPhaseSets).fill(false), weights: Array(totalPhaseSets).fill(''), reps: Array(totalPhaseSets).fill('') };
+      saveSetLogs();
+    }
+    const flatLog = state.setLogs[k];
+    const doneFlat = flatLog.checked.filter(Boolean).length;
+
+    const doneExCount = phase.exercises.filter((pe, exIdx) => {
+      const offset = phaseSetCounts.slice(0, exIdx).reduce((a, b) => a + b, 0);
+      const numSets = phaseSetCounts[exIdx];
+      return Array.from({length: numSets}, (_, s) => flatLog.checked[offset + s]).every(Boolean);
+    }).length;
+    const progressBadge = allDone
+      ? '<span class="ex-badge-done">✓ done</span>'
+      : (doneExCount > 0 ? `<span class="ex-badge-progress" style="color:${pc}">${doneExCount}/${phaseExCount} exercises</span>` : '');
+
+    const progQuickCompleteBtn = '';
+
+    const phaseExRows = phase.exercises.map((pe, exIdx) => {
+      const offset = phaseSetCounts.slice(0, exIdx).reduce((a, b) => a + b, 0);
+      const numSets = phaseSetCounts[exIdx];
+
+      const peMasterWeightSelector = buildMasterWeightSelector(`${k}-ex${exIdx}`, numSets, ex.eq);
+
+      const setRows = Array.from({length: numSets}, (_, s) => {
+        const fi = offset + s;
+        const checked = flatLog.checked[fi] || false;
+        const weight = (flatLog.weights[fi] || '').replace(/"/g, '&quot;');
+
+        const hasWeightSelector = ex.eq && (ex.eq.includes('DB') || ex.eq.toLowerCase().includes('band') || ex.eq.toLowerCase().includes('kettlebell'));
+        const overrideBtn = hasWeightSelector ? `<button class="weight-override-btn" onclick="toggleSetWeightPicker('${k}',${fi})" title="Change weight for this set">↻</button>` : '';
+
+        const pickerButtons = hasWeightSelector ? (ex.eq.toLowerCase().includes('band')
+          ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${fi},'${b.value}')"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}</button>`).join('')
+          : (ex.eq.toLowerCase().includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${fi},${w})">${w}</button>`).join('')
+        ) : '';
+
+        const picker = hasWeightSelector ? `<div id="set-picker-${k}-${fi}" class="set-weight-picker">${pickerButtons}</div>` : '';
+
+        const targetReps = parseInt((pe.reps || '').toString().split('–')[0]) || '';
+        const reps = (flatLog.reps && flatLog.reps[fi]) || targetReps;
+
+        return `<div class="set-row" style="margin-top:5px">
+          <button class="set-check${checked ? ' checked' : ''}" onclick="toggleSet('${k}',${fi},this)">${checked ? '✓' : ''}</button>
+          <span class="set-label">Set ${s + 1}</span>
+          <div class="set-input-group">
+            <input id="weight-input-${k}-${fi}" class="set-input set-input-small" type="text" placeholder="lbs" value="${weight}"
+              onchange="updateWeight('${k}',${fi},this.value)" oninput="updateWeight('${k}',${fi},this.value)" />
+            <input id="reps-input-${k}-${fi}" class="set-input set-input-small" type="number" placeholder="reps" value="${reps}"
+              onchange="updateReps('${k}',${fi},this.value)" oninput="updateReps('${k}',${fi},this.value)" />
+            <div class="reps-controls">
+              <button class="reps-arrow" onclick="adjustReps('${k}',${fi},1)">▲</button>
+              <button class="reps-arrow" onclick="adjustReps('${k}',${fi},-1)">▼</button>
+            </div>
+          </div>
+          ${overrideBtn}
+        </div>${picker}`;
+      }).join('');
+
+      const peAllDone = Array.from({length: numSets}, (_, s) => flatLog.checked[offset + s]).every(Boolean);
+      const peBg = peAllDone ? 'rgba(34,197,94,0.08)' : 'rgba(255,255,255,0.04)';
+      const peBorder = peAllDone ? '1px solid rgba(34,197,94,0.35)' : '1px solid rgba(255,255,255,0.08)';
+      const peDoneBadge = peAllDone ? '<span style="font-size:11px;font-weight:700;color:#22c55e;margin-left:6px">✓ done</span>' : '';
+
+      return `
+      <div style="background:${peBg};border:${peBorder};border-radius:10px;padding:10px 12px;margin-bottom:6px;transition:all 0.3s">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:13px;font-weight:600;color:${peAllDone ? '#22c55e' : '#fff'}">${pe.name}</span>
+            ${peDoneBadge}
+          </div>
+          <span style="font-size:11px;font-weight:700;background:${pc}22;color:${pc};border-radius:8px;padding:2px 9px;flex-shrink:0;margin-left:8px">${pe.sets} × ${pe.reps}</span>
+        </div>
+        <button onclick="var el=document.getElementById('how-${k}-${exIdx}');el.style.display=el.style.display==='none'?'block':'none'"
+          style="background:none;border:none;padding:0;cursor:pointer;margin-bottom:6px">
+          <span style="font-size:11px;color:${pc};font-weight:600">👁️ Show setup & cues ▾</span>
+        </button>
+        <div id="how-${k}-${exIdx}" style="display:none;font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.07)">${pe.note}</div>
+        ${peMasterWeightSelector}
+        ${setRows}
+      </div>`;
+    }).join('');
+
+    return `
+  <div class="exercise-card" style="background:${bg};border:${border}">
+    <div class="exercise-header">
+      <div style="flex:1" onclick="toggleExercise('${k}')">
+        <div class="exercise-name-row">
+          <span class="exercise-name">${ex.name}</span>
+          ${progressBadge}
+        </div>
+        <div class="exercise-tags">
+          <span class="tag" style="background:${pc}22;color:${pc}">Phase ${phase.phase} — ${phase.label}</span>
+          <span class="tag tag-muted">${ex.eq}</span>
+          <span class="tag tag-muted">rest ${ex.rest}</span>
+          ${ex.muscles ? `<span class="tag tag-muted tag-target" style="color:rgba(255,255,255,0.55)" onclick="event.stopPropagation();openMuscleModal('${ex.name.replace(/'/g,"\\'")}','${ex.muscles}')">🎯 ${ex.muscles}</span>` : ''}
+        </div>
+      </div>
+      <div class="exercise-quick-actions">
+        <button class="quick-action-btn" onclick="event.stopPropagation();copyLastWeek('${k}',${totalPhaseSets})" title="Copy last session's weights">📋</button>
+        <button class="quick-action-btn" onclick="event.stopPropagation();skipExercise('${k}')" title="Skip this exercise">⏭️</button>
+      </div>
+      <span class="chevron" onclick="toggleExercise('${k}')" style="cursor:pointer;padding:0 8px">${open ? '▲' : '▼'}</span>
+    </div>
+    <div id="sets-${k}" style="display:${open ? 'flex' : 'none'};flex-direction:column;gap:0;margin-top:12px">
+      <div style="display:flex;gap:3px;margin-bottom:8px">${phaseDots}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="display:flex;gap:5px;align-items:center">${sessionDots}</div>
+        <div style="font-size:11px;font-weight:600;color:${pc}">Session ${prog.sessionsIntoPhase + 1} of ${prog.sessionsPerPhase}</div>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:10px">${nextMsg}</div>
+      ${prog.sessionsUntilNext === 0 && prog.phaseIndex < phases.length - 1 ? `
+        <button onclick="advanceProgPhase('${ex.progression}')" style="width:100%;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);border-radius:10px;color:#22c55e;font-size:13px;font-weight:700;padding:10px;cursor:pointer;margin-bottom:10px;font-family:'DM Sans',sans-serif">
+          🚀 Ready to advance → Phase ${prog.phaseIndex + 2}
+        </button>` : ''}
+      ${progLastSession}
+      ${progQuickCompleteBtn}
+      ${phaseExRows}
+      ${(() => {
+        const pe = phase.exercises[0];
+        const pbKey = k + '__' + pe.name;
+        const pb = state.progPBs[pbKey];
+        const unit = pe.reps && pe.reps.includes('sec') ? 'sec' : 'reps';
+        const pbDisplay = pb ? `<span style="color:${pc};font-weight:700">🏆 Best: ${pb.value}${unit} <span style="font-size:9px;opacity:0.5">${pb.date}</span></span>` : `<span style="color:rgba(255,255,255,0.3)">No PB yet</span>`;
+        return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-bottom:4px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.07)">
+          <div style="font-size:11px;flex:1">${pbDisplay}</div>
+          <input type="number" id="prog-pb-input-${k}" placeholder="Log PB (${unit})" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:7px;padding:5px 9px;color:#fff;font-size:12px;width:120px;outline:none;font-family:'DM Sans',sans-serif" />
+          <button onclick="saveProgPB('${k}','${pe.name.replace(/'/g,"\\'")}',document.getElementById('prog-pb-input-${k}').value,'${unit === 'sec' ? 'sec' : 'reps'}')" style="background:${pc}22;border:1px solid ${pc}55;border-radius:7px;color:${pc};font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">Save</button>
+        </div>`;
+      })()}
+      <div style="background:${pc}10;border:1px solid ${pc}25;border-radius:10px;padding:9px 12px;margin-top:8px;margin-bottom:6px">
+        <button onclick="var el=document.getElementById('why-${k}');el.style.display=el.style.display==='none'?'block':'none'"
+          style="background:none;border:none;padding:0;cursor:pointer;width:100%;text-align:left">
+          <span style="font-size:11px;color:${pc};font-weight:700;text-transform:uppercase;letter-spacing:1px">Why this phase? ▾</span>
+        </button>
+        <div id="why-${k}" style="display:none;font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-top:7px">${phase.why}</div>
+      </div>
+      <div style="background:${pc}10;border-left:3px solid ${pc};border-radius:0 8px 8px 0;padding:8px 11px;margin-top:4px">
+        <div style="font-size:10px;color:${pc};font-weight:700;margin-bottom:2px">Coach note</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.6">${phase.tip}</div>
+      </div>
+    </div>
+  </div>`;
+  }
+
+  const log = getLog(dayName, ex.name, ex.sets, ex.circuit);
+  const doneSets = log.checked.filter(Boolean).length;
+  const allDone = doneSets === ex.sets;
+
+  const bg = allDone ? 'rgba(34,197,94,0.06)' : 'rgba(255,255,255,0.05)';
+  const border = allDone ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.08)';
+
+  const progressBadge = allDone
+    ? '<span class="ex-badge-done">✓ done</span>'
+    : (doneSets > 0 ? `<span class="ex-badge-progress" style="color:${color}">${doneSets}/${ex.sets}</span>` : '');
+
+  const prevW = state.prevWeights[k] || [];
+  const prInfo = state.prs[k];
+
+  const lastSessionPreview = buildLastSessionPreview(dayName, ex.name, ex.sets, color);
+  const masterWeightSelector = buildMasterWeightSelector(k, ex.sets, ex.eq);
+
+  const allSetsComplete = log.checked.every(Boolean);
+  const quickCompleteBtn = !allSetsComplete ? `
+    <button onclick="markAllSetsComplete('${k}',${ex.sets})" style="width:100%;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;color:#22c55e;font-size:12px;font-weight:600;padding:8px;cursor:pointer;margin-bottom:10px;font-family:'DM Sans',sans-serif;transition:all 0.2s">
+      ✅ Mark all ${ex.sets} sets complete
+    </button>` : '';
+
+  const sets = Array.from({length: ex.sets}, (_, s) => {
+    const checked = log.checked[s] || false;
+    const weight = (log.weights[s] || '').replace(/"/g, '&quot;');
+    const hint = (!weight && prevW[s]) ? prevW[s] : '';
+
+    const hasWeightSelector = ex.eq && (ex.eq.includes('DB') || ex.eq.toLowerCase().includes('band') || ex.eq.toLowerCase().includes('kettlebell'));
+    const overrideBtn = hasWeightSelector ? `<button class="weight-override-btn" onclick="toggleSetWeightPicker('${k}',${s})" title="Change weight for this set">↻</button>` : '';
+
+    const pickerButtons = hasWeightSelector ? (ex.eq.toLowerCase().includes('band')
+      ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${s},'${b.value}')"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}</button>`).join('')
+      : (ex.eq.toLowerCase().includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${s},${w})">${w}</button>`).join('')
+    ) : '';
+
+    const picker = hasWeightSelector ? `<div id="set-picker-${k}-${s}" class="set-weight-picker">${pickerButtons}</div>` : '';
+
+    const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || '';
+    const reps = (log.reps && log.reps[s]) || targetReps;
+
+    const circuitCrunches = ex.circuit ? (log.weights[s] || '') : '';
+    const circuitLegs = ex.circuit ? (log.reps && log.reps[s] || '') : '';
+    const circuitPlank = ex.circuit ? (log.weights[s + ex.sets] || '') : '';
+
+    if (ex.circuit) {
+      return `<div class="set-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding:10px 0">
+        <div style="display:flex;align-items:center;gap:8px;width:100%">
+          <button class="set-check${checked?' checked':''}" onclick="toggleSet('${k}',${s},this)">${checked?'✓':''}</button>
+          <span class="set-label" style="font-weight:700">Set ${s+1}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;padding-left:32px">
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Crunches</span>
+            <input type="number" placeholder="reps" value="${circuitCrunches}"
+              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
+              oninput="updateWeight('${k}',${s},this.value)" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Leg Raises</span>
+            <input type="number" placeholder="reps" value="${circuitLegs}"
+              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
+              oninput="updateReps('${k}',${s},this.value)" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Plank (sec)</span>
+            <input type="number" placeholder="sec" value="${circuitPlank}"
+              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
+              oninput="updateWeight('${k}',${s + ex.sets},this.value)" />
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="set-row">
+      <button class="set-check${checked?' checked':''}" onclick="toggleSet('${k}',${s},this)">${checked?'✓':''}</button>
+      <span class="set-label">Set ${s+1}</span>
+      <div class="set-input-group">
+        <input id="weight-input-${k}-${s}" class="set-input set-input-small" type="text" placeholder="${hint || (ex.eq && ex.eq.toLowerCase().includes('band') ? 'band' : 'lbs')}" value="${weight}"
+          onchange="updateWeight('${k}',${s},this.value)" oninput="updateWeight('${k}',${s},this.value)" />
+        <input id="reps-input-${k}-${s}" class="set-input set-input-small" type="number" placeholder="reps" value="${reps}"
+          onchange="updateReps('${k}',${s},this.value)" oninput="updateReps('${k}',${s},this.value)" />
+        <div class="reps-controls">
+          <button class="reps-arrow" onclick="adjustReps('${k}',${s},1)">▲</button>
+          <button class="reps-arrow" onclick="adjustReps('${k}',${s},-1)">▼</button>
+        </div>
+      </div>
+      ${overrideBtn}
+    </div>${picker}`;
+  }).join('');
+  const prBadge = prInfo ? `<span class="pr-badge">🏆 PR: ${prInfo.weight} lbs</span>` : '';
+
+  return `
+  <div class="exercise-card" style="background:${bg};border:${border}">
+    <div class="exercise-header">
+      <div style="flex:1" onclick="toggleExercise('${k}')">
+        <div class="exercise-name-row">
+          <span class="exercise-name">${ex.name}</span>
+          ${progressBadge}
+          ${prBadge}
+        </div>
+        <div class="exercise-tags">
+          <span class="tag" style="background:${color}22;color:${color}">${ex.sets} sets × ${ex.reps}</span>
+          <span class="tag tag-muted">${ex.eq}</span>
+          <span class="tag tag-muted">rest ${ex.rest}</span>
+          ${ex.muscles ? `<span class="tag tag-muted tag-target" style="color:rgba(255,255,255,0.55)" onclick="event.stopPropagation();openMuscleModal('${ex.name.replace(/'/g,"\\'")}','${ex.muscles}')">🎯 ${ex.muscles}</span>` : ''}
+          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'up' ? `<span class="tag" style="background:rgba(34,197,94,0.12);color:#22c55e">↑ Go heavier</span>` : ''}
+          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'ok' ? `<span class="tag" style="background:rgba(96,184,255,0.12);color:#60B8FF">✓ Stay here</span>` : ''}
+          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'down' ? `<span class="tag" style="background:rgba(245,158,11,0.12);color:#F59E0B">↓ Try lighter</span>` : ''}
+        </div>
+      </div>
+      <div class="exercise-quick-actions">
+        <button class="quick-action-btn" onclick="event.stopPropagation();copyLastWeek('${k}',${ex.sets})" title="Copy last session's weights">📋</button>
+        <button class="quick-action-btn" onclick="event.stopPropagation();skipExercise('${k}')" title="Skip this exercise">⏭️</button>
+      </div>
+      <span class="chevron" onclick="toggleExercise('${k}')" style="cursor:pointer;padding:0 8px">${open ? '▲' : '▼'}</span>
+    </div>
+    <div id="sets-${k}" style="display:${open?'flex':'none'};flex-direction:column;gap:6px;margin-top:10px">
+      ${lastSessionPreview}
+      ${ex.setup ? `<div style="margin-bottom:8px">
+        <button onclick="toggleSetup('${k}')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;color:rgba(255,255,255,0.5);font-size:11px;font-weight:600;cursor:pointer;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;font-family:'DM Sans',sans-serif">
+          <span>👁️ ${state.setupVisible[k] ? 'Hide' : 'Show'} setup & cues</span>
+          <span style="font-size:10px">${state.setupVisible[k] ? '▲' : '▼'}</span>
+        </button>
+        <div id="setup-${k}" style="display:${state.setupVisible[k] ? 'block' : 'none'};background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:11px 13px;margin-top:6px">
+          <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Setup &amp; Cues</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.55);line-height:1.8">${ex.setup}</div>
+        </div>
+      </div>` : ''}
+      ${masterWeightSelector}
+      ${quickCompleteBtn}
+      ${sets}
+      ${ex.eq && ex.eq.includes('DB') ? (() => {
+        const feel = state.weightFeel[k];
+        return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">How did the weight feel?</div>
+          <div style="display:flex;gap:6px">
+            <button onclick="setWeightFeel('${k}','up')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='up'?'rgba(34,197,94,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='up'?'rgba(34,197,94,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='up'?'#22c55e':'rgba(255,255,255,0.5)'}">↑ Too easy</button>
+            <button onclick="setWeightFeel('${k}','ok')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='ok'?'rgba(96,184,255,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='ok'?'rgba(96,184,255,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='ok'?'#60B8FF':'rgba(255,255,255,0.5)'}">✓ Good</button>
+            <button onclick="setWeightFeel('${k}','down')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='down'?'rgba(245,158,11,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='down'?'rgba(245,158,11,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='down'?'#F59E0B':'rgba(255,255,255,0.5)'}">↓ Too hard</button>
+          </div>
+          ${feel==='up' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#22c55e;text-align:center">↑ Go heavier next session</div>` : feel==='ok' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#60B8FF;text-align:center">✓ Stay at this weight</div>` : feel==='down' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#F59E0B;text-align:center">↓ Try lighter next session</div>` : ''}
+        </div>`;
+      })() : ''}
+    </div>
+  </div>`;
+}
+
+const SUNDAY_GUIDED_SETS = {};
+function initSundayGuidedSets() {
+  ['Hip Mobility', 'Full Body Stretch'].forEach((title, i) => {
+    const moves = PLAN.Sunday.sections[i].moves;
+    SUNDAY_GUIDED_SETS[title] = moves.map(m => ({
+      name: m.name,
+      secs: m.secs || 45,
+      hold: m.hold,
+      segments: m.segments || null,
+      cue: SUNDAY_CUES[m.name] || 'Hold steady, breathe deeply, and relax further on each exhale.',
+    }));
+  });
+}
+
+function buildSundayGuidedCard(title, icon, moves, color, dur) {
+  const listId = 'sunday-list-' + title.replace(/\s+/g, '-').toLowerCase();
+  const listHTML = moves.map((m, i) => `
+    <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);align-items:center">
+      <span style="font-size:11px;color:${color};font-weight:700;min-width:16px">${i+1}.</span>
+      <div style="flex:1">
+        <div style="font-size:12px;color:#fff;font-weight:600">${m.name} <span style="font-size:10px;color:rgba(255,255,255,0.3);font-weight:400">· ${m.hold}</span></div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:1px">${m.mini || ''}</div>
+      </div>
+      ${m.video ? `<a href="${m.video}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px" title="Watch form">📹</a>` : ''}
+    </div>`).join('');
+
+  return `<div style="background:rgba(96,184,255,0.07);border:1px solid rgba(96,184,255,0.2);border-radius:16px;overflow:hidden">
+    <div style="padding:14px 16px;display:flex;align-items:center;gap:14px">
+      <div style="width:40px;height:40px;border-radius:12px;background:rgba(96,184,255,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${icon}</div>
+      <div style="flex:1;min-width:0;cursor:pointer" onclick="document.getElementById('${listId}').style.display=document.getElementById('${listId}').style.display==='none'?'block':'none'">
+        <div style="font-size:11px;font-weight:700;color:rgba(96,184,255,0.85);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">${title}</div>
+        <div style="font-size:13px;color:#fff;font-weight:600">${moves.length} stretches · ${dur} <span style="font-size:11px;color:rgba(255,255,255,0.3)">· tap to preview</span></div>
+      </div>
+      <button onclick="startGuidedStretch(SUNDAY_GUIDED_SETS['${title}'],'${color}')" style="background:${color};border:none;border-radius:12px;color:#000;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0">Start →</button>
+    </div>
+    <div id="${listId}" style="display:none;padding:0 16px 12px;border-top:1px solid rgba(96,184,255,0.1)">
+      ${listHTML}
+    </div>
+  </div>`;
+}
+
+function buildWarmUpCard(color) {
+  return `<div style="background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px">
+    <div style="width:40px;height:40px;border-radius:12px;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🏃</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:11px;font-weight:700;color:rgba(34,197,94,0.85);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Pre-Workout Warm-Up</div>
+      <div style="font-size:13px;color:#fff;font-weight:600">10 guided stretches · ~10 min</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:1px">Auto-timer • form cues • auto-advance</div>
+    </div>
+    <button onclick="startGuidedStretch(WARMUP_STRETCHES,'#22c55e')" style="background:#22c55e;border:none;border-radius:12px;color:#000;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0">Start →</button>
+  </div>`;
+}
+
+function buildVideoCard(video, type) {
+  const isPre = type === 'pre';
+  const bg      = isPre ? 'rgba(34,197,94,0.08)' : 'rgba(255,40,40,0.08)';
+  const border  = isPre ? '1px solid rgba(34,197,94,0.2)' : '1px solid rgba(255,40,40,0.2)';
+  const iconBg  = isPre ? 'rgba(34,197,94,0.15)' : 'rgba(255,40,40,0.15)';
+  const labelColor = isPre ? 'rgba(34,197,94,0.9)' : 'rgba(255,80,80,0.9)';
+  const label   = isPre ? 'Pre-Workout Warm-Up' : 'Post-Workout Stretch';
+  const icon    = isPre ? '🔥' : '▶';
+  const authorStr = video.author ? ` · ${video.author}` : '';
+  return `
+  <a href="${video.url}" target="_blank" rel="noopener noreferrer">
+    <div class="video-card" style="background:${bg};border:${border}">
+      <div class="video-icon" style="background:${iconBg}">${icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="video-label" style="color:${labelColor}">${label}</div>
+        <div class="video-title">${video.title}</div>
+        <div class="video-meta">YouTube · ${video.dur}${authorStr}</div>
+      </div>
+      <span class="video-arrow">→</span>
+    </div>
+  </a>`;
+}
+
+function buildSunday() {
+  const todayDateKey = todayKey();
+  const override = state.workoutOverride[todayDateKey];
+  if (state.activeDay === 'Sunday' && override && override !== 'Sunday') {
+    return buildWorkoutDay('Sunday');
+  }
+
+  const s = PLAN.Sunday;
+  const c = s.color;
+  const complete = !!state.completed[todayKey()];
+
+  let stretchIdx = 0;
+  const sections = s.sections.map(sec => {
+    const moves = sec.moves.map(m => {
+      const sid = 'stretch-' + (stretchIdx++);
+      let secs = 0;
+      const secM = m.hold.match(/(\d+)\s*sec/);
+      const minM = m.hold.match(/(\d+)\s*min/);
+      if (secM) secs = parseInt(secM[1]);
+      else if (minM) secs = parseInt(minM[1]) * 60;
+      const timerBtn = secs > 0
+        ? `<button id="stimer-${sid}" class="stretch-timer-btn" onclick="startStretchTimer('${sid}',${secs})">▶ Start</button>`
+        : '';
+      return `
+      <div class="stretch-move">
+        <span class="stretch-name">${m.name}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="stretch-hold" style="background:${c}22;color:${c}">${m.hold}</span>
+          ${timerBtn}
+        </div>
+      </div>`;
+    }).join('');
+    return `
+    <div class="stretch-section">
+      <div class="stretch-section-header">
+        <div class="stretch-section-title" style="color:${c}">${sec.title}</div>
+        <div class="stretch-section-dur">${sec.duration}</div>
+      </div>
+      ${moves}
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="day-header" style="background:linear-gradient(135deg,${c}18,${c}06);border:1px solid ${c}30">
+    <div class="day-header-inner">
+      <span class="day-emoji">${s.emoji}</span>
+      <div>
+        <div class="day-title" style="color:${c}">${s.label}</div>
+        <div class="day-focus">${s.focus}</div>
+      </div>
+      <div class="day-badges">
+        <div class="badge" style="background:${c}22;color:${c}">Recovery</div>
+        <div class="badge badge-time">⏱ ${s.duration}</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">📋 Swap to a workout day instead</div>
+      <select onchange="setWorkoutOverride('Sunday', this.value)"
+        style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;color:#fff;font-size:13px;font-weight:600;padding:9px 12px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;font-family:'DM Sans',sans-serif">
+        <option value="Sunday">Sunday — Active Recovery (default)</option>
+        ${ALL_DAYS.filter(d => d !== 'Sunday').map(d => `<option value="${d}">${d} — ${PLAN[d].label}</option>`).join('')}
+      </select>
+    </div>
+    <button class="complete-btn${complete?' done':''}" onclick="toggleToday()">
+      ${complete ? '✅ Logged — tap to undo' : '✅ Mark stretch complete'}
+    </button>
+  </div>
+
+  <div style="margin-bottom:16px;display:flex;flex-direction:column;gap:10px">
+    ${buildSundayGuidedCard('Hip Mobility', '🦵', s.sections[0].moves, '#60B8FF', '~15 min')}
+    ${buildSundayGuidedCard('Full Body Stretch', '🧘', s.sections[1].moves, '#60B8FF', '~20 min')}
+  </div>
+
+  ${buildWeeklyRecap()}
+
+  <div class="tips-card">
+    <div class="tips-title">💡 Tips</div>
+    <div class="tips-text">
+      • Never stretch to the point of <b>pain</b> — mild tension only<br>
+      • <b>Breathe deeply</b> and relax further on each exhale<br>
+      • Hip mobility Sunday = <b>better glute activation</b> all week
+    </div>
+  </div>`;
+}
+
+function buildProgressionOverview() {
+  const puProg = getProgressionPhase('pullup');
+  const psProg = getProgressionPhase('pushup');
+  const puPhase = PULLUP_PHASES[puProg.phaseIndex];
+  const psPhase = PUSHUP_PHASES[psProg.phaseIndex];
+
+  function miniPhaseBar(phases, idx) {
+    return phases.map((p, i) => {
+      const done = i < idx;
+      const cur = i === idx;
+      const w = cur ? 'font-weight:700' : '';
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div style="width:100%;height:5px;border-radius:3px;background:${done ? p.color : (cur ? p.color+'99' : 'rgba(255,255,255,0.1)')}"></div>
+        <span style="font-size:8px;color:${cur ? p.color : 'rgba(255,255,255,0.2)'};${w}">P${p.phase}</span>
+      </div>`;
+    }).join('');
+  }
+
+  const puDots = Array.from({length: puProg.sessionsPerPhase}, (_, i) => {
+    const filled = i < puProg.sessionsIntoPhase;
+    return `<div style="width:9px;height:9px;border-radius:50%;background:${filled ? puPhase.color : 'rgba(255,255,255,0.12)'};border:1.5px solid ${filled ? puPhase.color : 'rgba(255,255,255,0.15)'}"></div>`;
+  }).join('');
+
+  const psDots = Array.from({length: psProg.sessionsPerPhase}, (_, i) => {
+    const filled = i < psProg.sessionsIntoPhase;
+    return `<div style="width:9px;height:9px;border-radius:50%;background:${filled ? psPhase.color : 'rgba(255,255,255,0.12)'};border:1.5px solid ${filled ? psPhase.color : 'rgba(255,255,255,0.15)'}"></div>`;
+  }).join('');
+
+  const puNext = puProg.phaseIndex < PULLUP_PHASES.length - 1
+    ? `${puProg.sessionsUntilNext} session${puProg.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${puProg.phaseIndex + 2}`
+    : '🏆 Final Phase';
+  const psNext = psProg.phaseIndex < PUSHUP_PHASES.length - 1
+    ? `${psProg.sessionsUntilNext} session${psProg.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${psProg.phaseIndex + 2}`
+    : '🏆 Final Phase';
+
+  return `
+  <div style="margin-bottom:20px">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:10px">📈 Progression Tracker</div>
+
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">🏋️ Pull-up Bar · Wed & Fri</div>
+          <div style="font-size:13px;font-weight:700;color:${puPhase.color}">Phase ${puPhase.phase} — ${puPhase.label}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${puPhase.color}">${puProg.sessionCount}</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.3)">sessions</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px">${miniPhaseBar(PULLUP_PHASES, puProg.phaseIndex)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:5px">${puDots}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.3)">${puNext}</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">💪 Push-ups · Mon & Fri</div>
+          <div style="font-size:13px;font-weight:700;color:${psPhase.color}">Phase ${psPhase.phase} — ${psPhase.label}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${psPhase.color}">${psProg.sessionCount}</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.3)">sessions</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px">${miniPhaseBar(PUSHUP_PHASES, psProg.phaseIndex)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:5px">${psDots}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.3)">${psNext}</div>
+      </div>
+    </div>
+
+  </div>`;
+}
+
+function buildCalendar() {
+  const today = new Date();
+  const year  = state.calYear;
+  const month = state.calMonth;
+  const monthName = new Date(year, month, 1).toLocaleString('default', { month: 'long' });
+  const firstDay  = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const tKey = todayKey();
+
+  const labels = DAY_ABBR.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const key  = dateKey(date);
+    const isToday = key === tKey;
+    const dayName = ALL_DAYS[date.getDay()];
+    const completedVal = state.completed[key];
+    const completed = !!completedVal;
+    const isFuture = date > today && !isToday;
+    const planDay = completed ? completedVal
+      : (state.workoutOverride[key] ? state.workoutOverride[key] : dayName);
+    const ac = planDay === 'Sunday' ? '#60B8FF' : (PLAN[planDay] ? PLAN[planDay].color : '#ffffff');
+
+    let cellStyle = isFuture ? 'opacity:0.35;' : '';
+    let numStyle  = 'color:rgba(255,255,255,0.6)';
+    if (completed) { cellStyle += `background:${ac}30;border:1.5px solid ${ac}77;`; numStyle = `color:${ac};font-weight:${isToday?800:500}`; }
+    else if (isToday) { cellStyle += 'background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.35);'; numStyle = 'color:#fff;font-weight:800'; }
+
+    cells += `<div class="cal-cell" style="${cellStyle}" onclick="calToggle('${key}','${dayName}')">
+      <span class="cal-num" style="${numStyle}">${d}</span>
+      <div class="cal-dot" style="background:${completed ? ac : ac+'44'}"></div>
+      ${completed ? `<span class="cal-check" style="color:${ac}">✓</span>` : ''}
+    </div>`;
+  }
+
+  const dow = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1));
+  let thisWeek = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    if (state.completed[dateKey(d)]) thisWeek++;
+  }
+  const total = Object.values(state.completed).filter(Boolean).length;
+
+  let thisWeekVol = 0;
+  let thisWeekDuration = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const dk = dateKey(d);
+    if (state.completed[dk]) {
+      thisWeekVol += state.volume[dk] || 0;
+      thisWeekDuration += state.sessionDurations[dk] || 0;
+    }
+  }
+  const totalVol = Object.keys(state.volume).reduce((a, k) => a + (state.volume[k] || 0), 0);
+  const avgDuration = (() => {
+    const durs = Object.values(state.sessionDurations).filter(v => v > 0);
+    if (!durs.length) return 0;
+    return Math.round(durs.reduce((a, v) => a + v, 0) / durs.length);
+  })();
+  const fmtDur = (sec) => sec > 0 ? `${Math.floor(sec/60)}m` : '—';
+  const fmtVol = (lbs) => lbs > 0 ? (lbs >= 1000 ? (lbs/1000).toFixed(1)+'k' : lbs+'') + ' lbs' : '—';
+
+  const muscleMap = buildMuscleHeatmap(monday);
+  const heatmapHTML = buildHeatmapHTML(muscleMap);
+
+  return `
+  <div class="calendar-wrap">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calPrev()">&#8249;</button>
+      <div class="cal-month">${monthName} ${year}</div>
+      <button class="cal-nav-btn" onclick="calNext()">&#8250;</button>
+    </div>
+    <div class="cal-grid">${labels}${cells}</div>
+    <div class="cal-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.4)"></div><span class="legend-label">Today</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div><span class="legend-label">Completed</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#60B8FF"></div><span class="legend-label">Stretch (Sun)</span></div>
+    </div>
+    <div class="streak-row">
+      <div class="streak-box"><div class="streak-num" style="color:#F59E0B">${thisWeek}</div><div class="streak-lbl">This week</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#A78BFA">${total}</div><div class="streak-lbl">Total sessions</div></div>
+      <div class="streak-box"><div class="streak-num" style="color:#34D399;font-size:18px">${fmtDur(avgDuration)}</div><div class="streak-lbl">Avg duration</div></div>
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(245,158,11,0.08));border:1px solid rgba(239,68,68,0.25);border-radius:16px;padding:16px;margin-bottom:16px;text-align:center">
+    <div style="font-size:48px;margin-bottom:8px">🔥</div>
+    <div style="display:flex;gap:20px;justify-content:center;align-items:center">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#ef4444;line-height:1">${calculateStreaks().current}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Day Streak</div>
+      </div>
+      <div style="width:1px;height:50px;background:rgba(255,255,255,0.1)"></div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:#F59E0B;line-height:1">Best: ${calculateStreaks().longest}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">Longest streak</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-bottom:16px">
+    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:12px">📊 This Week's Summary</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Volume lifted</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#FF6B35">${fmtVol(thisWeekVol)}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Time trained</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#60B8FF">${fmtDur(thisWeekDuration)}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">All-time volume</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#A78BFA">${fmtVol(totalVol)}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Sessions logged</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#34D399">${total}</div>
+      </div>
+    </div>
+  </div>
+  ${heatmapHTML}
+  ${buildProgressionOverview()}`;
+}
+
+function getLastSessionData(dayName, exName, currentSets) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const completedDates = Object.entries(state.completed)
+    .filter(([key, planDay]) => planDay === dayName)
+    .map(([key]) => {
+      const parts = key.split('-');
+      return { key, date: new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2])) };
+    })
+    .filter(({ date }) => date < today)
+    .sort((a, b) => b.date - a.date);
+
+  if (!completedDates.length) return null;
+
+  const lastSession = completedDates[0];
+  const k = exKey(dayName, exName);
+
+  const historyForEx = state.weightHistory[k];
+  const historicalLog = historyForEx && historyForEx[lastSession.key];
+  const log = historicalLog || state.setLogs[k];
+
+  const hasWeights = log && log.weights && log.weights.some(w => w);
+  const hasReps = log && log.reps && log.reps.some(r => r);
+  const hasChecked = log && log.checked && log.checked.some(c => c);
+  if (!log || (!hasWeights && !hasReps && !hasChecked)) return null;
+
+  const weights = (log.weights || []).slice(0, currentSets);
+  const repsLog = (log.reps || []).slice(0, currentSets);
+  const checked = (log.checked || []).slice(0, currentSets);
+  const weightValues = weights.map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+
+  const avgWeight = weightValues.length ? weightValues.reduce((a, b) => a + b, 0) / weightValues.length : 0;
+  const completedSets = checked.filter(Boolean).length;
+  const allComplete = completedSets === currentSets;
+
+  const daysAgo = Math.floor((today - lastSession.date) / (1000 * 60 * 60 * 24));
+  const dateStr = daysAgo === 7 ? '7 days ago' : (daysAgo === 1 ? 'yesterday' : `${daysAgo} days ago`);
+
+  const bandNames = ['Yellow','Black','Green','Red'];
+  const isBandExercise = hasWeights && weights.some(w => bandNames.includes(w));
+  let repsDisplay;
+  if (isBandExercise) {
+    const bandUsed = weights.find(w => bandNames.includes(w)) || '';
+    const repVals = repsLog.filter(r => r);
+    repsDisplay = repVals.length
+      ? `${bandUsed} band • ${repVals.join(', ')} reps`
+      : `${bandUsed} band • ${completedSets}/${currentSets} sets`;
+  } else if (hasWeights) {
+    repsDisplay = weights.map((w, i) => {
+      const rep = repsLog[i];
+      if (w && rep) return `${w} lbs × ${rep}`;
+      if (w) return checked[i] ? '✓' : '○';
+      return rep ? rep + ' reps' : '—';
+    }).join(', ');
+  } else if (hasReps) {
+    repsDisplay = repsLog.map((r, i) => r ? (checked[i] ? `✓ ${r}` : r + ' reps') : (checked[i] ? '✓' : '—')).join(', ');
+  } else {
+    repsDisplay = checked.map(c => c ? '✓' : '—').join(', ');
+  }
+
+  const day = PLAN[dayName];
+  const ex = day?.exercises?.find(e => e.name === exName);
+  const repsPerSet = ex ? parseInt((ex.reps || '').toString().split('–')[0]) || 10 : 10;
+  const volume = Math.round(weightValues.reduce((sum, w) => sum + (w * repsPerSet), 0));
+
+  const isProgression = ex && ex.progression;
+  let suggestion = '';
+  if (isProgression) {
+    if (hasReps) {
+      const avgReps = repsLog.filter(r => r).map(Number).reduce((a, b) => a + b, 0) / repsLog.filter(r => r).length;
+      suggestion = `💡 Last time: ~${Math.round(avgReps)} reps/set`;
+    }
+  } else if (weightValues.length) {
+    if (allComplete && avgWeight > 0) {
+      const exObj = day?.exercises?.find(e => e.name === exName);
+      const weightList = (exObj && exObj.eq && exObj.eq.toLowerCase().includes('kettlebell')) ? KB_WEIGHTS : DB_WEIGHTS;
+      const nextWeight = weightList.find(w => w > avgWeight);
+      suggestion = nextWeight ? `💡 All sets complete! Ready to try ${nextWeight} lbs today` : `💪 Max weight! Consider adding reps or slowing tempo`;
+    } else if (completedSets > 0 && completedSets < currentSets) {
+      suggestion = `💡 Keep ${avgWeight.toFixed(2)} lbs, aim for all ${currentSets} sets today`;
+    } else if (completedSets === 0) {
+      suggestion = `💡 Last time was challenging — consider ${avgWeight.toFixed(2)} lbs or lighter`;
+    }
+  } else if (hasReps) {
+    const avgReps = repsLog.filter(r => r).map(Number).reduce((a, b) => a + b, 0) / repsLog.filter(r => r).length;
+    suggestion = allComplete ? `💡 Last time: ~${Math.round(avgReps)} reps/set — try to match or beat it` : `💡 Aim to complete all ${currentSets} sets`;
+  } else if (hasChecked) {
+    suggestion = allComplete ? `💡 All ${currentSets} sets done last time — keep it up!` : `💡 Got ${completedSets}/${currentSets} last time — aim for all ${currentSets} today`;
+  }
+
+  return {
+    date: lastSession.date,
+    dateStr,
+    daysAgo,
+    weight: avgWeight > 0 ? avgWeight.toFixed(2) : null,
+    weights,
+    reps: repsLog,
+    repsDisplay,
+    completedSets,
+    totalSets: currentSets,
+    allComplete,
+    volume,
+    suggestion
+  };
+}
+
+function getLastCompletedDateForDay(planDay) {
+  const tKey = todayKey();
+  return Object.keys(state.completed)
+    .filter(k => k !== tKey && state.completed[k] === planDay)
+    .sort().reverse()[0] || null;
+}
+
+function buildSkippedExercisesBanner(planDay) {
+  const lastDateKey = getLastCompletedDateForDay(planDay);
+  if (!lastDateKey) return '';
+  const day = PLAN[planDay];
+  if (!day || !day.exercises) return '';
+
+  const skipped = day.exercises.filter(ex => {
+    const snapKey = lastDateKey + '__' + planDay + '__' + ex.name;
+    return state.completedExercises[snapKey] === false;
+  }).map(ex => ex.name);
+
+  if (!skipped.length) return '';
+
+  const color = day.color;
+  return `<div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:10px 14px;margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;color:#F59E0B;margin-bottom:4px">⚠️ Skipped last session:</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.5)">${skipped.join(' · ')}</div>
+  </div>`;
+}
+
+function buildLastSessionPreview(dayName, exName, numSets, color) {
+  const data = getLastSessionData(dayName, exName, numSets);
+  if (!data) return '';
+
+  const checkmark = data.allComplete ? '✓' : `${data.completedSets}/${data.totalSets}`;
+  const borderColor = data.allComplete ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)';
+  const bgColor = data.allComplete ? 'rgba(34,197,94,0.08)' : 'rgba(245,158,11,0.08)';
+
+  const safeDay = encodeURIComponent(dayName);
+  const safeEx  = encodeURIComponent(exName);
+  return `<div style="background:${bgColor};border:1px solid ${borderColor};border-radius:10px;padding:10px 12px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:10px;color:rgba(255,255,255,0.4)">📅 Last session (${data.dateStr})</div>
+      <button onclick="openProgressChart('${safeDay}','${safeEx}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif">📈 History</button>
+    </div>
+    <div style="font-size:13px;color:#fff;font-weight:600;margin-bottom:3px">${data.weight ? data.weight + ' lbs • ' : ''}${data.repsDisplay} ${checkmark}</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:${data.suggestion ? '4px' : '0'}">${data.volume ? 'Volume: ' + data.volume + ' lbs' : ''}</div>
+    ${data.suggestion ? `<div style="font-size:11px;color:${color};line-height:1.5;margin-top:4px">${data.suggestion}</div>` : ''}
+  </div>`;
+}
+
+const DB_WEIGHT_SETS = [
+  { label: 'Weider', weights: [3.85, 6.35, 8.85, 11.35] },
+  { label: 'Fitplam', weights: [7, 8.5, 10.5, 14, 16, 17.5, 23] },
+];
+const DB_WEIGHTS = DB_WEIGHT_SETS.flatMap(s => s.weights).sort((a,b) => a - b);
+const KB_WEIGHTS = [7, 8.5, 10.5, 14, 16, 17.5, 23];
+const BAND_COLORS = [
+  { label: 'Yellow',  value: 'Yellow',  range: '5–15 lbs',   hex: '#eab308' },
+  { label: 'Black',   value: 'Black',   range: '15–35 lbs',  hex: '#6b7280' },
+  { label: 'Green',   value: 'Green',   range: '25–65 lbs',  hex: '#22c55e' },
+  { label: 'Red',     value: 'Red',     range: '50–125 lbs', hex: '#ef4444' },
+];
+
+function buildMasterWeightSelector(k, numSets, equipment) {
+  if (!equipment || (!equipment.includes('DB') && !equipment.toLowerCase().includes('band') && !equipment.toLowerCase().includes('kettlebell'))) {
+    return '';
+  }
+
+  const isBand = equipment.toLowerCase().includes('band');
+  const isKB = equipment.toLowerCase().includes('kettlebell');
+
+  if (isBand) {
+    const buttons = BAND_COLORS.map(b =>
+      `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setAllWeights('${k}',${numSets},'${b.value}')">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}<span style="font-size:9px;opacity:0.6;margin-left:4px">${b.range}</span>
+      </button>`
+    ).join('');
+    return `<div style="margin-bottom:8px">
+      <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Band color for all sets</div>
+      <div class="weight-quick-select">${buttons}</div>
+    </div>`;
+  }
+
+  if (isKB) {
+    const buttons = KB_WEIGHTS.map(w =>
+      `<button class="weight-btn" onclick="setAllWeights('${k}',${numSets},${w})">${w}</button>`
+    ).join('');
+    return `<div style="margin-bottom:8px">
+      <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Kettlebell weight for all sets</div>
+      <div class="weight-quick-select">${buttons}</div>
+    </div>`;
+  }
+
+  const groups = DB_WEIGHT_SETS.map(set =>
+    `<div style="margin-bottom:6px">
+      <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-bottom:4px">${set.label}</div>
+      <div class="weight-quick-select">${set.weights.map(w =>
+        `<button class="weight-btn" onclick="setAllWeights('${k}',${numSets},${w})">${w}</button>`
+      ).join('')}</div>
+    </div>`
+  ).join('');
+
+  return `<div style="margin-bottom:8px">
+    <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Set weight for all sets</div>
+    ${groups}
+  </div>`;
+}
+
+function setAllWeights(k, numSets, weight) {
+  const baseKey = k.replace(/-ex\d+$/, '');
+  const isPhaseEx = k !== baseKey;
+
+  if (isPhaseEx) {
+    const exMatch = k.match(/-ex(\d+)$/);
+    if (!exMatch) return;
+
+    const exIdx = parseInt(exMatch[1]);
+
+    const parts = baseKey.split('__');
+    const dayName = parts[0];
+    const exName = parts.slice(1).join('__');
+    const day = PLAN[dayName];
+    const exercise = day?.exercises?.find(e => e.name === exName);
+
+    if (exercise?.progression) {
+      const prog = getProgressionPhase(exercise.progression);
+      const phases = exercise.progression === 'pullup' ? PULLUP_PHASES : exercise.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+      const phase = phases[prog.phaseIndex];
+      const phaseSetCounts = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+      const offset = phaseSetCounts.slice(0, exIdx).reduce((a, b) => a + b, 0);
+
+      const totalPhaseSets = phaseSetCounts.reduce((a, b) => a + b, 0);
+      if (!state.setLogs[baseKey]) {
+        state.setLogs[baseKey] = { checked: Array(totalPhaseSets).fill(false), weights: Array(totalPhaseSets).fill(''), reps: Array(totalPhaseSets).fill('') };
+      }
+
+      for (let i = 0; i < numSets; i++) {
+        const fi = offset + i;
+        state.setLogs[baseKey].weights[fi] = weight.toString();
+        const input = document.getElementById(`weight-input-${baseKey}-${fi}`);
+        if (input) input.value = weight;
+      }
+    }
+  } else {
+    if (!state.setLogs[k]) {
+      const parts = k.split('__');
+      const dayName = parts[0];
+      const exName = parts.slice(1).join('__');
+      state.setLogs[k] = { checked: Array(numSets).fill(false), weights: Array(numSets).fill(''), reps: Array(numSets).fill('') };
+    }
+
+    for (let i = 0; i < numSets; i++) {
+      state.setLogs[k].weights[i] = weight.toString();
+      const input = document.getElementById(`weight-input-${k}-${i}`);
+      if (input) input.value = weight;
+    }
+  }
+
+  saveSetLogs();
+}
+
+function toggleSetWeightPicker(k, idx) {
+  const picker = document.getElementById(`set-picker-${k}-${idx}`);
+  if (!picker) return;
+
+  document.querySelectorAll('.set-weight-picker.open').forEach(p => {
+    if (p !== picker) p.classList.remove('open');
+  });
+
+  picker.classList.toggle('open');
+}
+
+function setIndividualWeight(k, idx, weight) {
+  if (!state.setLogs[k]) {
+    const parts = k.split('__');
+    const dayName = parts[0];
+    const exName = parts.slice(1).join('__');
+    const sets = getExSetsCount(dayName, exName);
+    state.setLogs[k] = { checked: Array(sets).fill(false), weights: Array(sets).fill(''), reps: Array(sets).fill('') };
+  }
+
+  state.setLogs[k].weights[idx] = weight.toString();
+  const input = document.getElementById(`weight-input-${k}-${idx}`);
+  if (input) input.value = weight;
+
+  const picker = document.getElementById(`set-picker-${k}-${idx}`);
+  if (picker) picker.classList.remove('open');
+
+  saveSetLogs();
+}
+
+const MUSCLE_GROUPS = {
+  'Chest': { color: '#FF6B35', days: ['Monday','Friday'] },
+  'Shoulders': { color: '#F59E0B', days: ['Monday','Wednesday','Friday'] },
+  'Triceps': { color: '#FF6B35', days: ['Monday','Friday','Saturday'] },
+  'Back': { color: '#A78BFA', days: ['Wednesday','Friday'] },
+  'Biceps': { color: '#A78BFA', days: ['Wednesday','Saturday'] },
+  'Quads': { color: '#4ECDC4', days: ['Tuesday','Thursday'] },
+  'Glutes': { color: '#34D399', days: ['Tuesday','Thursday'] },
+  'Hamstrings': { color: '#34D399', days: ['Tuesday','Thursday'] },
+  'Core': { color: '#60B8FF', days: ['Tuesday','Thursday','Saturday'] },
+  'Arms': { color: '#F472B6', days: ['Monday','Wednesday','Friday','Saturday'] },
+};
+
+function buildMuscleHeatmap(weekStart) {
+  const hits = {};
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    const key = dateKey(d);
+    if (state.completed[key]) {
+      const planDay = state.completed[key];
+      Object.entries(MUSCLE_GROUPS).forEach(([muscle, info]) => {
+        if (info.days.includes(planDay)) {
+          hits[muscle] = (hits[muscle] || 0) + 1;
+        }
+      });
+    }
+  }
+  return hits;
+}
+
+function buildHeatmapHTML(hits) {
+  const muscles = Object.keys(MUSCLE_GROUPS);
+  const maxHits = Math.max(1, ...Object.values(hits));
+  const bars = muscles.map(m => {
+    const count = hits[m] || 0;
+    const pct = count / maxHits;
+    const color = MUSCLE_GROUPS[m].color;
+    const opacity = count === 0 ? 0.12 : 0.3 + pct * 0.7;
+    return `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <div style="width:72px;font-size:11px;color:rgba(255,255,255,${count > 0 ? '0.7' : '0.3'});text-align:right;flex-shrink:0">${m}</div>
+      <div style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,0.07);overflow:hidden">
+        <div style="height:100%;width:${count > 0 ? Math.max(pct * 100, 15) : 0}%;background:${color};border-radius:4px;opacity:${opacity};transition:width 0.4s"></div>
+      </div>
+      <div style="width:16px;font-size:10px;color:${count > 0 ? color : 'rgba(255,255,255,0.2)'};font-weight:700;flex-shrink:0">${count > 0 ? count + 'x' : ''}</div>
+    </div>`;
+  }).join('');
+
+  const totalHit = Object.keys(hits).length;
+  const totalMuscles = muscles.length;
+
+  return `
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase">💪 This Week's Muscles</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.35)">${totalHit}/${totalMuscles} groups hit</div>
+    </div>
+    ${bars}
+    ${totalHit === 0 ? '<div style="text-align:center;font-size:12px;color:rgba(255,255,255,0.25);padding:10px 0">Complete workouts to see your muscle coverage</div>' : ''}
+  </div>`;
+}
+
+function setWorkoutOverride(calDay, planDay) {
+  const key = todayKey();
+  if (planDay === calDay) {
+    delete state.workoutOverride[key];
+  } else {
+    state.workoutOverride[key] = planDay;
+  }
+  saveOverride();
+  render();
+}
+
+function clearOverride(calDay) {
+  const key = todayKey();
+  delete state.workoutOverride[key];
+  saveOverride();
+  render();
+}
+
+function saveNoteForDay(dateKey) {
+  const el = document.getElementById('session-notes-area');
+  if (!el) return;
+  state.sessionNotes[dateKey] = el.value;
+  saveNotes();
+}
+
+function setView(v) {
+  if (v === 'workout' && !state.sessionStart) {
+    state.sessionStart = Date.now();
+    saveSessionStart();
+  }
+  state.view = v;
+  render();
+}
+function setDay(d) { state.activeDay = d; state.resetConfirm = null; render(); }
+
+function goToToday() { state.activeDay = todayDayName(); state.view = 'workout'; render(); }
+function calPrev() { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } render(); }
+function calNext() { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } render(); }
+
+function toggleToday() {
+  const k = todayKey();
+  const calDay = todayDayName();
+  const planDay = state.workoutOverride[k] || calDay;
+  if (state.completed[k]) {
+    delete state.completed[k];
+    delete state.sessionDurations[k];
+    delete state.volume[k];
+    saveCompleted();
+    saveDurations();
+    saveVolume();
+    render();
+  } else {
+    const elapsed = getSessionElapsed();
+    if (elapsed <= 0) {
+      showManualTimeInput(planDay);
+      return;
+    }
+    state.completed[k] = planDay;
+    completeWorkout(k, planDay, elapsed);
+  }
+}
+
+function completeWorkout(k, planDay, elapsed) {
+  if (elapsed > 0) state.sessionDurations[k] = elapsed;
+  if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+  state.sessionPaused = true;
+  saveSessionState();
+
+  const vol = computeSessionVolume(planDay);
+  if (vol > 0) state.volume[k] = vol;
+
+  const day = PLAN[planDay];
+  const newPRs = [];
+  if (day && day.exercises) {
+    day.exercises.forEach(ex => {
+      if (ex.progression) return;
+      const exKey_ = exKey(planDay, ex.name);
+      const prInfo = state.prs[exKey_];
+      if (prInfo && prInfo.date === new Date().toLocaleDateString()) {
+        newPRs.push(`${ex.name}: ${prInfo.weight} lbs`);
+      }
+    });
+  }
+
+  saveDurations();
+  saveVolume();
+  saveCompleted();
+
+  if (day && day.exercises) {
+    try {
+      day.exercises.forEach(ex => {
+        const ek = exKey(planDay, ex.name);
+        const log = state.setLogs[ek];
+        let done = false;
+        if (log) {
+          if (ex.progression) {
+            const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+            const phase = phases[getProgressionPhase(ex.progression).phaseIndex];
+            const psc = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+            done = phase.exercises.some((pe, exIdx) => {
+              const offset = psc.slice(0, exIdx).reduce((a, b) => a + b, 0);
+              return Array.from({length: psc[exIdx]}, (_, s) => log.checked[offset + s]).every(Boolean);
+            });
+          } else {
+            done = log.checked.filter(Boolean).length === ex.sets;
+          }
+        }
+        state.completedExercises[k + '__' + planDay + '__' + ex.name] = done;
+      });
+      localStorage.setItem(COMPLETED_EX_KEY, JSON.stringify(state.completedExercises));
+    } catch(e) {}
+
+    try {
+      day.exercises.forEach(ex => {
+        const ek = exKey(planDay, ex.name);
+        const log = state.setLogs[ek];
+        const hasAny = log && ((log.weights && log.weights.some(w => w)) || (log.reps && log.reps.some(r => r)) || (log.checked && log.checked.some(c => c)));
+        if (hasAny) {
+          if (!state.weightHistory[ek]) state.weightHistory[ek] = {};
+          state.weightHistory[ek][k] = { weights: [...(log.weights || [])], reps: [...(log.reps || [])], checked: [...(log.checked || [])] };
+        }
+      });
+      saveWeightHistory();
+    } catch(e) {}
+  }
+
+  showCompletionSummary(planDay, elapsed, vol, newPRs);
+  render();
+}
+
+function showManualTimeInput(planDay) {
+  const k = todayKey();
+  const day = PLAN[planDay];
+  const color = day ? day.color : '#60B8FF';
+  const overlay = document.getElementById('completion-modal-overlay');
+  const modal = document.getElementById('completion-modal');
+  modal.innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">⏱</div>
+      <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:6px">Timer wasn't started</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:20px">How long was your session?</div>
+      <input id="manual-time-input" type="number" inputmode="numeric" placeholder="Minutes" style="width:120px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:#fff;font-size:20px;font-weight:700;text-align:center;padding:12px;font-family:'DM Sans',sans-serif;outline:none" autofocus>
+      <div style="display:flex;gap:10px;margin-top:20px;justify-content:center">
+        <button onclick="submitManualTime('${planDay}')" style="flex:1;background:${color};border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700;padding:12px 20px;cursor:pointer;font-family:'DM Sans',sans-serif">Done</button>
+        <button onclick="submitManualTime('${planDay}', true)" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:rgba(255,255,255,0.5);font-size:14px;font-weight:700;padding:12px 20px;cursor:pointer;font-family:'DM Sans',sans-serif">Skip</button>
+      </div>
+    </div>`;
+  overlay.classList.add('open');
+}
+
+function submitManualTime(planDay, skip) {
+  const k = todayKey();
+  let elapsed = 0;
+  if (!skip) {
+    const input = document.getElementById('manual-time-input');
+    const val = parseFloat(input?.value);
+    if (val && val > 0) elapsed = Math.round(val * 60);
+  }
+  document.getElementById('completion-modal-overlay').classList.remove('open');
+  state.completed[k] = planDay;
+  completeWorkout(k, planDay, elapsed);
+}
+
+function calToggle(key, dayName) {
+  const tKey = todayKey();
+  const planDay = state.workoutOverride[key] || dayName;
+  if (key !== tKey && state.completed[key]) {
+    showDayDetail(key, planDay);
+    return;
+  }
+  if (state.completed[key]) {
+    delete state.completed[key];
+  } else {
+    state.completed[key] = planDay;
+  }
+  saveCompleted();
+  render();
+}
+
+function showDayDetail(key, planDay) {
+  const day = PLAN[planDay];
+  const color = day ? day.color : '#60B8FF';
+  const label = day ? day.label : 'Active Recovery';
+  const dur = state.sessionDurations[key];
+  const vol = state.volume[key];
+  const note = state.sessionNotes[key] || '';
+  const dateStr = (() => {
+    const parts = key.split('-');
+    const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+    return d.toLocaleDateString('default', { weekday:'long', month:'long', day:'numeric' });
+  })();
+
+  let exerciseRows = '';
+  if (day && day.exercises) {
+    exerciseRows = day.exercises.map(ex => {
+      const k = planDay + '__' + ex.name;
+      const log = state.setLogs[k];
+      if (!log) return '';
+      const checkedSets = log.checked.filter(Boolean).length;
+      if (checkedSets === 0) return '';
+      const totalSets = ex.sets;
+      const done = checkedSets >= totalSets;
+      const weights = log.weights.filter(w => w).join(', ');
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <span style="font-size:14px">${done ? '✅' : '🔄'}</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:#fff">${ex.name}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.4)">${checkedSets}/${totalSets} sets${weights ? ' · ' + weights + ' lbs' : ''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const content = `
+    <div style="font-size:11px;letter-spacing:2px;color:${color};text-transform:uppercase;font-weight:700;margin-bottom:4px">${dateStr}</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:16px">${label}</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      ${dur ? `<div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:${color}">${Math.floor(dur/60)}m</div><div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase">Duration</div></div>` : ''}
+      ${vol ? `<div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:${color}">${Math.round(vol)}</div><div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase">lbs lifted</div></div>` : ''}
+    </div>
+    ${exerciseRows ? `<div style="margin-bottom:12px">${exerciseRows}</div>` : ''}
+    <div style="margin-top:8px">
+      <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Session Note</div>
+      <textarea id="day-detail-note" rows="3" placeholder="Add a note for this day..."
+        style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-size:12px;padding:10px;outline:none;font-family:'DM Sans',sans-serif;resize:none;box-sizing:border-box">${note}</textarea>
+      <button onclick="saveDayDetailNote('${key}')" style="margin-top:6px;width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Save Note</button>
+    </div>
+  `;
+
+  document.getElementById('day-detail-content').innerHTML = content;
+  document.getElementById('day-detail-unmark').onclick = () => {
+    delete state.completed[key];
+    saveCompleted();
+    closeDayDetail();
+    render();
+  };
+  const overlay = document.getElementById('day-detail-overlay');
+  const modal = document.getElementById('day-detail-modal');
+  overlay.style.opacity = '1';
+  overlay.style.pointerEvents = 'all';
+  modal.style.transform = 'scale(1)';
+}
+
+function saveDayDetailNote(key) {
+  const el = document.getElementById('day-detail-note');
+  if (!el) return;
+  state.sessionNotes[key] = el.value;
+  saveNotes();
+  const btn = el.nextElementSibling;
+  if (btn) { btn.textContent = '✓ Saved'; setTimeout(() => { btn.textContent = 'Save Note'; }, 1500); }
+}
+
+function closeDayDetail(e) {
+  if (e && e.target !== document.getElementById('day-detail-overlay')) return;
+  const overlay = document.getElementById('day-detail-overlay');
+  const modal = document.getElementById('day-detail-modal');
+  overlay.style.opacity = '0';
+  overlay.style.pointerEvents = 'none';
+  modal.style.transform = 'scale(0.9)';
+}
+
+function openProgressChart(dayEncoded, exEncoded) {
+  const dayName = decodeURIComponent(dayEncoded);
+  const exName  = decodeURIComponent(exEncoded);
+  const k = exKey(dayName, exName);
+  const history = state.weightHistory[k] || {};
+
+  const sessions = Object.entries(history)
+    .map(([dateKey, log]) => {
+      const parts = dateKey.split('-');
+      const date = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
+      const weights = (log.weights || []).map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+      const reps = (log.reps || []).map(r => parseFloat(r)).filter(n => !isNaN(n) && n > 0);
+      const avgW = weights.length ? weights.reduce((a,b) => a+b,0) / weights.length : null;
+      const avgR = reps.length ? reps.reduce((a,b) => a+b,0) / reps.length : null;
+      const label = date.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+      return { date, label, avgW, avgR, weights, reps };
+    })
+    .sort((a,b) => a.date - b.date);
+
+  const curLog = state.setLogs[k];
+  if (curLog) {
+    const curWeights = (curLog.weights || []).map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+    const curReps = (curLog.reps || []).map(r => parseFloat(r)).filter(n => !isNaN(n) && n > 0);
+    if (curWeights.length || curReps.length) {
+      const today = new Date();
+      const alreadyIn = sessions.find(s => s.date.toDateString() === today.toDateString());
+      if (!alreadyIn) {
+        const avgW = curWeights.length ? curWeights.reduce((a,b)=>a+b,0)/curWeights.length : null;
+        const avgR = curReps.length ? curReps.reduce((a,b)=>a+b,0)/curReps.length : null;
+        sessions.push({ date: today, label: 'Today', avgW, avgR, weights: curWeights, reps: curReps });
+      }
+    }
+  }
+
+  const hasWeights = sessions.some(s => s.avgW !== null);
+  const hasReps    = sessions.some(s => s.avgR !== null);
+
+  let chartHTML = '';
+  if (sessions.length < 2) {
+    chartHTML = `<div style="text-align:center;padding:32px 0;color:rgba(255,255,255,0.35);font-size:13px">Log at least 2 sessions<br>to see a progress chart</div>`;
+  } else {
+    const W = 320, H = 120, PAD = { t:12, r:12, b:30, l:36 };
+    const iW = W - PAD.l - PAD.r, iH = H - PAD.t - PAD.b;
+    const n = sessions.length;
+
+    function makePolyline(values, color) {
+      const valid = values.filter(v => v !== null);
+      if (!valid.length) return '';
+      const min = Math.min(...valid);
+      const max = Math.max(...valid);
+      const range = max - min || 1;
+      const pts = values.map((v, i) => {
+        if (v === null) return null;
+        const x = PAD.l + (i / (n-1)) * iW;
+        const y = PAD.t + iH - ((v - min) / range) * iH;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).filter(Boolean).join(' ');
+
+      const dots = values.map((v, i) => {
+        if (v === null) return '';
+        const x = PAD.l + (i / (n-1)) * iW;
+        const y = PAD.t + iH - ((v - min) / range) * iH;
+        const isLast = i === values.length - 1;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 5 : 3}" fill="${color}" stroke="#14141e" stroke-width="1.5"/>`;
+      }).join('');
+
+      const firstIdx = values.findIndex(v => v !== null);
+      const lastIdx  = values.length - 1 - [...values].reverse().findIndex(v => v !== null);
+      const labelDots = [firstIdx, lastIdx].filter((idx, i, arr) => arr.indexOf(idx) === i).map(idx => {
+        const v = values[idx];
+        if (v === null) return '';
+        const x = PAD.l + (idx / (n-1)) * iW;
+        const y = PAD.t + iH - ((v - min) / range) * iH;
+        const anchor = idx === 0 ? 'start' : 'end';
+        const dy = y < PAD.t + 16 ? 14 : -6;
+        const display = v % 1 === 0 ? v : v.toFixed(1);
+        return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" fill="${color}" font-size="10" text-anchor="${anchor}" font-family="DM Sans,sans-serif">${display}</text>`;
+      }).join('');
+
+      return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity="0.1"/>
+      ${dots}${labelDots}`;
+    }
+
+    const xLabels = sessions.map((s, i) => {
+      if (n <= 5 || i === 0 || i === n-1 || i % Math.ceil(n/4) === 0) {
+        const x = PAD.l + (i / (n-1)) * iW;
+        return `<text x="${x.toFixed(1)}" y="${H - 2}" fill="rgba(255,255,255,0.3)" font-size="9" text-anchor="middle" font-family="DM Sans,sans-serif">${s.label}</text>`;
+      }
+      return '';
+    }).join('');
+
+    const yAxis = `<line x1="${PAD.l}" y1="${PAD.t}" x2="${PAD.l}" y2="${PAD.t + iH}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    <line x1="${PAD.l}" y1="${PAD.t + iH}" x2="${PAD.l + iW}" y2="${PAD.t + iH}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+
+    const weightLine = hasWeights ? makePolyline(sessions.map(s => s.avgW), '#818cf8') : '';
+    const repsLine   = hasReps    ? makePolyline(sessions.map(s => s.avgR), '#34d399') : '';
+
+    const legend = [
+      hasWeights ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:rgba(255,255,255,0.5)"><span style="display:inline-block;width:16px;height:2px;background:#818cf8;border-radius:2px"></span>Avg weight</span>` : '',
+      hasReps    ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:rgba(255,255,255,0.5)"><span style="display:inline-block;width:16px;height:2px;background:#34d399;border-radius:2px"></span>Avg reps</span>` : '',
+    ].filter(Boolean).join('  ');
+
+    chartHTML = `
+      <svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+        ${yAxis}${weightLine}${repsLine}${xLabels}
+      </svg>
+      <div style="display:flex;gap:12px;margin-top:6px;justify-content:center">${legend}</div>`;
+  }
+
+  let bestHTML = '';
+  if (sessions.length) {
+    const withW = sessions.filter(s => s.avgW !== null);
+    const withR = sessions.filter(s => s.avgR !== null);
+    const bestW = withW.length ? withW.reduce((a,b) => b.avgW > a.avgW ? b : a) : null;
+    const bestR = withR.length ? withR.reduce((a,b) => b.avgR > a.avgR ? b : a) : null;
+    const parts = [];
+    if (bestW) parts.push(`<span style="color:#818cf8;font-weight:700">${bestW.avgW % 1 === 0 ? bestW.avgW : bestW.avgW.toFixed(1)} lbs</span> (${bestW.label})`);
+    if (bestR) parts.push(`<span style="color:#34d399;font-weight:700">${Math.round(bestR.avgR)} reps</span> (${bestR.label})`);
+    if (parts.length) {
+      bestHTML = `<div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:11px;color:rgba(255,255,255,0.5)">
+        🏆 Personal best: ${parts.join(' · ')}
+      </div>`;
+    }
+  }
+
+  const content = document.getElementById('chart-modal-content');
+  content.innerHTML = `
+    <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:2px">${exName}</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:14px">${sessions.length} session${sessions.length !== 1 ? 's' : ''} logged</div>
+    ${chartHTML}
+    ${bestHTML}
+  `;
+
+  const overlay = document.getElementById('chart-modal-overlay');
+  const modal   = document.getElementById('chart-modal');
+  overlay.style.opacity = '1';
+  overlay.style.pointerEvents = 'auto';
+  modal.style.transform = 'scale(1)';
+}
+
+function closeChartModal(e) {
+  if (e && e.target !== document.getElementById('chart-modal-overlay')) return;
+  const overlay = document.getElementById('chart-modal-overlay');
+  const modal   = document.getElementById('chart-modal');
+  overlay.style.opacity = '0';
+  overlay.style.pointerEvents = 'none';
+  modal.style.transform = 'scale(0.9)';
+}
+
+function toggleExercise(k) {
+  state.expanded[k] = !state.expanded[k];
+  const container = document.getElementById('sets-' + k);
+  if (container) {
+    container.style.display = state.expanded[k] ? 'flex' : 'none';
+    const chev = container.previousElementSibling && container.previousElementSibling.querySelector('.chevron');
+    if (chev) chev.textContent = state.expanded[k] ? '▲' : '▼';
+  }
+}
+
+function toggleSetup(k) {
+  state.setupVisible[k] = !state.setupVisible[k];
+  const setupDiv = document.getElementById('setup-' + k);
+  if (setupDiv) {
+    setupDiv.style.display = state.setupVisible[k] ? 'block' : 'none';
+    const btn = setupDiv.previousElementSibling;
+    if (btn) {
+      const span = btn.querySelector('span');
+      const chevron = btn.querySelectorAll('span')[1];
+      if (span) span.textContent = `👁️ ${state.setupVisible[k] ? 'Hide' : 'Show'} setup & cues`;
+      if (chevron) chevron.textContent = state.setupVisible[k] ? '▲' : '▼';
+    }
+  }
+}
+
+function copyLastWeek(k, numSets) {
+  const parts = k.split('__');
+  const dayName = parts[0];
+  const exName = parts.slice(1).join('__');
+
+  const data = getLastSessionData(dayName, exName, numSets);
+  if (!data) {
+    const toast = document.createElement('div');
+    toast.textContent = 'No previous session data yet — complete a workout first';
+    toast.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e1e2e;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:13px;padding:10px 18px;border-radius:12px;z-index:9999;white-space:nowrap;font-family:"DM Sans",sans-serif';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+    return;
+  }
+
+  if (!state.setLogs[k]) {
+    state.setLogs[k] = { checked: Array(numSets).fill(false), weights: Array(numSets).fill(''), reps: Array(numSets).fill('') };
+  }
+
+  for (let i = 0; i < numSets; i++) {
+    if (data.weights[i]) state.setLogs[k].weights[i] = data.weights[i];
+    if (data.reps && data.reps[i]) state.setLogs[k].reps[i] = data.reps[i];
+  }
+
+  state.expanded[k] = true;
+
+  saveSetLogs();
+  render();
+
+  setTimeout(() => {
+    const container = document.getElementById('sets-' + k);
+    if (container) {
+      const card = container.closest('.exercise-card');
+      const header = card?.querySelector('.exercise-header');
+      if (header) {
+        const flash = document.createElement('div');
+        flash.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(34,197,94,0.2);border-radius:12px;pointer-events:none;animation:fadeOut 0.8s forwards';
+        header.style.position = 'relative';
+        header.appendChild(flash);
+        setTimeout(() => flash.remove(), 800);
+      }
+    }
+  }, 50);
+}
+
+function skipExercise(k) {
+  const parts = k.split('__');
+  const exName = parts.slice(1).join('__');
+
+  if (!confirm(`Skip "${exName}" today?`)) return;
+
+  const numSets = getExSetsCount(parts[0], exName);
+  if (!state.setLogs[k]) {
+    state.setLogs[k] = { checked: Array(numSets).fill(false), weights: Array(numSets).fill(''), reps: Array(numSets).fill('') };
+  }
+
+  for (let i = 0; i < numSets; i++) {
+    state.setLogs[k].checked[i] = true;
+    state.setLogs[k].weights[i] = 'skipped';
+  }
+
+  saveSetLogs();
+  render();
+}
+
+function markAllSetsComplete(k, numSets) {
+  if (!state.setLogs[k]) {
+    state.setLogs[k] = { checked: Array(numSets).fill(false), weights: Array(numSets).fill(''), reps: Array(numSets).fill('') };
+  }
+
+  for (let i = 0; i < numSets; i++) {
+    state.setLogs[k].checked[i] = true;
+
+    const weightInput = document.getElementById(`weight-input-${k}-${i}`);
+    const repsInput = document.getElementById(`reps-input-${k}-${i}`);
+
+    if (weightInput && weightInput.value) {
+      state.setLogs[k].weights[i] = weightInput.value;
+    }
+    if (repsInput && repsInput.value) {
+      state.setLogs[k].reps[i] = repsInput.value;
+    }
+  }
+
+  saveSetLogs();
+  render();
+}
+
+function getExSetsCount(dayName, exName) {
+  const day = PLAN[dayName];
+  const ex = day && day.exercises && day.exercises.find(e => e.name === exName);
+  if (!ex) return 1;
+  if (ex.progression) {
+    const prog = getProgressionPhase(ex.progression);
+    const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+    const phase = phases[prog.phaseIndex];
+    return phase.exercises.reduce((a, pe) => a + (parseInt(pe.sets) || 3), 0);
+  }
+  return ex.sets;
+}
+
+function toggleSet(k, idx, btn) {
+  const parts = k.split('__');
+  const dayName = parts[0];
+  const exName = parts.slice(1).join('__');
+  if (!state.setLogs[k]) {
+    const sets = getExSetsCount(dayName, exName);
+    state.setLogs[k] = { checked: Array(sets).fill(false), weights: Array(sets).fill(''), reps: Array(sets).fill('') };
+  }
+  const wasChecked = state.setLogs[k].checked[idx];
+  state.setLogs[k].checked[idx] = !wasChecked;
+  btn.classList.toggle('checked', state.setLogs[k].checked[idx]);
+  btn.textContent = state.setLogs[k].checked[idx] ? '✓' : '';
+
+  saveSetLogs();
+  updateExerciseBadge(k);
+
+  if (!wasChecked) {
+    const day = PLAN[dayName];
+    const ex = day && day.exercises && day.exercises.find(e => e.name === exName);
+
+    if (!state.setLogs[k].reps || !state.setLogs[k].reps[idx] || state.setLogs[k].reps[idx] === '') {
+      if (ex && ex.reps && !ex.progression) {
+        const repStr = (ex.reps || '').toString();
+        const repMatch = repStr.match(/(\d+)/);
+        if (repMatch) {
+          if (!state.setLogs[k].reps) state.setLogs[k].reps = Array(state.setLogs[k].checked.length).fill('');
+          state.setLogs[k].reps[idx] = repMatch[1];
+          const repInput = document.getElementById('reps-input-' + k + '-' + idx);
+          if (repInput) repInput.value = repMatch[1];
+          saveSetLogs();
+        }
+      }
+    }
+    let restSec = 90;
+    if (ex && ex.rest) {
+      const m = ex.rest.match(/(\d+)\s*min/);
+      const s = ex.rest.match(/(\d+)\s*sec/);
+      if (m) restSec = parseInt(m[1]) * 60;
+      else if (s) restSec = parseInt(s[1]);
+    }
+    const color = day ? day.color : '#fff';
+    startRestTimer(restSec, color);
+
+    const weights = state.setLogs[k].weights;
+    if (weights && weights.some(w => w)) {
+      state.prevWeights[k] = [...weights];
+      savePrevWeights();
+    }
+
+    const weights2 = state.setLogs[k].weights;
+    const isNewPR = checkAndSavePR(k, weights2);
+    if (isNewPR) {
+      const container = document.getElementById('sets-' + k);
+      if (container) {
+        const card = container.closest('.exercise-card');
+        const nameRow = card && card.querySelector('.exercise-name-row');
+        if (nameRow && !nameRow.querySelector('.pr-badge')) {
+          const pr = document.createElement('span');
+          pr.className = 'pr-badge';
+          pr.textContent = '🏆 PR!';
+          nameRow.appendChild(pr);
+        }
+      }
+    }
+  }
+}
+
+function updateWeight(k, idx, val) {
+  if (!state.setLogs[k]) {
+    const parts = k.split('__');
+    const dayName = parts[0];
+    const exName = parts.slice(1).join('__');
+    const sets = getExSetsCount(dayName, exName);
+    state.setLogs[k] = { checked: Array(sets).fill(false), weights: Array(sets).fill(''), reps: Array(sets).fill('') };
+  }
+  state.setLogs[k].weights[idx] = val;
+  saveSetLogs();
+}
+
+function updateReps(k, idx, val) {
+  if (!state.setLogs[k]) {
+    const parts = k.split('__');
+    const dayName = parts[0];
+    const exName = parts.slice(1).join('__');
+    const sets = getExSetsCount(dayName, exName);
+    state.setLogs[k] = { checked: Array(sets).fill(false), weights: Array(sets).fill(''), reps: Array(sets).fill('') };
+  }
+  if (!state.setLogs[k].reps) state.setLogs[k].reps = Array(getExSetsCount(k.split('__')[0], k.split('__').slice(1).join('__'))).fill('');
+  state.setLogs[k].reps[idx] = val;
+  saveSetLogs();
+}
+
+function adjustReps(k, idx, delta) {
+  const input = document.getElementById(`reps-input-${k}-${idx}`);
+  if (!input) return;
+
+  const currentVal = parseInt(input.value) || 0;
+  const newVal = Math.max(0, currentVal + delta);
+
+  input.value = newVal;
+  updateReps(k, idx, newVal.toString());
+}
+
+function updateExerciseBadge(k) {
+  const log = state.setLogs[k];
+  if (!log) return;
+  const parts = k.split('__');
+  const dayName = parts[0];
+  const exName = parts.slice(1).join('__');
+  const day = PLAN[dayName];
+  const ex = day && day.exercises && day.exercises.find(e => e.name === exName);
+  if (!ex) return;
+  const totalSets = getExSetsCount(dayName, exName);
+  const doneSets = log.checked.filter(Boolean).length;
+  let allDone;
+  if (ex.progression) {
+    const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+    const phase = phases[getProgressionPhase(ex.progression).phaseIndex];
+    const psc = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+    allDone = phase.exercises.some((pe, exIdx) => {
+      const offset = psc.slice(0, exIdx).reduce((a, b) => a + b, 0);
+      const numSets = psc[exIdx];
+      return Array.from({length: numSets}, (_, s) => log.checked[offset + s]).every(Boolean);
+    });
+  } else {
+    allDone = doneSets === totalSets;
+  }
+  const c = ex.progression ? (ex.progression === 'pullup' ? PULLUP_PHASES[getProgressionPhase('pullup').phaseIndex].color : ex.progression === 'pike' ? PIKE_PHASES[getProgressionPhase('pike').phaseIndex].color : PUSHUP_PHASES[getProgressionPhase('pushup').phaseIndex].color) : day.color;
+
+  const container = document.getElementById('sets-' + k);
+  if (!container) return;
+  const card = container.closest('.exercise-card');
+  if (!card) return;
+
+  card.style.background = allDone ? 'rgba(34,197,94,0.06)' : 'rgba(255,255,255,0.05)';
+  card.style.border = allDone ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.08)';
+
+  const nameRow = card.querySelector('.exercise-name-row');
+  if (nameRow) {
+    let badge = nameRow.querySelector('.ex-badge-done, .ex-badge-progress');
+    if (badge) badge.remove();
+    if (allDone) {
+      const span = document.createElement('span');
+      span.className = 'ex-badge-done';
+      span.textContent = '✓ done';
+      nameRow.appendChild(span);
+    } else if (doneSets > 0) {
+      const span = document.createElement('span');
+      span.className = 'ex-badge-progress';
+      span.style.color = c;
+      span.style.fontSize = '11px';
+      span.textContent = `${doneSets}/${totalSets}`;
+      nameRow.appendChild(span);
+    }
+  }
+}
+
+function handleReset(dayName) {
+  if (state.resetConfirm !== dayName) {
+    state.resetConfirm = dayName;
+    render();
+    return;
+  }
+  const day = PLAN[dayName];
+  const lastKey = getLastCompletedDateForDay(dayName);
+  if (lastKey) {
+    day.exercises.forEach(ex => {
+      const ek = exKey(dayName, ex.name);
+      const log = state.setLogs[ek];
+      const hasData = log && ((log.weights && log.weights.some(w => w)) || (log.reps && log.reps.some(r => r)) || (log.checked && log.checked.some(c => c)));
+      if (hasData) {
+        if (!state.weightHistory[ek]) state.weightHistory[ek] = {};
+        if (!state.weightHistory[ek][lastKey]) {
+          state.weightHistory[ek][lastKey] = { weights: [...(log.weights||[])], reps: [...(log.reps||[])], checked: [...(log.checked||[])] };
+        }
+      }
+    });
+    saveWeightHistory();
+  }
+  day.exercises.forEach(ex => {
+    state.setLogs[exKey(dayName, ex.name)] = {
+      checked: Array(ex.sets).fill(false),
+      weights: Array(ex.sets).fill(''),
+    };
+  });
+  state.resetConfirm = null;
+  saveSetLogs();
+  render();
+}
+
+const EXERCISE_MUSCLES = {
+  'Dumbbell Bench Press':    { primary: ['Chest', 'Front Delts', 'Triceps'], secondary: ['Serratus'] },
+  'Push-ups':                { primary: ['Chest', 'Triceps'], secondary: ['Front Delts', 'Core', 'Serratus'] },
+  'Dumbbell Shoulder Press': { primary: ['Front Delts', 'Side Delts', 'Triceps'], secondary: ['Upper Traps'] },
+  'Lateral Raises':          { primary: ['Side Delts'], secondary: ['Upper Traps'] },
+  'Tricep Dips on Bench':    { primary: ['Triceps'], secondary: ['Chest', 'Front Delts'] },
+  'Band Tricep Pushdowns':   { primary: ['Triceps'], secondary: [] },
+  'Dumbbell Squats':             { primary: ['Quads', 'Glutes'], secondary: ['Core', 'Hamstrings', 'Calves'] },
+  'Kettlebell Romanian Deadlifts': { primary: ['Hamstrings', 'Glutes'], secondary: ['Lower Back', 'Core'] },
+  'Glute Bridges':   { primary: ['Glutes', 'Hamstrings'], secondary: ['Core', 'Lower Back'] },
+  'Plank':                       { primary: ['Core'], secondary: ['Shoulders', 'Glutes', 'Quads'] },
+  'Leg Raises':                  { primary: ['Lower Abs', 'Hip Flexors'], secondary: ['Core'] },
+  'Pull-up Bar Work':            { primary: ['Lats', 'Biceps'], secondary: ['Rear Delts', 'Core', 'Forearms'] },
+  'Seated Resistance Band Rows': { primary: ['Mid Back', 'Biceps'], secondary: ['Rear Delts', 'Core'] },
+  'Dumbbell Bent-over Rows':     { primary: ['Lats', 'Mid Back'], secondary: ['Biceps', 'Core', 'Lower Back'] },
+  'Band Pull-Aparts':            { primary: ['Rear Delts', 'Upper Back'], secondary: ['Rotator Cuff'] },
+  'Band Face Pulls':             { primary: ['Rear Delts', 'Rotator Cuff'], secondary: ['Upper Traps', 'Biceps'] },
+  'Dumbbell Bicep Curls':        { primary: ['Biceps'], secondary: ['Brachialis', 'Forearms'] },
+  'Hammer Curls':                { primary: ['Brachialis', 'Biceps'], secondary: ['Forearms'] },
+  'Farmer Carries':              { primary: ['Grip', 'Core', 'Traps'], secondary: ['Shoulders', 'Forearms'] },
+  'Bodyweight Lunges':          { primary: ['Quads', 'Glutes'], secondary: ['Hamstrings', 'Calves', 'Core'] },
+  'Sumo Squats':              { primary: ['Inner Thighs', 'Glutes'], secondary: ['Quads', 'Core'] },
+  'Band Standing Kickbacks':  { primary: ['Glutes'], secondary: ['Hamstrings', 'Core'] },
+  'Bicycle Crunches':         { primary: ['Obliques', 'Upper Abs'], secondary: ['Hip Flexors', 'Lower Abs'] },
+  'Mountain Climbers':        { primary: ['Core', 'Hip Flexors'], secondary: ['Shoulders', 'Quads', 'Calves'] },
+  'Dumbbell Incline Press':   { primary: ['Upper Chest', 'Front Delts'], secondary: ['Triceps', 'Serratus'] },
+  'Dumbbell Rows':            { primary: ['Lats', 'Mid Back', 'Biceps'], secondary: ['Core', 'Rear Delts'] },
+  'Arnold Press':             { primary: ['Front Delts', 'Side Delts', 'Rear Delts'], secondary: ['Triceps', 'Upper Traps'] },
+  'Band Chest Flyes':         { primary: ['Chest', 'Front Delts'], secondary: [] },
+  'Pull-up Practice':         { primary: ['Lats', 'Biceps'], secondary: ['Rear Delts', 'Core', 'Forearms'] },
+  'Dumbbell Skull Crushers':  { primary: ['Triceps'], secondary: ['Front Delts'] },
+  'Dumbbell Curl to Press':         { primary: ['Biceps', 'Front Delts'], secondary: ['Triceps', 'Side Delts'] },
+  'Concentration Curls':            { primary: ['Biceps'], secondary: ['Brachialis'] },
+  'Tricep Kickbacks':               { primary: ['Triceps'], secondary: [] },
+  'Overhead Tricep Extension':      { primary: ['Triceps'], secondary: ['Core'] },
+  'Band Bicep Curls':               { primary: ['Biceps', 'Brachialis'], secondary: ['Forearms'] },
+  'Crunches + Leg Raises + Plank': { primary: ['Upper Abs', 'Lower Abs', 'Core'], secondary: ['Hip Flexors', 'Obliques'] },
+};
+
+const FRONT_ZONES = [
+  { id: 'traps-front', muscles: ['Upper Traps'],
+    d: 'M84,88 C88,84 94,83 100,83 C106,83 112,84 116,88 C112,92 106,94 100,94 C94,94 88,92 84,88 Z' },
+  { id: 'front-delts', muscles: ['Front Delts','Side Delts','Shoulders'],
+    d: 'M76,88 C72,90 68,94 68,100 C68,106 70,112 73,116 C76,112 78,106 79,100 C80,95 78,91 76,88 Z M124,88 C128,91 132,95 132,100 C132,106 130,112 127,116 C124,110 122,104 121,100 C120,95 122,91 
