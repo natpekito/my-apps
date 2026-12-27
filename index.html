@@ -4763,6 +4763,25 @@ function showGuidedDone() {
   @media (hover: hover) { .exercise-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); } }
   .exercise-card:has(.exercise-header:active) { transform: scale(.96); }
   :is(.day-pill, .nav-btn, .set-check, .weight-btn):active { transform: scale(.92); }
+  /* color: day theme */
+  body { background: radial-gradient(120% 420px at 50% 0, color-mix(in srgb, var(--day, #FF6B35) 38%, transparent), transparent) no-repeat, #0d0d12; }
+  .nav-btn.active { color: var(--day); }
+  .day-header { background: linear-gradient(135deg, color-mix(in srgb, var(--day) 55%, #15151d), color-mix(in srgb, var(--day) 18%, #15151d)) !important; }
+  .day-header .day-title { color: var(--day); filter: brightness(1.6); }
+  /* color: solid tiles (the open card keeps a dark body so inputs stay readable) */
+  .exercise-card:not(.is-done):not(.is-open), .exercise-card:not(.is-done).is-open .exercise-header { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 72%, #000), color-mix(in srgb, var(--accent) 42%, #15151d)); }
+  .exercise-card.is-done:not(.is-open) { background: linear-gradient(145deg, #15803d, #14532d); }
+  .exercise-card.is-open .exercise-header { margin: 0 -16px; padding-left: 16px; padding-right: 16px; border-radius: 17px 17px 0 0; }
+  .exercise-header :is(.ex-meta, .ex-meta b, .ex-muscles) { color: #fff; }
+  .exercise-header .ex-rail { background: rgba(255,255,255,.85); }
+  .exercise-header .ex-badge-done { color: #bbf7d0; }
+  /* color: progress */
+  .today-stat-box { border-radius: 12px; padding: 10px 2px; background: #FF6B3533; }
+  .today-stat-box:nth-child(2) { background: #60B8FF33; }
+  .today-stat-box:nth-child(3) { background: #34D39933; }
+  .today-stat-box:nth-child(4) { background: #A78BFA33; }
+  .day-ring { width: 120px; height: 120px; margin: 4px auto 14px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#F472B6, #F59E0B, #34D399 var(--p), rgba(255,255,255,.1) 0); }
+  .day-ring span { width: 94px; height: 94px; border-radius: 50%; background: #15151d; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
   .bento-enter { animation: bentoIn .4s ease backwards; }
   @keyframes bentoIn { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: reduce) { .bento-enter { animation: none; } }
@@ -4777,6 +4796,17 @@ function showGuidedDone() {
     const names = cards.map(c => c.querySelector('.exercise-name')?.textContent).join('|');
     const isNew = names !== lastSet;
     lastSet = names;
+    const title = app.querySelector('.day-title');
+    const day = title ? getComputedStyle(title).color : PLAN[state.activeDay]?.color;
+    if (day) document.documentElement.style.setProperty('--day', day);
+    const stats = app.querySelector('.today-stats-card');
+    if (stats && cards.length) {
+      let ring = stats.querySelector('.day-ring');
+      if (!ring) { ring = document.createElement('div'); ring.className = 'day-ring'; ring.innerHTML = '<span></span>'; stats.prepend(ring); }
+      const pct = Math.round(100 * cards.filter(c => c.classList.contains('is-done')).length / cards.length) + '%';
+      ring.style.setProperty('--p', pct);
+      if (ring.firstChild.textContent !== pct) ring.firstChild.textContent = pct;
+    }
     // decide every size first, then apply each one once
     const wide = cards.map((c, i) => i === 0 || c.classList.contains('is-open'));
     let lonely = -1;
