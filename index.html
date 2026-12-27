@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Workout" />
 <title>Workout Tracker</title>
+<meta name="theme-color" content="#0d0d12" />
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACJ0lEQVR42u3dwU3DQBRF0ckoW3sRSqAHyqECyqGClEMPKYGNK6CBAEZB8vsz52zDYvx1Zcf2iJyW5dLgnm4EiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsTBKM5VFrq9Pn/30Xq9WfO8Z44fpvzrp9Y8chx75pg264prrhfH/gnmzLrimuvF8dfZJcy64prdrSAOxIE4EAfiQByIA3EgDmjHv7K/+8C4xCvs2abUQ149lHiFPduUui0ONoIcH8cYWxymmlK3xcHmFXcriANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOEAciANx0Cb+99Y7bdvnwSt4exFHnvePoGUMkYjLCsPHEXLaiF2PMwfiQByIA3EgDsSBOBDHANIeV3t8TvNWttLJ4/Dn1t7KxlrXp1bq1yFdVhAH4kAciAPEgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOBAH4kAcj1ivt3//y/GkTalHHfnMZQROqeccuTLSptRDjlwZgVM6J19Z9eFuBbeyiANxIA7EAeJAHIgDcSCO9ugj5IRHzhXXXPXMUXEjyDCbV7otDtZc+ztHxY0gA2xeOS3LxTcv3K0gDsSBOBAH4kAciANxIA4QB+JAHIgDcSAOxIE4EAfiAHEgDsSBOBAH4kAciANxIA7EAeJAHIgDcSAOxIE4GMIX9zp//Dfd7A0AAAAASUVORK5CYII=" />
 <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Workout Tracker&quot;,&quot;short_name&quot;:&quot;Workout&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%230d0d12&quot;,&quot;theme_color&quot;:&quot;%230d0d12&quot;,&quot;start_url&quot;:&quot;.&quot;}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -306,6 +308,80 @@
   @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
   @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
   @keyframes timerFlash { 0% { opacity:0; transform:scale(0.95); } 100% { opacity:1; transform:scale(1); } }
+
+  /* ── App shell (iPhone first) ── */
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; }
+  button { -webkit-appearance: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; color: #fff; font-family: 'DM Sans', sans-serif; }
+  #app { min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: 0 0 calc(92px + env(safe-area-inset-bottom)); }
+  .top { padding: calc(14px + env(safe-area-inset-top)) 16px 4px; }
+  .top-date { font-size: 13px; color: rgba(255,255,255,0.45); }
+  .top h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.2; }
+  .content { padding: 8px 16px 0 !important; }
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(13,13,18,0.88); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.08); }
+  .nav-btn { flex: 1; max-width: 130px; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: none; color: rgba(255,255,255,0.4); font-size: 11px; font-weight: 600; cursor: pointer; }
+  .nav-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: #fff; }
+  body.typing .bottom-nav { display: none; }
+  #rest-timer-overlay { bottom: calc(76px + env(safe-area-inset-bottom)) !important; width: calc(100% - 24px); max-width: 520px; }
+  #guided-stretch-overlay, #onboarding { padding-top: calc(20px + env(safe-area-inset-top)) !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
+  input, textarea, select { font-size: 16px !important; }
+  .ghost-btn, .segmented button { min-height: 44px; }
+  .reps-arrow { width: 36px; height: 44px; font-size: 18px; }
+  .set-input, .reps-stepper { height: 44px; }
+  .set-check { width: 38px; height: 38px; }
+  .set-label { min-height: 38px; width: 44px; }
+  .weight-btn { min-height: 36px; min-width: 44px; }
+  .icon-btn, .weight-override-btn { min-width: 36px; height: 44px; }
+
+  .panel { background: #15151d; border-radius: 20px; padding: 16px; margin-bottom: 10px; }
+  .panel-title { font-size: 19px; font-weight: 700; margin: 3px 0; }
+  .dim { font-size: 12px; color: rgba(255,255,255,0.45); font-weight: 400; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 14px; }
+  .panel .micro-label + .line { border-top: 0; }
+  .line-btn { width: 100%; background: none; border-width: 1px 0 0; min-height: 44px; cursor: pointer; text-align: left; }
+  .month-nav { display: flex; justify-content: space-between; align-items: center; text-align: center; margin-bottom: 12px; }
+  .round-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.06); font-size: 22px; cursor: pointer; }
+  .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 2px; text-align: center; }
+  .cal-head { font-size: 11px; color: rgba(255,255,255,0.3); padding-bottom: 4px; }
+  .day-cell { height: 46px; border: none; border-radius: 14px; background: none; font-size: 15px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .day-cell i { width: 6px; height: 6px; border-radius: 50%; }
+  .day-cell.today { font-weight: 800; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+  .day-cell.sel { background: rgba(255,255,255,0.12); }
+  .day-cell.future { color: rgba(255,255,255,0.28); }
+  .goal { display: flex; align-items: center; gap: 14px; }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 7; }
+  .ring-fg { fill: none; stroke: #34D399; stroke-width: 7; stroke-linecap: round; }
+  .goal text { fill: #fff; font-size: 16px; font-weight: 700; text-anchor: middle; }
+  .stepper { display: flex; flex-direction: column; gap: 4px; }
+  .stepper button { width: 40px; height: 34px; border: none; border-radius: 10px; background: rgba(255,255,255,0.06); font-size: 18px; }
+  .segmented button.on { background: rgba(255,255,255,0.13); color: #fff; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
+  .tiles div { background: #15151d; border-radius: 16px; padding: 14px 8px; text-align: center; }
+  .tiles b { display: block; font-size: 22px; }
+  .tiles span { font-size: 11px; color: rgba(255,255,255,0.45); }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 90px; margin-top: 12px; }
+  .bars div { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+  .bars i { width: 100%; border-radius: 5px; background: rgba(255,255,255,0.16); }
+  .bars i.now { background: #34D399; }
+  .set-row, .set-input-group { gap: 6px; }
+  .set-input-small { flex: 1 1 0; }
+  .reps-stepper { flex: 1.9 1 0; }
+  .reps-stepper .set-input { padding: 0; flex: 1; min-width: 34px; }
+  .reps-arrow { width: 32px; flex-shrink: 0; }
+  .weight-override-btn { min-width: 28px; width: 28px; margin-left: 0; }
+  #rest-timer-overlay { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 14px; min-width: 0; }
+  #rest-timer-overlay > div:first-child { min-width: 90px; }
+  @media (max-width: 380px) {
+    .content { padding-left: 10px !important; padding-right: 10px !important; }
+    .exercise-card { padding: 0 10px; }
+    .set-row, .set-input-group { gap: 4px; }
+    .set-check { width: 32px; height: 32px; }
+    .set-label { width: 30px; font-size: 10px; }
+    .reps-arrow { width: 28px; }
+    .reps-stepper .set-input { min-width: 24px; }
+    .weight-override-btn { min-width: 22px; width: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -1432,88 +1508,8 @@ function render() {
   document.getElementById('app').innerHTML = buildApp();
 }
 
-function buildApp() {
-  const td = todayDayName();
-  const tData = PLAN[td];
-  const tColor = tData ? tData.color : '#60B8FF';
-  const tEmoji = tData ? tData.emoji : '🧘';
-  const tLabel = tData ? tData.label : 'Active Recovery';
-  const tFocus = tData ? tData.focus : 'Hip Mobility · Full Body Stretch';
-  const tComplete = !!state.completed[todayKey()];
-
-  return `
-  <div class="header">
-    <div class="header-eyebrow">7-Day Program</div>
-    <div class="header-title">WORKOUT TRACKER</div>
-    <div class="header-sub">Upper body priority · Calisthenics + Dumbbells + Bands</div>
-    <div class="save-badge">
-      <div class="save-dot"></div>
-      <span class="save-label">Progress saves automatically</span>
-    </div>
-    <div class="today-banner" style="background:${tColor}18;border:1px solid ${tColor}40" onclick="goToToday()">
-      <span style="font-size:18px">${tEmoji}</span>
-      <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Today</div>
-        <div style="font-size:14px;font-weight:700;color:${tColor}">${tLabel} · ${tFocus}</div>
-      </div>
-      ${tComplete ? '<span style="font-size:16px">✅</span>' : ''}
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn ${state.view==='workout'?'active':''}" onclick="setView('workout')">💪&nbsp; Workout</button>
-    <button class="tab-btn ${state.view==='calendar'?'active':''}" onclick="setView('calendar')">📅&nbsp; Calendar</button>
-    <button class="tab-btn ${state.view==='stats'?'active':''}" onclick="setView('stats')">📈&nbsp; Stats</button>
-    <button class="tab-btn ${state.view==='setup'?'active':''}" onclick="setView('setup')">⚙️&nbsp; Setup</button>
-  </div>
-
-  <div class="content">
-    ${state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : buildWorkoutTab()}
-  </div>`;
-}
 
 // ── Weekly Goal Bar ───────────────────────────────────────
-function buildWeeklyGoalBar() {
-  const now = new Date();
-  const weekStart = new Date(now);
-  weekStart.setDate(now.getDate() - now.getDay());
-  weekStart.setHours(0,0,0,0);
-  const weekEnd = new Date(weekStart);
-  weekEnd.setDate(weekStart.getDate() + 6);
-  weekEnd.setHours(23,59,59,999);
-
-  let doneThisWeek = 0;
-  for (const [key, planDay] of Object.entries(state.completed)) {
-    if (!planDay) continue;
-    const parts = key.split('-');
-    const d = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
-    if (d >= weekStart && d <= weekEnd) doneThisWeek++;
-  }
-
-  const goal = state.weeklyGoal;
-  const pct = Math.min(doneThisWeek / goal * 100, 100);
-  const done = doneThisWeek >= goal;
-  const color = done ? '#22c55e' : '#60B8FF';
-  const dots = Array.from({length: goal}, (_, i) =>
-    `<div style="width:${Math.floor(100/goal) - 1}%;height:6px;border-radius:3px;background:${i < doneThisWeek ? color : 'rgba(255,255,255,0.1)'}"></div>`
-  ).join('');
-
-  const msg = done ? '🎉 Week complete!' : `${doneThisWeek}/${goal} workouts this week`;
-
-  return `
-  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px 14px;margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div style="font-size:12px;font-weight:600;color:${color}">${msg}</div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <span style="font-size:10px;color:rgba(255,255,255,0.3)">Goal:</span>
-        <button onclick="setWeeklyGoal(Math.max(1,state.weeklyGoal-1))" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.5);font-size:12px;padding:1px 7px;cursor:pointer;font-family:'DM Sans',sans-serif">−</button>
-        <span style="font-size:13px;font-weight:700;color:#fff;min-width:14px;text-align:center">${goal}</span>
-        <button onclick="setWeeklyGoal(Math.min(7,state.weeklyGoal+1))" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.5);font-size:12px;padding:1px 7px;cursor:pointer;font-family:'DM Sans',sans-serif">+</button>
-      </div>
-    </div>
-    <div style="display:flex;gap:2px;width:100%">${dots}</div>
-  </div>`;
-}
 
 function setWeeklyGoal(n) {
   state.weeklyGoal = n;
@@ -1539,7 +1535,7 @@ function buildWorkoutTab() {
   setTimeout(startSessionTimer, 0);
 
   const content = state.activeDay === 'Sunday' ? buildSunday() : buildWorkoutDay(state.activeDay);
-  return `<div class="day-pills">${pills}</div>${buildWeeklyGoalBar()}<div>${content}</div>`;
+  return `<div class="day-pills">${pills}</div><div>${content}</div>`;
 }
 
 function buildWorkoutDay(dayName) {
@@ -2030,139 +2026,6 @@ function buildProgressionOverview() {
 }
 
 // ── Calendar ──────────────────────────────────────────────
-function buildCalendar() {
-  const today = new Date();
-  const year  = state.calYear;
-  const month = state.calMonth;
-  const monthName = new Date(year, month, 1).toLocaleString('default', { month: 'long' });
-  const firstDay  = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const tKey = todayKey();
-
-  const labels = DAY_ABBR.map(d => `<div class="cal-day-label">${d}</div>`).join('');
-  let cells = '';
-  for (let i = 0; i < firstDay; i++) cells += '<div></div>';
-  for (let d = 1; d <= daysInMonth; d++) {
-    const date = new Date(year, month, d);
-    const key  = dateKey(date);
-    const isToday = key === tKey;
-    const dayName = ALL_DAYS[date.getDay()];
-    const completedVal = state.completed[key];
-    const completed = !!completedVal;
-    const isFuture = date > today && !isToday;
-    // Color: use stored workout if completed, else check date-specific override, else default
-    const planDay = completed ? completedVal
-      : (state.workoutOverride[key] ? state.workoutOverride[key] : dayName);
-    const ac = planDay === 'Sunday' ? '#60B8FF' : (PLAN[planDay] ? PLAN[planDay].color : '#ffffff');
-
-    let cellStyle = isFuture ? 'opacity:0.35;' : '';
-    let numStyle  = 'color:rgba(255,255,255,0.6)';
-    if (completed) { cellStyle += `background:${ac}30;border:1.5px solid ${ac}77;`; numStyle = `color:${ac};font-weight:${isToday?800:500}`; }
-    else if (isToday) { cellStyle += 'background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.35);'; numStyle = 'color:#fff;font-weight:800'; }
-
-    cells += `<div class="cal-cell" style="${cellStyle}" onclick="calToggle('${key}','${dayName}')">
-      <span class="cal-num" style="${numStyle}">${d}</span>
-      <div class="cal-dot" style="background:${completed ? ac : ac+'44'}"></div>
-      ${completed ? `<span class="cal-check" style="color:${ac}">✓</span>` : ''}
-    </div>`;
-  }
-
-  const dow = today.getDay();
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1));
-  let thisWeek = 0;
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    if (state.completed[dateKey(d)]) thisWeek++;
-  }
-  const total = Object.values(state.completed).filter(Boolean).length;
-
-  // Weekly stats
-  let thisWeekVol = 0;
-  let thisWeekDuration = 0;
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday); d.setDate(monday.getDate() + i);
-    const dk = dateKey(d);
-    if (state.completed[dk]) {
-      thisWeekVol += state.volume[dk] || 0;
-      thisWeekDuration += state.sessionDurations[dk] || 0;
-    }
-  }
-  const totalVol = Object.keys(state.volume).reduce((a, k) => a + (state.volume[k] || 0), 0);
-  const avgDuration = (() => {
-    const durs = Object.values(state.sessionDurations).filter(v => v > 0);
-    if (!durs.length) return 0;
-    return Math.round(durs.reduce((a, v) => a + v, 0) / durs.length);
-  })();
-  const fmtDur = (sec) => sec > 0 ? `${Math.floor(sec/60)}m` : '—';
-  const fmtVol = (lbs) => lbs > 0 ? (lbs >= 1000 ? (lbs/1000).toFixed(1)+'k' : lbs+'') + ' lbs' : '—';
-
-  // Build muscle heatmap for this week
-  const muscleMap = buildMuscleHeatmap(monday);
-  const heatmapHTML = buildHeatmapHTML(muscleMap);
-
-  return `
-  <div class="calendar-wrap">
-    <div class="cal-nav">
-      <button class="cal-nav-btn" onclick="calPrev()">&#8249;</button>
-      <div class="cal-month">${monthName} ${year}</div>
-      <button class="cal-nav-btn" onclick="calNext()">&#8250;</button>
-    </div>
-    <div class="cal-grid">${labels}${cells}</div>
-    <div class="cal-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.4)"></div><span class="legend-label">Today</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div><span class="legend-label">Completed</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background:#60B8FF"></div><span class="legend-label">Stretch (Sun)</span></div>
-    </div>
-    <div class="streak-row">
-      <div class="streak-box"><div class="streak-num" style="color:#F59E0B">${thisWeek}</div><div class="streak-lbl">This week</div></div>
-      <div class="streak-box"><div class="streak-num" style="color:#A78BFA">${total}</div><div class="streak-lbl">Total sessions</div></div>
-      <div class="streak-box"><div class="streak-num" style="color:#34D399;font-size:18px">${fmtDur(avgDuration)}</div><div class="streak-lbl">Avg duration</div></div>
-    </div>
-  </div>
-
-  <!-- Streak Counter -->
-  <div style="background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(245,158,11,0.08));border:1px solid rgba(239,68,68,0.25);border-radius:16px;padding:16px;margin-bottom:16px;text-align:center">
-    <div style="font-size:48px;margin-bottom:8px">🔥</div>
-    <div style="display:flex;gap:20px;justify-content:center;align-items:center">
-      <div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#ef4444;line-height:1">${calculateStreaks().current}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Day Streak</div>
-      </div>
-      <div style="width:1px;height:50px;background:rgba(255,255,255,0.1)"></div>
-      <div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:#F59E0B;line-height:1">Best: ${calculateStreaks().longest}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px">Longest streak</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Weekly Summary -->
-  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-bottom:16px">
-    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:12px">📊 This Week's Summary</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Volume lifted</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#FF6B35">${fmtVol(thisWeekVol)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Time trained</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#60B8FF">${fmtDur(thisWeekDuration)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">All-time volume</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#A78BFA">${fmtVol(totalVol)}</div>
-      </div>
-      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:12px">
-        <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Sessions logged</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#34D399">${total}</div>
-      </div>
-    </div>
-  </div>
-  ${heatmapHTML}
-  ${buildProgressionOverview()}`;
-}
 
 // ── Muscle Heatmap ────────────────────────────────────────
 // ── Last Session Preview ───────────────────────────────────
@@ -2544,14 +2407,6 @@ function saveNoteForDay(dateKey) {
   saveNotes();
 }
 
-function setView(v) {
-  if (v === 'workout' && !state.sessionStart) {
-    state.sessionStart = Date.now();
-    saveSessionStart();
-  }
-  state.view = v;
-  render();
-}
 function setDay(d) { state.activeDay = d; state.resetConfirm = null; render(); }
 
 function goToToday() { state.activeDay = todayDayName(); state.view = 'workout'; render(); }
@@ -3836,133 +3691,6 @@ function buildWeeklyRecap() {
 }
 
 // ── Stats Tab ─────────────────────────────────────────────
-function buildStatsTab() {
-  const streaks = calculateStreaks();
-  const puProg = getProgressionPhase('pullup');
-  const psProg = getProgressionPhase('pushup');
-  // Build volume data for last 8 weeks
-  const weeklyVolume = [];
-  const now = new Date();
-  for (let w = 7; w >= 0; w--) {
-    const wStart = new Date(now);
-    wStart.setDate(now.getDate() - now.getDay() - w * 7);
-    wStart.setHours(0,0,0,0);
-    const wEnd = new Date(wStart);
-    wEnd.setDate(wStart.getDate() + 6);
-    wEnd.setHours(23,59,59,999);
-    let vol = 0;
-    for (const [key, planDay] of Object.entries(state.completed)) {
-      if (!planDay) continue;
-      const parts = key.split('-');
-      const d = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
-      if (d >= wStart && d <= wEnd) vol += state.volume[key] || 0;
-    }
-    const label = w === 0 ? 'This week' : w === 1 ? 'Last week' : `${w}w ago`;
-    weeklyVolume.push({ label, vol: Math.round(vol) });
-  }
-
-  const maxVol = Math.max(...weeklyVolume.map(w => w.vol), 1);
-
-  // Total workouts ever
-  const totalWorkouts = Object.values(state.completed).filter(Boolean).length;
-  const totalVolume = Object.values(state.volume).reduce((a, b) => a + b, 0);
-
-  // History — last 10 completed days
-  const history = Object.entries(state.completed)
-    .filter(([, v]) => v)
-    .map(([key, planDay]) => {
-      const parts = key.split('-');
-      const d = new Date(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
-      return { key, planDay, date: d, vol: state.volume[key] || 0 };
-    })
-    .sort((a, b) => b.date - a.date)
-    .slice(0, 10);
-
-  return `
-  <div style="padding-bottom:20px">
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:18px;margin-bottom:16px">
-      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:14px">All Time</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-        <div style="text-align:center">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#22c55e">${totalWorkouts}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">workouts</div>
-        </div>
-        <div style="text-align:center">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#FF6B35">${totalVolume > 0 ? Math.round(totalVolume/1000) + 'k' : '—'}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">lbs lifted</div>
-        </div>
-        <div style="text-align:center">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#f59e0b">${streaks.longest}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">best streak</div>
-        </div>
-      </div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:18px;margin-bottom:16px">
-      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:14px">Volume — Last 8 Weeks</div>
-      <div style="display:flex;align-items:flex-end;gap:6px;height:80px">
-        ${weeklyVolume.map((w, i) => {
-          const h = maxVol > 0 ? Math.max(Math.round((w.vol / maxVol) * 70), w.vol > 0 ? 4 : 0) : 0;
-          const isLatest = i === weeklyVolume.length - 1;
-          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-            <div style="font-size:9px;color:rgba(255,255,255,0.3)">${w.vol > 0 ? w.vol : ''}</div>
-            <div style="width:100%;height:${h}px;background:${isLatest ? '#FF6B35' : 'rgba(255,107,53,0.35)'};border-radius:4px 4px 0 0;min-height:${w.vol > 0 ? 4 : 0}px"></div>
-          </div>`;
-        }).join('')}
-      </div>
-      <div style="display:flex;gap:6px;margin-top:4px">
-        ${weeklyVolume.map((w, i) => `<div style="flex:1;font-size:8px;color:rgba(255,255,255,0.25);text-align:center;overflow:hidden">${i === weeklyVolume.length-1 ? 'Now' : i === weeklyVolume.length-2 ? '-1w' : ''}</div>`).join('')}
-      </div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:18px;margin-bottom:16px">
-      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:14px">Progression</div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <span style="font-size:13px;font-weight:600;color:#A78BFA">Pull-ups — Phase ${puProg.phaseIndex + 1}</span>
-            <span style="font-size:12px;color:rgba(255,255,255,0.4)">${puProg.sessionsIntoPhase}/${puProg.sessionsPerPhase} sessions</span>
-          </div>
-          <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden">
-            <div style="height:100%;width:${Math.round(puProg.sessionsIntoPhase/puProg.sessionsPerPhase*100)}%;background:#A78BFA;border-radius:10px"></div>
-          </div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <span style="font-size:13px;font-weight:600;color:#FF6B35">Push-ups — Phase ${psProg.phaseIndex + 1}</span>
-            <span style="font-size:12px;color:rgba(255,255,255,0.4)">${psProg.sessionsIntoPhase}/${psProg.sessionsPerPhase} sessions</span>
-          </div>
-          <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden">
-            <div style="height:100%;width:${Math.round(psProg.sessionsIntoPhase/psProg.sessionsPerPhase*100)}%;background:#FF6B35;border-radius:10px"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:18px;margin-bottom:16px">
-      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:14px">Recent History</div>
-      ${history.length === 0 ? '<div style="color:rgba(255,255,255,0.3);font-size:13px;text-align:center;padding:10px 0">No workouts logged yet</div>' : history.map(h => {
-        const c = PLAN[h.planDay]?.color || '#60B8FF';
-        const label = PLAN[h.planDay]?.label || h.planDay;
-        const dateStr = h.date.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
-          <div>
-            <div style="font-size:13px;font-weight:600;color:${c}">${label}</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px">${dateStr}</div>
-          </div>
-          ${h.vol > 0 ? `<div style="font-size:13px;font-weight:700;color:#FF6B35">${Math.round(h.vol)} lbs</div>` : ''}
-        </div>`;
-      }).join('')}
-    </div>
-
-    ${buildBodyweightSection()}
-
-    <button onclick="exportData()" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;padding:14px;cursor:pointer;font-family:'DM Sans',sans-serif">
-      💾 Export Workout Data
-    </button>
-  </div>`;
-}
 
 function buildBodyweightSection() {
   const entries = Object.entries(state.bodyweight)
@@ -4203,19 +3931,6 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('click', syncWakeLock);
 
 // ── Backup & restore ───────────────────────────────────────
-function exportData() {
-  const storage = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith('natalia-')) storage[key] = localStorage.getItem(key);
-  }
-  const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), storage }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'workout-backup-' + new Date().toISOString().split('T')[0] + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 
 function importData(input) {
   const file = input.files[0];
@@ -4418,6 +4133,253 @@ function startApp() {
   if (!appPrefs.onboarded && !completedKeys().length && !Object.keys(state.setLogs).length) showOnboarding();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+
+// ══ Screens & iPhone behaviour ═════════════════════════════
+const ICONS = {
+  workout:  '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  stats:    '<path d="M5 20v-7M12 20V4M19 20v-11"/>',
+  setup:    '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+};
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const isInstalled = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const planColor = d => d === 'Sunday' ? '#60B8FF' : (PLAN[d] ? PLAN[d].color : '#fff');
+const planLabel = d => d === 'Sunday' ? 'Active recovery' : (PLAN[d] ? PLAN[d].label : d);
+const shortDate = (d, opts) => d.toLocaleDateString('en-US', opts || { month: 'short', day: 'numeric' });
+
+function buildApp() {
+  const td = todayDayName();
+  const titles = { workout: planLabel(state.workoutOverride[todayKey()] || td), calendar: 'Calendar', stats: 'Progress', setup: 'Setup' };
+  const tabs = [['workout','Workout'],['calendar','Calendar'],['stats','Stats'],['setup','Setup']].map(([v, label]) =>
+    `<button class="nav-btn${state.view === v ? ' active' : ''}" onclick="setView('${v}')" ${state.view === v ? 'aria-current="page"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[v]}</svg><span>${label}</span></button>`).join('');
+  const hint = isIOS && !isInstalled && !appPrefs.installHidden
+    ? `<div class="note-banner"><b>Put this on your Home Screen</b><br>1. Back up your data. 2. In Safari tap Share, then Add to Home Screen. 3. Open the new icon and restore the backup. The icon keeps its own separate data.
+        <div class="ex-toolbar" style="margin:10px 0 0"><button class="ghost-btn" onclick="exportData()">Back up</button><button class="ghost-btn" onclick="appPrefs.installHidden=true;savePrefs();render()">Hide</button></div></div>` : '';
+
+  return `
+  <header class="top">
+    <div class="top-date">${shortDate(new Date(), { weekday: 'long', month: 'short', day: 'numeric' })}</div>
+    <h1>${titles[state.view]}</h1>
+  </header>
+  <main class="content">
+    ${hint}
+    ${state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : buildWorkoutTab()}
+  </main>
+  <nav class="bottom-nav">${tabs}</nav>`;
+}
+
+function setView(v) {
+  if (v === 'workout' && !state.sessionStart) { state.sessionStart = Date.now(); saveSessionStart(); }
+  state.view = v;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ── Weeks ──────────────────────────────────────────────────
+function weekStartOf(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - d.getDay());
+  return d;
+}
+const workoutsInWeek = start => Array.from({length: 7}, (_, i) =>
+  state.completed[dateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))]).filter(Boolean).length;
+
+// Weeks in a row that met the goal. The current week counts once it gets there.
+function weekStreak() {
+  const start = weekStartOf(new Date());
+  let n = workoutsInWeek(start) >= state.weeklyGoal ? 1 : 0;
+  for (let i = 1; i < 260; i++) {
+    const s = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7 * i);
+    if (workoutsInWeek(s) < state.weeklyGoal) break;
+    n++;
+  }
+  return n;
+}
+
+// ── Calendar ───────────────────────────────────────────────
+function selectDay(key) { state.selectedDate = key; render(); }
+
+function toggleDayDone(key) {
+  if (state.completed[key]) {
+    if (!confirm('Remove this workout from your calendar?')) return;
+    delete state.completed[key];
+  } else {
+    state.completed[key] = state.workoutOverride[key] || ALL_DAYS[parseKey(key).getDay()];
+  }
+  saveCompleted();
+  render();
+}
+
+function buildDayCard(key) {
+  const date = parseKey(key);
+  const done = state.completed[key];
+  const planDay = done || state.workoutOverride[key] || ALL_DAYS[date.getDay()];
+  const future = date > parseKey(todayKey());
+  const list = (PLAN[planDay] && PLAN[planDay].exercises) || [];
+  const rows = !done ? '' : list.map(ex => {
+    const k = exKey(planDay, ex.name);
+    const log = (state.weightHistory[k] || {})[key] || (key === todayKey() ? state.setLogs[k] : null);
+    const sets = log ? log.checked.filter(Boolean).length : 0;
+    if (!sets) return '';
+    const top = Math.max(0, ...log.weights.map(w => parseFloat(w)).filter(n => n > 0));
+    return `<div class="line"><span>${ex.name}</span><span class="dim">${sets} sets${top ? ' · ' + top + ' lbs' : ''}</span></div>`;
+  }).join('');
+  const bits = [
+    state.sessionDurations[key] ? Math.round(state.sessionDurations[key] / 60) + ' min' : '',
+    state.volume[key] ? state.volume[key].toLocaleString() + ' lbs' : '',
+  ].filter(Boolean).join(' · ');
+
+  return `<div class="panel">
+    <div class="micro-label">${shortDate(date, { weekday: 'long', month: 'short', day: 'numeric' })}</div>
+    <div class="panel-title" style="color:${planColor(planDay)}">${planLabel(planDay)}</div>
+    <div class="dim">${done ? (bits || 'Completed') : future ? 'Planned' : 'Not logged'}</div>
+    ${rows}
+    ${done ? `<textarea class="notes-area" rows="2" placeholder="Note for this day" style="margin-top:10px" oninput="saveNoteForDay('${key}')" id="session-notes-area">${state.sessionNotes[key] || ''}</textarea>` : ''}
+    ${future ? '' : `<button class="ghost-btn" style="width:100%;margin-top:10px" onclick="toggleDayDone('${key}')">${done ? 'Remove workout' : 'Mark as done'}</button>`}
+  </div>`;
+}
+
+function buildCalendar() {
+  const year = state.calYear, month = state.calMonth, today = parseKey(todayKey());
+  const selected = state.selectedDate || todayKey();
+  let cells = ['S','M','T','W','T','F','S'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  cells += '<div></div>'.repeat(new Date(year, month, 1).getDay());
+  for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+    const date = new Date(year, month, d), key = dateKey(date), done = state.completed[key];
+    cells += `<button class="day-cell${key === selected ? ' sel' : ''}${key === todayKey() ? ' today' : ''}${date > today ? ' future' : ''}" onclick="selectDay('${key}')" aria-label="${shortDate(date)}${done ? ', completed' : ''}">
+      ${d}<i style="background:${done ? planColor(done) : 'transparent'}"></i></button>`;
+  }
+  const inMonth = completedKeys().filter(k => parseKey(k).getFullYear() === year && parseKey(k).getMonth() === month).length;
+  const streak = weekStreak();
+
+  return `
+  <div class="panel">
+    <div class="month-nav">
+      <button class="round-btn" onclick="calPrev()" aria-label="Previous month">‹</button>
+      <div><div class="panel-title" style="margin:0">${shortDate(new Date(year, month, 1), { month: 'long', year: 'numeric' })}</div>
+        <div class="dim">${inMonth} workout${inMonth === 1 ? '' : 's'}${streak ? ` · ${streak}-week streak` : ''}</div></div>
+      <button class="round-btn" onclick="calNext()" aria-label="Next month">›</button>
+    </div>
+    <div class="month-grid">${cells}</div>
+  </div>
+  ${buildDayCard(selected)}`;
+}
+
+// ── Stats ──────────────────────────────────────────────────
+function setRange(r) { state.statsRange = r; render(); }
+
+function liftGains(since) {
+  const out = [];
+  Object.entries(state.weightHistory).forEach(([k, byDate]) => {
+    const points = Object.keys(byDate).filter(d => parseKey(d) >= since).sort((a, b) => parseKey(a) - parseKey(b))
+      .map(d => Math.max(0, ...byDate[d].weights.filter((w, i) => !isWarmup(byDate[d], i) && byDate[d].checked[i]).map(w => parseFloat(w)).filter(n => n > 0)))
+      .filter(n => n > 0);
+    if (points.length) out.push({ name: k.split('__')[1], from: points[0], to: points[points.length - 1], n: points.length });
+  });
+  return out.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.n - a.n).slice(0, 6);
+}
+
+function buildStatsTab() {
+  const range = state.statsRange || '4w';
+  const thisWeek = weekStartOf(new Date());
+  const since = range === 'all' ? new Date(2000, 0, 1)
+    : new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - 7 * (range === '4w' ? 3 : 12));
+  const keys = completedKeys().filter(k => parseKey(k) >= since);
+  const volume = keys.reduce((a, k) => a + (state.volume[k] || 0), 0);
+  const minutes = Math.round(keys.reduce((a, k) => a + (state.sessionDurations[k] || 0), 0) / 60);
+
+  const done = workoutsInWeek(thisWeek), goal = state.weeklyGoal, left = Math.max(goal - done, 0);
+  const C = 2 * Math.PI * 30;
+
+  const weeks = Array.from({length: 8}, (_, i) => {
+    const start = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - 7 * (7 - i));
+    return { start, vol: Array.from({length: 7}, (_, d) => state.volume[dateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + d))] || 0).reduce((a, b) => a + b, 0) };
+  });
+  const max = Math.max(...weeks.map(w => w.vol), 1);
+  const gains = liftGains(since);
+  const history = completedKeys().reverse().slice(0, state.showAllHistory ? 60 : 3);
+
+  return `
+  <div class="panel goal">
+    <svg width="76" height="76" viewBox="0 0 72 72" role="img" aria-label="${done} of ${goal} workouts this week">
+      <circle cx="36" cy="36" r="30" class="ring-bg"/>
+      ${done ? `<circle cx="36" cy="36" r="30" class="ring-fg" stroke-dasharray="${Math.min(done / goal, 1) * C} ${C}" transform="rotate(-90 36 36)"/>` : ''}
+      <text x="36" y="42">${done}/${goal}</text>
+    </svg>
+    <div style="flex:1">
+      <div class="panel-title" style="margin:0">${left === 0 ? 'Goal reached' : left === 1 ? 'One to go' : left + ' to go'}</div>
+      <div class="dim">workouts this week</div>
+    </div>
+    <div class="stepper">
+      <button onclick="setWeeklyGoal(Math.max(1,state.weeklyGoal-1))" aria-label="Lower goal">−</button>
+      <button onclick="setWeeklyGoal(Math.min(7,state.weeklyGoal+1))" aria-label="Raise goal">+</button>
+    </div>
+  </div>
+
+  <div class="segmented" style="margin:0 0 10px">${[['4w','4 weeks'],['3m','3 months'],['all','All time']].map(([v, l]) =>
+    `<button class="${range === v ? 'on' : ''}" onclick="setRange('${v}')">${l}</button>`).join('')}</div>
+  <div class="tiles">
+    <div><b>${keys.length}</b><span>workouts</span></div>
+    <div><b>${volume >= 1000 ? (volume / 1000).toFixed(1) + 'k' : volume}</b><span>lbs lifted</span></div>
+    <div><b>${minutes >= 60 ? (minutes / 60).toFixed(1) + 'h' : minutes + 'm'}</b><span>trained</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="micro-label">Weekly volume, last 8 weeks</div>
+    <div class="bars">${weeks.map((w, i) => `<div title="${shortDate(w.start)}: ${w.vol} lbs"><i style="height:${w.vol ? Math.max(w.vol / max * 100, 6) : 2}%" class="${i === 7 ? 'now' : ''}"></i></div>`).join('')}</div>
+    <div class="line" style="border:0;padding-bottom:0"><span class="dim">${shortDate(weeks[0].start)}</span><span class="dim">This week: ${weeks[7].vol.toLocaleString()} lbs</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="micro-label">Strength by lift</div>
+    ${gains.length ? gains.map(g => `<div class="line"><span>${g.name}</span><b style="color:${g.to > g.from ? '#34D399' : '#fff'}">${g.to !== g.from ? g.from + ' → ' : ''}${g.to} lbs</b></div>`).join('')
+      : '<div class="dim" style="margin-top:8px">Finish a workout with weights logged to see your gains.</div>'}
+  </div>
+
+  ${buildProgressionOverview()}
+  ${buildHeatmapHTML(buildMuscleHeatmap(thisWeek))}
+
+  <div class="panel">
+    <div class="micro-label">History</div>
+    ${history.map(k => `<button class="line line-btn" onclick="openHistory('${k}')"><span style="color:${planColor(state.completed[k])}">${planLabel(state.completed[k])}</span><span class="dim">${shortDate(parseKey(k))} ›</span></button>`).join('') || '<div class="dim" style="margin-top:8px">No workouts logged yet.</div>'}
+    ${completedKeys().length > 3 ? `<button class="text-btn" onclick="state.showAllHistory=!state.showAllHistory;render()">${state.showAllHistory ? 'Show less' : 'See all'}</button>` : ''}
+  </div>
+  ${buildBodyweightSection()}`;
+}
+
+function openHistory(key) {
+  const d = parseKey(key);
+  state.selectedDate = key;
+  state.calMonth = d.getMonth();
+  state.calYear = d.getFullYear();
+  setView('calendar');
+}
+
+// ── Backup: use the iPhone share sheet ("Save to Files") ───
+async function exportData() {
+  const storage = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('natalia-')) storage[key] = localStorage.getItem(key);
+  }
+  const name = 'workout-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  const text = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), storage }, null, 2);
+  const file = new File([text], name, { type: 'application/json' });
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch(e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Hide the bottom bar while the keyboard is up
+document.addEventListener('focusin', e => { if (e.target.matches('input, textarea')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => document.body.classList.remove('typing'));
 
 
 loadState();
