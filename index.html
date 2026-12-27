@@ -4594,4 +4594,276 @@ function showGuidedDone() {
 </script>
 <div id="guided-stretch-overlay" class="hidden"></div>
 </body>
+<!-- ========================================== -->
+<!--   WORKOUT TRACKER UPGRADE SYSTEM (iOS SAFE) -->
+<!-- ========================================== -->
+
+<style>
+/* 1. Frosted Glass Screens & Overlays */
+#guided-stretch-overlay {
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+#guided-stretch-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.gs-done-screen {
+  background: rgba(24, 24, 35, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important; /* Vital for iOS Safari */
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(20px) scale(0.95);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  opacity: 0;
+  border-radius: 20px !important;
+}
+#guided-stretch-overlay.active .gs-done-screen {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* 2. Floating Smart Rest Timer (iOS Safari Safe-Area Compliant) */
+.rest-timer-card {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom)); /* Pushes above iPhone home bar */
+  right: 16px;
+  left: 16px; /* Centered for mobile layout */
+  background: rgba(18, 18, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  z-index: 1001;
+  transform: translateY(180%);
+  transition: transform 0.4s cubic-bezier(0.1, 0.76, 0.55, 0.94);
+}
+.rest-timer-card.active {
+  transform: translateY(0);
+}
+
+.timer-ring {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+.timer-ring svg {
+  transform: rotate(-90deg);
+}
+.timer-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.timer-ring .bg {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+.timer-ring .progress {
+  stroke: #3b82f6; /* Modern neon blue */
+  stroke-dasharray: 176;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+.timer-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  color: white;
+  font-size: 14px;
+}
+
+/* 3. Streaks Dashboard Display */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  padding: 6px 12px;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 14px;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  margin-bottom: 12px;
+}
+
+/* Big tap areas to prevent gray flicker and automatic zoom on iOS */
+.gs-btn-prim, .gs-btn-share {
+  min-height: 48px !important; /* High ergonomics */
+  font-size: 16px !important; 
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  -webkit-tap-highlight-color: transparent !important; /* Safari fix */
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+.gs-btn-prim:active, .gs-btn-share:active {
+  transform: scale(0.97) !important; /* Haptic-like shrink when tapped on mobile */
+}
+</style>
+
+<!-- Load Canvas Confetti Engine -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<!-- Mobile Rest Timer Interface -->
+<div id="rest-timer" class="rest-timer-card">
+  <div class="timer-ring">
+    <svg width="60" height="60">
+      <circle class="bg" cx="30" cy="30" r="28" />
+      <circle class="progress" id="timer-progress" cx="30" cy="30" r="28" />
+    </svg>
+    <div class="timer-number" id="timer-sec">30</div>
+  </div>
+  <div style="flex-grow: 1; margin-left: 14px;">
+    <h4 style="margin: 0; color: white; font-size: 15px; font-weight: 600;">Rest Time</h4>
+    <p style="margin: 2px 0 0; color: #9ca3af; font-size: 12px;">Take a quick breather</p>
+  </div>
+  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 8px 16px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
+</div>
+
+<script>
+// --- 1. Audio and Speech Engine (Safari Compatibility Included) ---
+function speakText(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel(); // Clears frozen streams on mobile Safari
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.0; 
+    utterance.volume = 1.0;
+    
+    // Pick an iOS voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const premiumVoice = voices.find(v => v.name.includes('Samantha') || v.name.includes('Siri'));
+    if (premiumVoice) utterance.voice = premiumVoice;
+
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+// --- 2. Smart Rest Timer Controller ---
+let restInterval = null;
+const totalRestSeconds = 30; 
+
+function startRestTimer() {
+  speakText("Take a thirty second rest.");
+  let timeLeft = totalRestSeconds;
+  const progressCircle = document.getElementById('timer-progress');
+  const timerSec = document.getElementById('timer-sec');
+  const timerCard = document.getElementById('rest-timer');
+  const radius = 28;
+  const circumference = 2 * Math.PI * radius; 
+  
+  timerCard.classList.add('active');
+  timerSec.innerText = timeLeft;
+  
+  clearInterval(restInterval);
+  restInterval = setInterval(() => {
+    timeLeft--;
+    timerSec.innerText = timeLeft;
+    
+    const offset = circumference - (timeLeft / totalRestSeconds) * circumference;
+    progressCircle.style.strokeDashoffset = offset;
+    
+    if (timeLeft <= 0) {
+      clearInterval(restInterval);
+      timerCard.classList.remove('active');
+      speakText("Rest finished! Let's get moving.");
+    }
+  }, 1000);
+}
+
+function skipRest() {
+  clearInterval(restInterval);
+  document.getElementById('rest-timer').classList.remove('active');
+  speakText("Skipping rest! Let's go.");
+}
+
+// --- 3. Native iOS Share Module Engine ---
+function shareWorkoutSummary(duration = 20, exerciseCount = 5) {
+  const summaryText = `🔥 Just crushed my workout!\n⏱️ Time: ${duration} Mins\n🏋️ Workout Routines: ${exerciseCount}\nMy workout tracker is going great! 💪`;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Workout Progress',
+      text: summaryText
+    }).catch(console.error);
+  } else {
+    navigator.clipboard.writeText(summaryText);
+    alert("Copied workout card summary to clipboard!");
+  }
+}
+
+// --- 4. Dashboard Streaks System ---
+function updateWorkoutStreak() {
+  const today = new Date().toDateString();
+  let streakData = JSON.parse(localStorage.getItem('workout_streak')) || { current: 0, lastDate: null };
+
+  if (streakData.lastDate === today) return streakData.current; 
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  
+  if (streakData.lastDate === yesterday.toDateString()) {
+    streakData.current += 1;
+  } else {
+    streakData.current = 1; 
+  }
+  
+  streakData.lastDate = today;
+  localStorage.setItem('workout_streak', JSON.stringify(streakData));
+  return streakData.current;
+}
+
+// --- 5. Override Original showGuidedDone UI Trigger ---
+function showGuidedDone() {
+  const overlay = document.getElementById('guided-stretch-overlay');
+  if (!overlay) return;
+  
+  const c = guidedStretch ? guidedStretch.color : '#3b82f6';
+  const userStreak = updateWorkoutStreak(); 
+
+  overlay.innerHTML = `
+    <div class="gs-done-screen" style="border-top: 4px solid ${c}; padding: 30px; text-align: center; margin: 16px;">
+      <div class="streak-badge">🔥 ${userStreak} Day Streak</div>
+      <div class="gs-done-icon" style="font-size: 44px; margin-bottom: 12px;">🎉</div>
+      <div class="gs-done-title" style="font-size: 22px; font-weight: bold; color: white; margin-bottom: 8px;">Warm-Up Complete!</div>
+      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px; font-size: 15px;">Ready to start your routine. Keep up the great work!</div>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <button class="gs-btn-prim" style="background: ${c}; color: white; border: none; cursor: pointer;" onclick="closeOverlay(); startRestTimer();">
+          Let's Start
+        </button>
+        <button class="gs-btn-share" onclick="shareWorkoutSummary()" style="background: rgba(255,255,255,0.05); color: #e5e7eb; border: 1px dashed rgba(255,255,255,0.25); cursor: pointer;">
+          📤 Share Achievement
+        </button>
+      </div>
+    </div>`;
+  
+  document.body.style.overflow = 'hidden';
+  
+  setTimeout(() => {
+    overlay.classList.add('active');
+  }, 10);
+
+  speakText("Warm up complete! Your current streak is " + userStreak + " days.");
+
+  confetti({
+    particleCount: 100,
+    spread: 60,
+    origin: { y: 0.7 },
+    colors: [c, '#ffffff', '#ffd700']
+  });
+}
+</script>
 </html>
