@@ -4777,18 +4777,21 @@ function showGuidedDone() {
     const names = cards.map(c => c.querySelector('.exercise-name')?.textContent).join('|');
     const isNew = names !== lastSet;
     lastSet = names;
-    let lonely = null;
+    // decide every size first, then apply each one once
+    const wide = cards.map((c, i) => i === 0 || c.classList.contains('is-open'));
+    let lonely = -1;
+    wide.slice().forEach((w, i) => {
+      if (w) { if (lonely >= 0) wide[lonely] = true; lonely = -1; }
+      else lonely = lonely >= 0 ? -1 : i;
+    });
+    if (lonely >= 0) wide[lonely] = true;
     cards.forEach((card, i) => {
       card.parentElement.classList.toggle('bento', true);
       card.style.setProperty('--accent', colors[i % colors.length]);
-      const wide = i === 0 || card.classList.contains('is-open');
-      card.classList.toggle('bento-wide', wide);
+      card.classList.toggle('bento-wide', wide[i]);
       card.classList.toggle('bento-hero', i === 0);
-      if (wide) { lonely?.classList.toggle('bento-wide', true); lonely = null; }
-      else lonely = lonely ? null : card;
       if (isNew) { card.style.animationDelay = i * 60 + 'ms'; card.classList.toggle('bento-enter', true); }
     });
-    lonely?.classList.toggle('bento-wide', true);
   }
   new MutationObserver(liven).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   document.addEventListener('touchstart', () => {}, { passive: true });
