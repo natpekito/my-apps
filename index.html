@@ -4856,6 +4856,98 @@ function showGuidedDone() {
   liven();
 })();
 </script>
+<!-- TEST LAYOUT -->
+<style>
+  .bento > .exercise-card.exercise-card { grid-column: 1 / -1; }
+  body .exercise-card:not(.bento-wide) .exercise-header { flex-direction: row; align-items: center; padding: 10px 0; }
+  body .exercise-card:not(.bento-wide) .ex-rail { width: 4px; height: auto; align-self: stretch; }
+  .exercise-card.up-next .exercise-name { font-size: 24px; }
+  .exercise-card.up-next .exercise-header { padding: 22px 16px; flex-wrap: wrap; }
+  .up-next .ex-main::before { content: "Up next"; display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .exercise-card.is-done { opacity: .75; }
+  /* control card */
+  .day-header { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .day-header > * { grid-column: 1 / -1; margin: 0 !important; min-width: 0; }
+  .day-header > div:nth-child(2) { grid-column: 1; }
+  .day-header > div:nth-child(2) > div:first-child, .day-badges { display: none; }
+  .day-header > #session-timer { grid-column: 2; }
+  #session-timer-label { display: none; }
+  /* bookends */
+  .soft, .video-card { padding: 20px 16px !important; box-shadow: 0 0 26px color-mix(in srgb, var(--day) 30%, transparent); }
+  .soft { flex-wrap: wrap; }
+  .soft button, .video-card .video-icon { width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; background: var(--day) !important; color: #fff !important; }
+  .soft.warm-done { padding: 8px 16px !important; opacity: .7; }
+  .soft.warm-done > :is(div:first-child, .chips) { display: none; }
+  .chips { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; }
+  .chips span { flex-shrink: 0; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: hsl(var(--h) 60% 32%); }
+  /* immersive stretch */
+  #guided-stretch-overlay { background: radial-gradient(circle at 50% 35%, hsl(var(--h, 140) 70% 32%), #0d0d14 75%) !important; }
+  .gs-ring, .gs-ring svg { width: 230px; height: 230px; }
+  .gs-next { align-self: center; text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; opacity: .8; }
+  /* floating rest timer */
+  #rest-timer-overlay > div:first-child { flex: none !important; width: 108px; height: 108px; min-width: 108px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, #15151d 80%, transparent 82%), conic-gradient(var(--day) var(--p, 100%), #ffffff1a 0); box-shadow: 0 0 30px color-mix(in srgb, var(--day) 55%, transparent); }
+  #rest-timer-label, #rest-timer-bar { display: none; }
+  /* celebration */
+  #completion-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .completion-stat { flex-direction: column; margin: 0; background: #FF6B3540; text-align: center; }
+  .completion-stat:nth-child(even) { background: #60B8FF40; }
+  .completion-stat:nth-child(3n) { background: #A78BFA40; }
+  .confetti { position: fixed; top: -12px; width: 8px; height: 14px; z-index: 4000; pointer-events: none; animation: fall 2.6s linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+</style>
+<script>
+(() => {
+  let partied = false;
+  const warmKey = () => 'test-warm-' + new Date().toDateString();
+  setInterval(() => {
+    const cards = [...document.querySelectorAll('#app .exercise-card')];
+    if (cards.length) {
+      const next = cards.find(c => !c.classList.contains('is-done'));
+      let seen = false;
+      [...cards[0].parentElement.children].forEach(el => {
+        const isCard = el.classList.contains('exercise-card');
+        seen = seen || isCard;
+        el.style.order = !isCard ? (seen ? 4 : 0) : el === next ? 1 : el.classList.contains('is-done') ? 3 : 2;
+        if (isCard) el.classList.toggle('up-next', el === next);
+      });
+    }
+    const warm = document.querySelector('.soft');
+    if (warm) {
+      if (!warm.querySelector('.chips')) {
+        const row = document.createElement('div'); row.className = 'chips';
+        WARMUP_STRETCHES.forEach((s, i) => { const c = document.createElement('span'); c.textContent = s.name; c.style.setProperty('--h', i * 33); row.append(c); });
+        warm.append(row);
+        warm.querySelector('button').textContent = '▶';
+      }
+      warm.classList.toggle('warm-done', !!sessionStorage.getItem(warmKey()));
+    }
+    const gs = document.getElementById('guided-stretch-overlay');
+    const name = gs?.querySelector('.gs-name');
+    if (name) {
+      const i = WARMUP_STRETCHES.findIndex(s => s.name === name.textContent);
+      if (i >= 0) {
+        gs.style.setProperty('--h', i * 33);
+        if (!gs.querySelector('.gs-next')) {
+          const n = document.createElement('div'); n.className = 'gs-next';
+          n.textContent = WARMUP_STRETCHES[i + 1] ? 'Next: ' + WARMUP_STRETCHES[i + 1].name : 'Last one!';
+          name.parentElement.append(n);
+        }
+      }
+    }
+    if (gs?.querySelector('.gs-done-screen')) sessionStorage.setItem(warmKey(), '1');
+    const rest = document.getElementById('rest-timer-overlay');
+    if (rest && restTimer.total) rest.style.setProperty('--p', 100 * restTimer.remaining / restTimer.total + '%');
+    const open = document.getElementById('completion-modal-overlay').classList.contains('open');
+    if (open && !partied) for (let i = 0; i < 60; i++) {
+      const c = document.createElement('i'); c.className = 'confetti';
+      c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${i * 47} 90% 62%);animation-delay:${Math.random()}s`;
+      document.body.append(c); setTimeout(() => c.remove(), 4000);
+    }
+    partied = open;
+  }, 300);
+})();
+</script>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
