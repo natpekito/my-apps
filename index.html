@@ -4602,56 +4602,72 @@ function showGuidedDone() {
 /* Trigger these only on mobile screens (like iPhones) */
 @media (max-width: 768px) {
   
-  /* 1. COMPACT, NON-OVERWHELMING DAYS ROW */
-  div[style*="display: flex; gap:"], .day-selector-container {
-    display: flex !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 8px !important;
-    padding: 6px 12px !important;
-  }
-  
-  div[style*="display: flex; gap:"]::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  div[style*="display: flex; gap:"] button {
-    flex: 0 0 auto !important;
-    min-width: 70px !important;
-    height: 36px !important;
-    font-size: 14px !important;
-    border-radius: 18px !important;
-  }
-
-  /* 2. REMOVE CONCENTRIC BOXES & FLATTEN PANELS */
+  /* 1. HIGH-DENSITY PROGRESSION-STYLE CARDS */
   .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
-    background: rgba(18, 18, 24, 0.6) !important; /* Flat dark background */
+    background: rgba(18, 18, 24, 0.4) !important; /* Sleek, low-opacity flat layer */
     border: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; /* Elegant divider line only */
-    border-radius: 0px !important; /* iOS borderless list style */
-    padding: 14px 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; /* Thin partition border */
+    border-radius: 0px !important;
+    padding: 12px 10px !important;
     margin-bottom: 0px !important;
     box-shadow: none !important;
   }
 
-  /* Strip background boxes from nested panels to make them clean and airy */
-  .exercise-row div, 
-  div[style*="padding: 16px"], 
-  div[style*="padding: 20px"], 
-  div[style*="background-color:"] {
-    background-color: transparent !important; /* No more box-in-box look */
-    border: none !important;
-    padding: 4px 0px !important;
-    margin: 2px 0px !important;
-    box-shadow: none !important;
+  /* 2. REBALANCE PLATE SELECTOR LABELS & COLLAPSE WASTED GAPS */
+  /* Remove the giant margins and padding on text lines like "Weider" or "Fitpalm" */
+  .exercise-row div {
+    padding: 0 !important; /* Zero out empty structural spaces */
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+    gap: 4px !important;
   }
 
-  /* 3. TIGHTEN SET LOGGING ROWS */
-  /* Make Set rows (Set 1, lbs, reps, complete) ultra-compact */
+  /* Compact the plate and set-weight-for-all labels */
+  div[style*="SET WEIGHT"], div[style*="Set weight"], div[style*="weight feel"] {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: rgba(255, 255, 255, 0.4) !important;
+    margin-top: 8px !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* Make brand names ("Weider"/"Fitpalm") sit neatly directly above the buttons */
+  div[style*="color:rgba(255,255,255,0.35)"], div[style*="opacity:0.35"] {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    margin-top: 6px !important;
+    margin-bottom: 2px !important;
+    padding: 0 !important;
+  }
+
+  /* Flow pill rows inline with almost zero gap */
+  div[style*="display: flex; flex-wrap: wrap"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important; /* Tighter button spacing */
+    padding: 4px 0 !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Style plate selector buttons to sit flat and neat */
+  button[style*="width:"], div[style*="grid-template-columns"] button {
+    height: 30px !important;
+    min-width: 44px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    margin: 0 !important;
+  }
+
+  /* 3. TIGHTEN SET RECORDS AND DROPDOWNS */
   div[style*="display: grid; grid-template-columns"] {
     gap: 6px !important;
-    padding: 4px 0px !important;
+    padding: 3px 0 !important;
     align-items: center !important;
   }
 
@@ -4662,49 +4678,23 @@ function showGuidedDone() {
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 8px !important;
     font-size: 14px !important;
-    padding: 0 4px !important;
+    padding: 0 !important;
     text-align: center !important;
-  }
-
-  /* Tighten Set check circles */
-  div[style*="border-radius: 50%"], div[style*="width: 40px"] {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 8px !important;
-  }
-
-  /* 4. COMPACT SELECTORS & BUTTONS */
-  /* Make the Plate selections and headers occupy very little space */
-  button[style*="width:"], div[style*="grid-template-columns"] button {
-    height: 28px !important;
-    min-width: 40px !important;
-    font-size: 11px !important;
-    border-radius: 6px !important;
-    margin: 2px !important;
-  }
-
-  /* Make setup/cues dropdown low-profile */
-  button[onclick*="setup"], button[onclick*="cues"] {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    height: 34px !important;
-    font-size: 13px !important;
-    padding: 4px 12px !important;
   }
 
   /* Compact the bottom difficulty buttons */
   button[onclick*="Too easy"], button[onclick*="Good"], button[onclick*="Too hard"] {
-    height: 36px !important;
-    font-size: 13px !important;
+    height: 34px !important;
+    font-size: 12px !important;
     border-radius: 8px !important;
   }
 
-  /* Make giant Action Buttons sleek */
+  /* Make primary action buttons sleek */
   button[onclick*="Mark"] {
-    min-height: 40px !important;
-    border-radius: 10px !important;
+    min-height: 38px !important;
+    border-radius: 8px !important;
     font-size: 14px !important;
-    margin-top: 8px !important;
+    margin-top: 6px !important;
   }
 }
 
