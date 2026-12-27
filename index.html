@@ -4602,95 +4602,106 @@ function showGuidedDone() {
 /* Trigger these only on mobile screens (like iPhones) */
 @media (max-width: 768px) {
   
-  /* 1. MAKE DAYS-OF-THE-WEEK SWIPEABLE & BIGGER */
+  /* 1. COMPACT SWIPEABLE DAYS */
   div[style*="display: flex; gap:"], .day-selector-container {
     display: flex !important;
     overflow-x: auto !important;
     scroll-snap-type: x mandatory !important;
-    -webkit-overflow-scrolling: touch !important; /* Smooth iOS momentum scroll */
-    gap: 12px !important;
-    padding: 10px 16px !important;
-    scrollbar-width: none !important; /* Hide scrollbars */
+    -webkit-overflow-scrolling: touch !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    scrollbar-width: none !important;
   }
   
   div[style*="display: flex; gap:"]::-webkit-scrollbar {
     display: none !important;
   }
 
-  /* Make day pills larger, rounded and comfortable to tap */
   div[style*="display: flex; gap:"] button, div[style*="display: flex; gap:"] div {
     flex: 0 0 auto !important;
-    min-width: 85px !important;
-    height: 48px !important;
-    font-size: 16px !important;
-    border-radius: 24px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    -webkit-tap-highlight-color: transparent !important;
+    min-width: 75px !important;
+    height: 38px !important; /* Shaved down from 48px */
+    font-size: 14px !important;
+    border-radius: 19px !important;
   }
 
-  /* 2. MAKE EXERCISE ITEMS LARGE MOBILE CARDS */
+  /* 2. CONDENSED EXERCISE CARDS & ELIMINATED EXTRA GAP */
   .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 18px !important;
-    padding: 16px !important;
-    margin-bottom: 14px !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 14px !important;
+    padding: 12px !important; /* Reduced padding for neat look */
+    margin-bottom: 10px !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
   }
 
-  /* 3. INCREASE ICON & CHECKBOX TOUCH AREAS TO 44PX (APPLE STANDARD) */
+  /* Tighten up all inner nested card elements (plate selectors, inputs) */
+  .exercise-row div, .exercise-row form, 
+  div[style*="padding: 16px"], div[style*="padding: 20px"],
+  div[style*="margin-top"], div[style*="margin-bottom"] {
+    padding: 8px !important; /* Dense, sleek spacing */
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+    gap: 8px !important;
+  }
+
+  /* Make setup buttons & select indicators neat and low-profile */
+  button[onclick*="setup"], button[onclick*="cues"], div[style*="border: 1px solid"] {
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Compact the plate selection button sizes */
+  button[style*="width:"], div[style*="grid-template-columns"] button {
+    height: 32px !important;
+    min-width: 32px !important;
+    font-size: 12px !important;
+    padding: 2px !important;
+    border-radius: 6px !important;
+  }
+
+  /* 3. COMFORTABLE TOUCH TARGETS FOR ICON BUTTONS (No gray flash) */
   div[style*="cursor: pointer"], .exercise-row img, .exercise-row svg, button[onclick*="complete"], button[onclick*="toggle"] {
-    min-width: 46px !important;
-    min-height: 46px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 12px !important;
-    padding: 10px !important;
-    margin-left: 8px !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    transition: background-color 0.15s, transform 0.1s !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+    padding: 8px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
     -webkit-tap-highlight-color: transparent !important;
   }
 
-  /* 4. SPRINGY NATIVE TAP ANIMATIONS */
-  button:active, 
-  div[style*="cursor: pointer"]:active,
-  .gs-btn-primary:active,
-  a:active {
-    transform: scale(0.95) !important;
-    background-color: rgba(255, 255, 255, 0.18) !important;
+  /* 4. BALANCED TYPOGRAPHY FOR MOBILE */
+  h1, h2, .exercise-row h3, div[style*="font-size: 20px"], div[style*="font-size:18px"] {
+    font-size: 16px !important;
+    font-weight: 600 !important;
   }
 
-  /* Make primary buttons fit screen widths comfortably */
+  /* Complete Session Button fits neatly */
   button[onclick*="Mark"] {
-    min-height: 54px !important;
-    border-radius: 16px !important;
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    text-transform: none !important;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
   }
 }
 
 /* Rest Timer styling */
 .rest-timer-card {
   position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  right: 16px;
-  left: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  right: 12px;
+  left: 12px;
   background: rgba(18, 18, 24, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-radius: 20px;
-  padding: 18px;
+  border-radius: 16px;
+  padding: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 1001;
   transform: translateY(180%);
   transition: transform 0.4s cubic-bezier(0.1, 0.76, 0.55, 0.94);
@@ -4700,22 +4711,24 @@ function showGuidedDone() {
 }
 .timer-ring {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 50px;
+  height: 50px;
 }
 .timer-ring svg {
   transform: rotate(-90deg);
+  width: 50px;
+  height: 50px;
 }
 .timer-ring circle {
   fill: none;
-  stroke-width: 4;
+  stroke-width: 3;
 }
 .timer-ring .bg {
   stroke: rgba(255, 255, 255, 0.1);
 }
 .timer-ring .progress {
   stroke: #3b82f6;
-  stroke-dasharray: 176;
+  stroke-dasharray: 144;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 1s linear;
 }
@@ -4726,7 +4739,7 @@ function showGuidedDone() {
   transform: translate(-50%, -50%);
   font-weight: bold;
   color: white;
-  font-size: 14px;
+  font-size: 13px;
 }
 </style>
 
@@ -4736,22 +4749,21 @@ function showGuidedDone() {
 <!-- REST TIMER COMPONENT -->
 <div id="rest-timer" class="rest-timer-card">
   <div class="timer-ring">
-    <svg width="60" height="60">
-      <circle class="bg" cx="30" cy="30" r="28" />
-      <circle class="progress" id="timer-progress" cx="30" cy="30" r="28" />
+    <svg width="50" height="50">
+      <circle class="bg" cx="25" cy="25" r="23" />
+      <circle class="progress" id="timer-progress" cx="25" cy="25" r="23" />
     </svg>
     <div class="timer-number" id="timer-sec">30</div>
   </div>
-  <div style="flex-grow: 1; margin-left: 14px;">
-    <h4 style="margin: 0; color: white; font-size: 15px; font-weight: 600;">Rest Period</h4>
-    <p style="margin: 2px 0 0; color: #9ca3af; font-size: 12px;">Recover before next set</p>
+  <div style="flex-grow: 1; margin-left: 12px;">
+    <h4 style="margin: 0; color: white; font-size: 14px; font-weight: 600;">Rest Period</h4>
+    <p style="margin: 1px 0 0; color: #9ca3af; font-size: 11px;">Recover before next set</p>
   </div>
-  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 10px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
+  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
 </div>
 
 <script>
 // --- AUTOMATIC MOBILE VIEWPORT INJECTION ---
-// This forces iOS Safari to stop zooming out and render the mobile design beautifully!
 if (!document.querySelector('meta[name="viewport"]')) {
   const meta = document.createElement('meta');
   meta.name = "viewport";
@@ -4776,7 +4788,7 @@ function startRestTimer() {
   const progressCircle = document.getElementById('timer-progress');
   const timerSec = document.getElementById('timer-sec');
   const timerCard = document.getElementById('rest-timer');
-  const circumference = 2 * Math.PI * 28;
+  const circumference = 2 * Math.PI * 23;
   
   timerCard.classList.add('active');
   timerSec.innerText = timeLeft;
@@ -4819,10 +4831,10 @@ function showGuidedDone() {
   overlay.innerHTML = `
     <div class="gs-done-screen" style="border-top: 4px solid #3b82f6; padding: 30px; text-align: center; margin: 16px;">
       <div class="gs-done-icon" style="font-size: 44px; margin-bottom: 12px;">🎉</div>
-      <div class="gs-done-title" style="font-size: 22px; font-weight: bold; color: white; margin-bottom: 8px;">Stretches Complete!</div>
-      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px;">Your muscles are ready. Let's start the routine!</div>
+      <div class="gs-done-title" style="font-size: 20px; font-weight: bold; color: white; margin-bottom: 8px;">Stretches Complete!</div>
+      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px; font-size: 14px;">Your muscles are ready. Let's start the routine!</div>
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <button class="gs-btn-prim" style="background: #3b82f6; color: white; border: none; cursor: pointer;" onclick="closeOverlay(); startRestTimer();">
+        <button class="gs-btn-prim" style="background: #3b82f6; color: white; border: none; cursor: pointer; height: 44px; border-radius: 10px; font-weight: 600;" onclick="closeOverlay(); startRestTimer();">
           Let's Go
         </button>
       </div>
