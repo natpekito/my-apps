@@ -4595,110 +4595,158 @@ function showGuidedDone() {
 <div id="guided-stretch-overlay" class="hidden"></div>
 </body>
 <!-- ========================================== -->
-<!--   MOBILE-FIRST UX OVERHAUL (IPHONE OPTIMIZED) -->
+<!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
 <!-- ========================================== -->
 
 <style>
-/* Trigger these only on mobile screens (like iPhones) */
 @media (max-width: 768px) {
   
-  /* 1. HIGH-DENSITY PROGRESSION-STYLE CARDS */
+  /* 1. COMPACT SWIPEABLE CALENDAR */
+  div[style*="display: flex; gap:"], .day-selector-container {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+  }
+  
+  div[style*="display: flex; gap:"]::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* 2. BORDERLESS FLAT CARD RE-ARCHITECTURING */
   .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
-    background: rgba(18, 18, 24, 0.4) !important; /* Sleek, low-opacity flat layer */
+    background: #121218 !important; /* Rich deep iOS dark mode background */
     border: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; /* Thin partition border */
     border-radius: 0px !important;
-    padding: 12px 10px !important;
+    padding: 16px 14px !important;
     margin-bottom: 0px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Completely strip out all generic interior boxed frames & card borders */
+  .exercise-row div, 
+  div[style*="padding: 16px"], 
+  div[style*="padding: 20px"], 
+  div[style*="background-color:"] {
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
     box-shadow: none !important;
   }
 
-  /* 2. REBALANCE PLATE SELECTOR LABELS & COLLAPSE WASTED GAPS */
-  /* Remove the giant margins and padding on text lines like "Weider" or "Fitpalm" */
-  .exercise-row div {
-    padding: 0 !important; /* Zero out empty structural spaces */
-    margin-top: 2px !important;
-    margin-bottom: 2px !important;
-    gap: 4px !important;
-  }
-
-  /* Compact the plate and set-weight-for-all labels */
-  div[style*="SET WEIGHT"], div[style*="Set weight"], div[style*="weight feel"] {
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-    color: rgba(255, 255, 255, 0.4) !important;
-    margin-top: 8px !important;
-    margin-bottom: 4px !important;
-  }
-
-  /* Make brand names ("Weider"/"Fitpalm") sit neatly directly above the buttons */
+  /* 3. ULTRA-INTEGRATED PLATE SELECTOR DRAWER */
+  /* Remove gaps, align brand names beautifully beside their values */
   div[style*="color:rgba(255,255,255,0.35)"], div[style*="opacity:0.35"] {
     font-size: 11px !important;
-    font-weight: 500 !important;
-    color: rgba(255, 255, 255, 0.5) !important;
-    margin-top: 6px !important;
-    margin-bottom: 2px !important;
-    padding: 0 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    color: #3b82f6 !important; /* Highlights brand to look intentional */
+    letter-spacing: 0.05em !important;
+    margin: 8px 0 4px 0 !important;
   }
 
-  /* Flow pill rows inline with almost zero gap */
   div[style*="display: flex; flex-wrap: wrap"] {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 6px !important; /* Tighter button spacing */
-    padding: 4px 0 !important;
-    margin-bottom: 6px !important;
+    gap: 6px !important;
+    padding: 4px 0 10px 0 !important;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1) !important; /* Sleek structural dividers */
   }
 
-  /* Style plate selector buttons to sit flat and neat */
+  /* Style weights as modern borderless touch elements */
   button[style*="width:"], div[style*="grid-template-columns"] button {
-    height: 30px !important;
-    min-width: 44px !important;
-    font-size: 12px !important;
+    height: 32px !important;
+    min-width: 46px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    border-radius: 6px !important;
+    border-radius: 8px !important;
     background: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+    border: none !important;
     margin: 0 !important;
   }
 
-  /* 3. TIGHTEN SET RECORDS AND DROPDOWNS */
+  /* 4. HIGH-DENSITY NATIVE INPUT FIELDS */
   div[style*="display: grid; grid-template-columns"] {
-    gap: 6px !important;
-    padding: 3px 0 !important;
+    display: grid !important;
+    gap: 8px !important;
+    padding: 6px 0 !important;
     align-items: center !important;
   }
 
-  /* Style inputs for lbs and reps to be neat, smaller pills */
   input[type="number"], input[style*="width:"] {
-    height: 36px !important;
+    height: 38px !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    font-weight: bold !important;
+    color: white !important;
     text-align: center !important;
   }
 
-  /* Compact the bottom difficulty buttons */
-  button[onclick*="Too easy"], button[onclick*="Good"], button[onclick*="Too hard"] {
-    height: 34px !important;
-    font-size: 12px !important;
-    border-radius: 8px !important;
+  /* Dynamic scale effect for set-completion checkboxes */
+  div[style*="border-radius: 50%"], div[style*="width: 40px"] {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
   }
 
-  /* Make primary action buttons sleek */
+  /* 5. COHESIVE TRIPLE-SEGMENTED FEEDBACK CONTROLLER */
+  /* Re-maps the difficulty buttons into a premium tab-bar widget */
+  div[style*="display: flex; justify-content: space-between; gap:"] {
+    display: flex !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-radius: 12px !important;
+    padding: 3px !important;
+    margin-top: 12px !important;
+    gap: 4px !important;
+  }
+
+  button[onclick*="Too easy"], button[onclick*="Good"], button[onclick*="Too hard"] {
+    flex: 1 !important;
+    height: 36px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    border: none !important;
+    color: #9ca3af !important;
+    margin: 0 !important;
+  }
+
+  /* Interactive state style for tapped options */
+  button[onclick*="Too easy"]:active, button[onclick*="Good"]:active, button[onclick*="Too hard"]:active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+  }
+
+  /* 6. CONSOLIDATED ACTION BUTTONS */
   button[onclick*="Mark"] {
-    min-height: 38px !important;
+    min-height: 44px !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    margin-top: 10px !important;
+    border: none !important;
+    background: #10b981 !important; /* Premium Emerald Accent */
+  }
+
+  button[onclick*="setup"], button[onclick*="cues"] {
+    height: 32px !important;
+    font-size: 13px !important;
     border-radius: 8px !important;
-    font-size: 14px !important;
-    margin-top: 6px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-bottom: 8px !important;
   }
 }
 
-/* Rest Timer styling */
+/* Elegant Rest Timer Widget */
 .rest-timer-card {
   position: fixed;
   bottom: calc(12px + env(safe-area-inset-bottom));
