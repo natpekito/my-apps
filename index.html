@@ -5003,6 +5003,145 @@ function showGuidedDone() {
   #guided-stretch-overlay > * { flex-shrink: 0; }
   #guided-stretch-overlay .gs-cue { min-height: 0; }
 </style>
+<!-- SKILL HUB -->
+<style>
+  #hub { position: fixed; inset: 0; z-index: 2500; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 16px 40px; background: radial-gradient(120% 380px at 50% 0, color-mix(in srgb, var(--k) 45%, transparent), transparent), #0d0d12; }
+  #hub > div { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  #hub button, #hub input { border: none; border-radius: 12px; background: #ffffff18; color: #fff; padding: 10px 14px; font-weight: 700; }
+  #hub button.on { background: var(--k); color: #000; }
+  #hub section { border-radius: 18px; padding: 14px; background: color-mix(in srgb, var(--k) 14%, #15151d); border: 1px solid color-mix(in srgb, var(--k) 40%, transparent); }
+  #hub .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  #hub .ring { width: 96px; height: 96px; border-radius: 50%; padding: 0; background: radial-gradient(closest-side, #15151d 76%, transparent 78%), conic-gradient(var(--c) var(--p), #ffffff1f 0); }
+  #hub .stop { display: block; width: 78%; text-align: left; margin: 6px 0; }
+  #hub .stop:nth-of-type(even) { margin-left: 22%; }
+  #hub .tap { width: 170px; height: 170px; border-radius: 50%; display: block; margin: 12px auto; font-size: 56px; background: var(--k); color: #000; box-shadow: 0 0 40px var(--k); }
+  .hub-open { width: 100%; border: none; border-radius: 18px; padding: 18px; margin-bottom: 12px; font-size: 17px; font-weight: 700; background: linear-gradient(110deg, #60B8FF, #A78BFA, #F472B6); }
+</style>
+<script>
+(() => {
+  const KEY = 'natalia-skills';
+  const SK = {
+    pullup: { name: 'Pull-up', c: '#60B8FF', ph: PULLUP_PHASES, goals: [[0,30],[0,20],[0,1],[0,5],[0,6]], bonus: ['Archer Pull-ups','L-Sit Pull-ups'], quest: ['3 slow negatives, 8 sec down','One set with an underhand grip','Finish with a max dead hang'] },
+    pushup: { name: 'Push-up', c: '#FF6B35', ph: PUSHUP_PHASES, goals: [[0,20],[1,15],[0,3],[0,10],[0,5]], bonus: ['Archer Push-ups','Decline Push-ups'], quest: ['3 reps with a 5 sec lowering','One set with a wide grip','Pause 2 sec at the bottom'] },
+    pike: { name: 'Pike', c: '#F472B6', ph: PIKE_PHASES, goals: [[0,30],[0,8],[0,8],[0,5]], bonus: ['Slow Negative Pike Push-ups'], quest: ['A 30 sec downward dog','3 reps with a 4 sec lowering','Pause 2 sec at the bottom'] },
+  };
+  let st = { round: {}, logs: [], gentle: 0, seen: '' };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  let t = 'pullup', view = null, move = null, count = 0, feel = 'Good', since = 0, check = false;
+  const round = k => st.round[k] || 1;
+  const logs = (k, m) => st.logs.filter(l => l.k === k && l.m === m && l.r === round(k));
+  const best = a => a.reduce((n, l) => Math.max(n, l.v), 0);
+  const phaseOf = k => getProgressionPhase(k).phaseIndex;
+  const goal = (k, i) => { const [x, n] = SK[k].goals[i]; return { m: SK[k].ph[i].exercises[x].name, n }; };
+  const met = (k, i) => best(logs(k, goal(k, i).m)) >= goal(k, i).n;
+  const isHold = (k, m) => /sec/.test(SK[k].ph.flatMap(p => p.exercises).find(e => e.name === m)?.reps.split('(')[0] || '');
+
+  function setPhase(k, i) {
+    try { localStorage.setItem('natalia-' + k + '-phase-override', i); } catch (e) {}
+    if (comebackActive()) setComeback(false); else render();
+  }
+  function welcome(choice) {
+    Object.keys(SK).forEach(k => {
+      const i = phaseOf(k);
+      if (choice === 'fresh') st.round[k] = round(k) + 1;
+      setPhase(k, choice === 'fresh' ? 0 : choice === 'back' ? Math.max(i - 1, 0) : i);
+    });
+    st.gentle = Date.now() + 7 * 864e5; st.seen = todayKey(); move = view = null; save(); draw();
+  }
+  function party() {
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('i'); c.className = 'confetti';
+      c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${i * 47} 90% 62%);animation-delay:${Math.random()}s`;
+      document.body.append(c); setTimeout(() => c.remove(), 4000);
+    }
+  }
+  function chart(a, c) {
+    if (a.length < 2) return '<div class="dim">Your chart appears after 2 saved sets.</div>';
+    const last = a.slice(-12), top = best(last) || 1;
+    return `<svg viewBox="0 0 110 44" width="100%"><polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${last.map((l, i) => 5 + i * 100 / (last.length - 1) + ',' + (40 - 36 * l.v / top)).join(' ')}"/></svg>`;
+  }
+  function draw() {
+    const box = document.getElementById('hub'); if (!box) return;
+    const top = box.scrollTop, s = SK[t], now = phaseOf(t), shown = view ?? now, p = s.ph[shown], g = goal(t, now);
+    const done = now === s.ph.length - 1 && met(t, now);
+    const moves = p.exercises.map(e => e.name).concat(done ? s.bonus : []);
+    if (!moves.includes(move)) move = moves[0];
+    const mine = logs(t, move), last = mine.at(-1), hold = isHold(t, move), unit = hold ? 'sec' : 'reps', gentle = st.gentle > Date.now();
+    const target = !last ? null : gentle ? Math.max(1, Math.round(last.v * .8)) : last.v + (last.f === 'Easy' ? (hold ? 5 : 2) : last.f === 'Good' ? (hold ? 3 : 1) : 0);
+    const days = [...new Set(mine.map(l => l.d))].map(d => best(mine.filter(l => l.d === d)));
+    const stuck = days.length > 3 && best(days.slice(-3).map(v => ({ v }))) <= days.at(-4);
+    const old = best(st.logs.filter(l => l.k === t && l.m === move && l.r < round(t)));
+    const away = daysSinceLastWorkout();
+    box.style.setProperty('--k', s.c);
+    box.innerHTML = `<div>
+      <div class="row" style="justify-content:space-between"><h2>My skills</h2><button data-a="close">Close</button></div>
+      ${away > 21 && st.seen !== todayKey() ? `<section><b>Welcome back! It’s been ${away} days.</b><p>Where do you want to start? Your first week will be gentle.</p><div class="row"><button data-a="keep">Same phase</button><button data-a="back">One phase back</button><button data-a="fresh">Start fresh</button></div></section>` : ''}
+      <div class="row">${Object.entries(SK).map(([k, x]) => `<button class="ring" data-a="skill" data-v="${k}" style="--c:${x.c};--p:${100 * (phaseOf(k) + (met(k, phaseOf(k)) ? 1 : 0)) / x.ph.length}%">${x.name}<br>${phaseOf(k) + 1}/${x.ph.length}</button>`).join('')}</div>
+      <button data-a="check">Check-in test: find my level</button>
+      ${check ? `<section><p>Do your best, then enter it. Leave 0 for anything you can’t do yet.</p>${[['hang','Dead hang (sec)'],['pull','Pull-ups'],['knee','Knee push-ups'],['push','Full push-ups'],['dog','Downward dog (sec)'],['pk','Pike push-ups']].map(([i, l]) => `<label class="row" style="justify-content:space-between;margin:6px 0">${l}<input id="ck-${i}" type="number" inputmode="numeric" style="width:80px" placeholder="0"></label>`).join('')}<button data-a="place">Place me</button></section>` : ''}
+      <section><b>Skill map · round ${round(t)}</b>${s.ph.map((x, i) => `<button class="stop${i === shown ? ' on' : ''}" data-a="stop" data-v="${i}">${i < now ? '✓' : i === now ? '●' : '○'} Phase ${i + 1}: ${x.label}</button>`).join('')}
+        ${shown !== now ? `<div class="row"><button data-a="train" data-v="${shown}">Train from phase ${shown + 1}</button></div>` : ''}</section>
+      <section><b>Boss challenge: ${g.m}, ${g.n} ${isHold(t, g.m) ? 'sec' : 'reps'}</b><div>Your best: ${best(logs(t, g.m))}</div>
+        ${met(t, now) ? (now < s.ph.length - 1 ? `<button data-a="train" data-v="${now + 1}">Beaten! Unlock phase ${now + 2}</button>` : '<div>Beaten! Bonus levels are unlocked below.</div>') : ''}</section>
+      <section><div class="row">${moves.map(m => `<button class="${m === move ? 'on' : ''}" data-a="move" data-v="${m}">${m}</button>`).join('')}</div>
+        <p style="text-align:center">${target ? `Beat last time: <b>${target} ${unit}</b> (last: ${last.v})` : `First go: see how many ${unit} you can do with good form.`}${gentle ? '<br>Gentle week: 2 sets, rest 2–3 minutes.' : ''}</p>
+        <button class="tap" data-a="tap">${since ? Math.floor((Date.now() - since) / 1000) : count}</button>
+        <p style="text-align:center">${hold ? 'Tap to start and stop the timer' : 'Tap once per rep'}</p>
+        <div class="row">${['Easy','Good','Hard'].map(f => `<button class="${f === feel ? 'on' : ''}" data-a="feel" data-v="${f}">${f}</button>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><button data-a="reset">Reset</button><button class="on" data-a="save">Save set</button></div>
+        ${stuck ? '<p>Stuck for a few sessions? Take an easier week, or try the slow version of this move.</p>' : ''}
+        ${old > best(mine) ? `<p>To win back from before: ${old} ${unit}</p>` : best(mine) ? `<p>Personal best: ${best(mine)} ${unit}</p>` : ''}
+        ${chart(mine, s.c)}</section>
+      <section><b>This week’s side quest</b><div>${s.quest[Math.floor(Date.now() / 6048e5) % s.quest.length]}</div></section>
+      <button data-a="fresh1">Start ${s.name} over (keeps history)</button></div>`;
+    box.scrollTop = top;
+    box.firstChild.onclick = e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a, v = b.dataset.v;
+      if (a === 'close') return box.remove();
+      if (a === 'keep' || a === 'back' || a === 'fresh') return welcome(a);
+      if (a === 'skill') { t = v; view = move = null; count = since = 0; }
+      if (a === 'check') check = !check;
+      if (a === 'stop') { view = +v; move = null; count = since = 0; }
+      if (a === 'train') { setPhase(t, +v); view = move = null; }
+      if (a === 'move') { move = v; count = since = 0; }
+      if (a === 'feel') feel = v;
+      if (a === 'reset') count = since = 0;
+      if (a === 'tap') {
+        if (!hold) count++;
+        else if (since) { count = Math.floor((Date.now() - since) / 1000); since = 0; }
+        else since = Date.now();
+      }
+      if (a === 'save') {
+        if (since) { count = Math.floor((Date.now() - since) / 1000); since = 0; }
+        if (!count) return;
+        if (count > best(mine) && mine.length) party();
+        st.logs.push({ k: t, m: move, v: count, f: feel, d: todayKey(), r: round(t) }); count = 0; save();
+      }
+      if (a === 'place') {
+        const n = i => +document.getElementById('ck-' + i).value || 0;
+        setPhase('pullup', n('pull') >= 6 ? 4 : n('pull') >= 3 ? 3 : n('pull') >= 1 ? 2 : n('hang') >= 30 ? 1 : 0);
+        setPhase('pushup', n('push') >= 12 ? 4 : n('push') >= 5 ? 3 : n('push') >= 1 ? 2 : n('knee') >= 10 ? 1 : 0);
+        setPhase('pike', n('pk') >= 5 ? 3 : n('pk') >= 1 ? 2 : n('dog') >= 30 ? 1 : 0);
+        check = false; view = move = null;
+      }
+      if (a === 'fresh1') { st.round[t] = round(t) + 1; setPhase(t, 0); view = move = null; count = since = 0; save(); }
+      draw();
+    };
+  }
+  setInterval(() => {
+    const head = document.querySelector('#app .day-header');
+    if (head && !document.querySelector('.hub-open')) {
+      const b = document.createElement('button'); b.className = 'hub-open'; b.textContent = 'My skills: pull-up, push-up, pike';
+      b.onclick = () => { const d = document.createElement('div'); d.id = 'hub'; document.body.append(d); draw(); };
+      head.after(b);
+    }
+    const tap = since && document.querySelector('#hub .tap');
+    if (tap) tap.textContent = Math.floor((Date.now() - since) / 1000);
+  }, 300);
+})();
+</script>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
