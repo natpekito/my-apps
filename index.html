@@ -102,11 +102,21 @@
   .last-session-top { display: flex; justify-content: space-between; align-items: center; }
   .link-btn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px 0; }
 
+  /* Setup, banners */
+  .note-banner { background: #15151d; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.7); }
+  .edit-row { border-top: 1px solid rgba(255,255,255,0.07); padding: 12px 0; }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .edit-field { display: block; min-width: 0; margin-bottom: 4px; }
+  .icon-btn { width: 34px; height: 36px; flex-shrink: 0; border: none; border-radius: 10px; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); cursor: pointer; }
+  #onboarding { position: fixed; inset: 0; z-index: 3000; background: #0d0d12; overflow-y: auto; padding: 20px; }
+  #onboarding select option { background: #15151d; }
+  .exercise-card { scroll-margin-top: 12px; }
+
   /* Set logger */
   .set-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
   .set-check { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; font-size: 14px; font-weight: 700; color: #fff; }
   .set-check.checked { background: #22c55e; border-color: #22c55e; }
-  .set-label { color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 600; width: 38px; flex-shrink: 0; }
+  .set-label { background: none; border: none; padding: 0; text-align: left; color: rgba(255,255,255,0.4); font-size: 11px; font-weight: 700; width: 48px; flex-shrink: 0; cursor: pointer; }
   .set-input { background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 600; height: 36px; padding: 0 6px; width: 100%; min-width: 0; outline: none; text-align: center; }
   .set-input:focus { border-color: var(--accent); }
   .set-input-group { display: flex; gap: 8px; flex: 1; min-width: 0; align-items: center; }
@@ -590,6 +600,8 @@ function getProgressionPhase(type) {
     const override = localStorage.getItem(overrideKey);
     if (override !== null) phaseIndex = Math.min(parseInt(override), maxPhaseIndex);
   } catch(e) {}
+
+  if (comebackActive()) phaseIndex = Math.max(phaseIndex - 1, 0);
 
   const sessionsIntoPhase = sessionCount - phaseIndex * sessionsPerPhase;
   const sessionsUntilNext = phaseIndex < maxPhaseIndex ? Math.max(sessionsPerPhase - sessionsIntoPhase, 0) : 0;
@@ -1189,7 +1201,7 @@ function computeSessionVolume(dayName) {
       const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || 1;
       const repsToUse = actualReps || targetReps;
 
-      if (!isNaN(lbs) && lbs > 0 && log.checked[i] && repsToUse > 0) {
+      if (!isNaN(lbs) && lbs > 0 && log.checked[i] && !isWarmup(log, i) && repsToUse > 0) {
         total += lbs * repsToUse;
       }
     });
@@ -1236,7 +1248,7 @@ function updateStretchTimerBtn(id, val, running, done) {
 
 // ── PR Tracker ────────────────────────────────────────────
 function checkAndSavePR(k, weights) {
-  const nums = weights.map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+  const nums = weights.filter((w, i) => !isWarmup(state.setLogs[k], i)).map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
   if (!nums.length) return false;
   const maxThisSession = Math.max(...nums);
   const existing = state.prs[k];
@@ -1310,6 +1322,7 @@ function saveCompleted() {
 }
 
 function saveSetLogs() {
+  Object.values(state.setLogs).forEach(log => { if (!log.date && hasData(log)) log.date = todayKey(); });
   try { localStorage.setItem(SET_LOGS_KEY, JSON.stringify(state.setLogs)); } catch(e) {}
 }
 
@@ -1451,10 +1464,11 @@ function buildApp() {
     <button class="tab-btn ${state.view==='workout'?'active':''}" onclick="setView('workout')">💪&nbsp; Workout</button>
     <button class="tab-btn ${state.view==='calendar'?'active':''}" onclick="setView('calendar')">📅&nbsp; Calendar</button>
     <button class="tab-btn ${state.view==='stats'?'active':''}" onclick="setView('stats')">📈&nbsp; Stats</button>
+    <button class="tab-btn ${state.view==='setup'?'active':''}" onclick="setView('setup')">⚙️&nbsp; Setup</button>
   </div>
 
   <div class="content">
-    ${state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : buildWorkoutTab()}
+    ${state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : buildWorkoutTab()}
   </div>`;
 }
 
@@ -1550,7 +1564,10 @@ function buildWorkoutDay(dayName) {
     return `<option value="${d}" ${selected}>${d} — ${PLAN[d].label}</option>`;
   }).join('');
 
+  openFirstUnfinished(planDay);
+
   return `
+  ${buildComebackBanner()}
   <div class="day-header" style="background:linear-gradient(135deg,${c}18,${c}06);border:1px solid ${c}30">
     <div class="day-header-inner">
       <span class="day-emoji">${day.emoji}</span>
@@ -1587,7 +1604,7 @@ function buildWorkoutDay(dayName) {
     </div>
 
     <button class="complete-btn${complete?' done':''}" onclick="toggleToday()">
-      ${complete ? '✅ Logged — tap to undo' : "✅ Mark today's session complete"}
+      ${complete ? '✅ Logged — tap to undo' : 'Finish workout'}
     </button>
     ${hasAnyLog ? `<button class="reset-btn${isConfirming?' confirm':''}" onclick="handleReset('${planDay}')">
       ${isConfirming ? '⚠ Tap again to confirm reset' : '🔄 Reset today\'s set logs'}
@@ -1628,13 +1645,14 @@ function buildSetRow(k, i, label, weight, reps, placeholder, equipment) {
   const isKB = eq.includes('kettlebell');
   const hasPicker = equipment && (equipment.includes('DB') || isBand || isKB);
   const checked = !!(state.setLogs[k] && state.setLogs[k].checked[i]);
+  const type = SET_TYPES[(state.setLogs[k] && state.setLogs[k].types && state.setLogs[k].types[i]) || ''];
   const buttons = !hasPicker ? '' : isBand
     ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${i},'${b.value}')">${b.label} <span style="font-size:9px;opacity:0.6">${b.range}</span></button>`).join('')
     : (isKB ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${i},${w})">${w}</button>`).join('');
 
   return `<div class="set-row">
       <button class="set-check${checked ? ' checked' : ''}" onclick="toggleSet('${k}',${i},this)">${checked ? '✓' : ''}</button>
-      <span class="set-label">Set ${label}</span>
+      <button class="set-label" onclick="cycleSetType('${k}',${i})" title="Change set type"${type ? ` style="color:${type[1]}"` : ''}>${type ? type[0] : 'Set ' + label}</button>
       <div class="set-input-group">
         <input id="weight-input-${k}-${i}" class="set-input set-input-small" type="text" placeholder="${placeholder}" value="${weight}"
           onchange="updateWeight('${k}',${i},this.value)" oninput="updateWeight('${k}',${i},this.value)" />
@@ -1732,7 +1750,7 @@ function buildExercise(ex, dayName, color) {
         <span><b>Session ${prog.sessionsIntoPhase + 1}</b> of ${prog.sessionsPerPhase}</span>
         <span>${isFinal ? '🏆 Final phase' : `${prog.sessionsUntilNext} to Phase ${prog.phaseIndex + 2}`}</span>
       </div>
-      ${prog.sessionsUntilNext === 0 && !isFinal ? `<button class="primary-soft" onclick="advanceProgPhase('${ex.progression}')">Ready to advance → Phase ${prog.phaseIndex + 2}</button>` : ''}
+      ${prog.sessionsUntilNext === 0 && !isFinal && !comebackActive() ? `<button class="primary-soft" onclick="advanceProgPhase('${ex.progression}')">Ready to advance → Phase ${prog.phaseIndex + 2}</button>` : ''}
       ${buildExerciseToolbar(k, total)}
       ${lastSession}
       ${moves}
@@ -1774,7 +1792,7 @@ function buildExercise(ex, dayName, color) {
       </div>`;
     }
     const weight = (log.weights[s] || '').replace(/"/g, '&quot;');
-    const hint = (!weight && prevW[s]) ? prevW[s] : '';
+    const hint = (!weight && prevW[s]) ? (lighterWeight(ex, prevW[s]) || prevW[s]) : '';
     const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || '';
     const placeholder = hint || (ex.eq && ex.eq.toLowerCase().includes('band') ? 'band' : 'lbs');
     return buildSetRow(k, s, s + 1, weight, (log.reps && log.reps[s]) || targetReps, placeholder, ex.eq);
@@ -1783,7 +1801,9 @@ function buildExercise(ex, dayName, color) {
   const isDB = ex.eq && ex.eq.includes('DB');
   const feel = state.weightFeel[k];
   const FEELS = { up: ['↑ Go heavier', '34,197,94', '#22c55e'], ok: ['✓ Stay here', '96,184,255', '#60B8FF'], down: ['↓ Try lighter', '245,158,11', '#F59E0B'] };
-  const feelNote = isDB && FEELS[feel] ? `<div class="ex-feel" style="color:${FEELS[feel][2]}">${FEELS[feel][0]} next time</div>` : '';
+  const up = comebackActive() || allDone ? null : lastStepUp(k, ex);
+  const feelNote = up ? `<div class="ex-feel" style="color:#22c55e">↑ ${up}</div>`
+    : isDB && FEELS[feel] ? `<div class="ex-feel" style="color:${FEELS[feel][2]}">${FEELS[feel][0]} next time</div>` : '';
   const feelBlock = !isDB ? '' : `<div class="feel-block">
       <div class="micro-label">How did the weight feel?</div>
       <div class="segmented">${[['up','Light'],['ok','Just right'],['down','Heavy']].map(([v, label]) =>
@@ -2179,7 +2199,7 @@ function getLastSessionData(dayName, exName, currentSets) {
   const weights = (log.weights || []).slice(0, currentSets);
   const repsLog = (log.reps || []).slice(0, currentSets);
   const checked = (log.checked || []).slice(0, currentSets);
-  const weightValues = weights.map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
+  const weightValues = weights.filter((w, i) => !isWarmup(log, i)).map(w => parseFloat(w)).filter(n => !isNaN(n) && n > 0);
 
   const avgWeight = weightValues.length ? weightValues.reduce((a, b) => a + b, 0) / weightValues.length : 0;
   const completedSets = checked.filter(Boolean).length;
@@ -2227,11 +2247,9 @@ function getLastSessionData(dayName, exName, currentSets) {
       suggestion = `💡 Last time: ~${Math.round(avgReps)} reps/set`;
     }
   } else if (weightValues.length) {
-    if (allComplete && avgWeight > 0) {
-      const exObj = day?.exercises?.find(e => e.name === exName);
-      const weightList = (exObj && exObj.eq && exObj.eq.toLowerCase().includes('kettlebell')) ? KB_WEIGHTS : DB_WEIGHTS;
-      const nextWeight = weightList.find(w => w > avgWeight);
-      suggestion = nextWeight ? `💡 All sets complete! Ready to try ${nextWeight} lbs today` : `💪 Max weight! Consider adding reps or slowing tempo`;
+    if (allComplete) {
+      const up = nextStepUp(ex, log);
+      suggestion = up ? `💡 ${up}` : `💡 Aim for the top of ${ex ? ex.reps : 'the range'} on every set, then go up`;
     } else if (completedSets > 0 && completedSets < currentSets) {
       suggestion = `💡 Keep ${avgWeight.toFixed(2)} lbs, aim for all ${currentSets} sets today`;
     } else if (completedSets === 0) {
@@ -2265,7 +2283,7 @@ function getLastCompletedDateForDay(planDay) {
   const tKey = todayKey();
   return Object.keys(state.completed)
     .filter(k => k !== tKey && state.completed[k] === planDay)
-    .sort().reverse()[0] || null;
+    .sort((a, b) => parseKey(b) - parseKey(a))[0] || null;
 }
 
 function buildSkippedExercisesBanner(planDay) {
@@ -2627,7 +2645,7 @@ function completeWorkout(k, planDay, elapsed) {
         const hasAny = log && ((log.weights && log.weights.some(w => w)) || (log.reps && log.reps.some(r => r)) || (log.checked && log.checked.some(c => c)));
         if (hasAny) {
           if (!state.weightHistory[ek]) state.weightHistory[ek] = {};
-          state.weightHistory[ek][k] = { weights: [...(log.weights || [])], reps: [...(log.reps || [])], checked: [...(log.checked || [])] };
+          state.weightHistory[ek][k] = copyLog(log);
         }
       });
       saveWeightHistory();
@@ -3109,7 +3127,9 @@ function toggleSet(k, idx, btn) {
       else if (s) restSec = parseInt(s[1]);
     }
     const color = day ? day.color : '#fff';
+    if (isWarmup(state.setLogs[k], idx)) restSec = Math.min(restSec, 45);
     startRestTimer(restSec, color);
+    setTimeout(() => advanceToNextExercise(k), 500);
 
     // Save prev weights for next session
     const weights = state.setLogs[k].weights;
@@ -3191,7 +3211,7 @@ function updateExerciseBadge(k) {
     const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
     const phase = phases[getProgressionPhase(ex.progression).phaseIndex];
     const psc = phase.exercises.map(pe => parseInt(pe.sets) || 3);
-    allDone = phase.exercises.some((pe, exIdx) => {
+    allDone = phase.exercises.every((pe, exIdx) => {
       const offset = psc.slice(0, exIdx).reduce((a, b) => a + b, 0);
       const numSets = psc[exIdx];
       return Array.from({length: numSets}, (_, s) => log.checked[offset + s]).every(Boolean);
@@ -3246,7 +3266,7 @@ function handleReset(dayName) {
       if (hasData) {
         if (!state.weightHistory[ek]) state.weightHistory[ek] = {};
         if (!state.weightHistory[ek][lastKey]) {
-          state.weightHistory[ek][lastKey] = { weights: [...(log.weights||[])], reps: [...(log.reps||[])], checked: [...(log.checked||[])] };
+          state.weightHistory[ek][lastKey] = copyLog(log);
         }
       }
     });
@@ -3512,7 +3532,9 @@ function closeMuscleModal(e) {
 }
 
 // ── Completion Summary Modal ───────────────────────────────
+const COMPLETION_HTML = document.getElementById('completion-modal').innerHTML;
 function showCompletionSummary(planDay, duration, volume, prs) {
+  document.getElementById('completion-modal').innerHTML = COMPLETION_HTML;
   const day = PLAN[planDay];
   const totalExercises = day.exercises ? day.exercises.length : 0;
 
@@ -3601,6 +3623,12 @@ function showCompletionSummary(planDay, duration, volume, prs) {
   if (note) {
     stats += `<div style="margin-top:12px;width:100%;background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;font-size:12px;color:rgba(255,255,255,0.45);font-style:italic;text-align:left">"${note}"</div>`;
   }
+
+  const ups = (day.exercises || []).map(ex => {
+    const up = nextStepUp(ex, state.setLogs[exKey(planDay, ex.name)]);
+    return up ? `<div style="font-size:12px;margin-top:5px"><b>${ex.name}</b> · <span style="color:#22c55e">${up}</span></div>` : '';
+  }).join('');
+  if (ups) stats += `<div class="completion-stat" style="flex-direction:column;align-items:flex-start;margin-top:8px"><span class="completion-stat-label">Next time</span>${ups}</div>`;
 
   document.getElementById('completion-stats').innerHTML = stats;
   document.getElementById('completion-modal-overlay').classList.add('open');
@@ -4010,32 +4038,395 @@ function logBodyweight() {
   render();
 }
 
-function exportData() {
-  const data = {
-    completed: state.completed,
-    setLogs: state.setLogs,
-    volume: state.volume,
-    prs: state.prs,
-    progPBs: state.progPBs,
-    sessionDurations: state.sessionDurations,
-    sessionNotes: state.sessionNotes,
-    exportedAt: new Date().toISOString(),
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'workout-data-' + new Date().toISOString().split('T')[0] + '.json';
-  a.click();
-  URL.revokeObjectURL(url);
+// ── Boot ──────────────────────────────────────────────────
+// ══ Added features ═════════════════════════════════════════
+const CUSTOM_PLAN_KEY = 'natalia-custom-plan';
+const EQUIPMENT_KEY   = 'natalia-equipment';
+const APP_PREFS_KEY   = 'natalia-app-prefs';   // { keepAwake, comebackUntil, comebackDismissed, onboarded, name }
+let appPrefs = { keepAwake: true };
+let editDay = 'Monday';
+
+const lsGet = (k, fallback) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? fallback : v; } catch(e) { return fallback; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const savePrefs = () => lsSet(APP_PREFS_KEY, appPrefs);
+const clean = v => String(v || '').replace(/['"<>\\`&]/g, '').replace(/__/g, ' ').trim().slice(0, 60);
+const parseKey = key => { const p = key.split('-').map(Number); return new Date(p[0], p[1], p[2]); };
+const phasesFor = type => type === 'pullup' ? PULLUP_PHASES : type === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
+const completedKeys = () => Object.keys(state.completed).filter(k => state.completed[k]).sort((a, b) => parseKey(a) - parseKey(b));
+
+// ── Fresh sets each day (old numbers are kept in history) ──
+const hasData = log => !!log && ['checked', 'weights', 'reps'].some(f => (log[f] || []).some(Boolean));
+const copyLog = log => ({ checked: [...(log.checked || [])], weights: [...(log.weights || [])], reps: [...(log.reps || [])], types: { ...(log.types || {}) } });
+
+function rollOverLogs() {
+  const today = todayKey();
+  let changed = false;
+  for (const [k, log] of Object.entries(state.setLogs)) {
+    let day = log.date;
+    if (day === today) continue;
+    if (!day) {
+      // Saved before this update: file it under the last completed session of that day
+      day = completedKeys().filter(d => state.completed[d] === k.split('__')[0]).pop();
+      if (!day || day === today) { log.date = today; changed = true; continue; }
+    }
+    if (hasData(log)) {
+      state.weightHistory[k] = state.weightHistory[k] || {};
+      if (!state.weightHistory[k][day]) state.weightHistory[k][day] = copyLog(log);
+    }
+    delete state.setLogs[k];
+    changed = true;
+  }
+  if (changed) { saveWeightHistory(); saveSetLogs(); }
 }
 
-// ── Boot ──────────────────────────────────────────────────
+// ── Exercise completion helpers ────────────────────────────
+function isExerciseDone(planDay, ex) {
+  const log = state.setLogs[exKey(planDay, ex.name)];
+  if (!log) return false;
+  const need = getExSetsCount(planDay, ex.name);
+  return Array.from({length: need}, (_, i) => log.checked[i]).every(Boolean);
+}
+
+function advanceToNextExercise(k) {
+  const [planDay, ...rest] = k.split('__');
+  const list = PLAN[planDay].exercises;
+  const ex = list.find(e => e.name === rest.join('__'));
+  if (!ex || !isExerciseDone(planDay, ex)) return;
+  state.expanded[k] = false;
+  const at = list.indexOf(ex);
+  const next = [...list.slice(at + 1), ...list.slice(0, at)].find(e => !isExerciseDone(planDay, e));
+  if (next) state.expanded[exKey(planDay, next.name)] = true;
+  render();
+  if (next) document.getElementById('sets-' + exKey(planDay, next.name))?.closest('.exercise-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openFirstUnfinished(planDay) {
+  const list = PLAN[planDay].exercises || [];
+  if (list.some(e => exKey(planDay, e.name) in state.expanded)) return;
+  const next = list.find(e => !isExerciseDone(planDay, e));
+  if (next) state.expanded[exKey(planDay, next.name)] = true;
+}
+
+// ── Set types: warm-up / failure / drop ────────────────────
+const SET_TYPES = { '': null, W: ['Warm-up', '#60B8FF'], F: ['Failure', '#ef4444'], D: ['Drop', '#A78BFA'] };
+const isWarmup = (log, i) => !!(log && log.types && log.types[i] === 'W');
+
+function cycleSetType(k, i) {
+  if (!state.setLogs[k]) {
+    const n = getExSetsCount(k.split('__')[0], k.split('__').slice(1).join('__'));
+    state.setLogs[k] = { checked: Array(n).fill(false), weights: Array(n).fill(''), reps: Array(n).fill('') };
+  }
+  const log = state.setLogs[k];
+  const order = Object.keys(SET_TYPES);
+  log.types = log.types || {};
+  log.types[i] = order[(order.indexOf(log.types[i] || '') + 1) % order.length];
+  log.date = todayKey();
+  saveSetLogs();
+  render();
+}
+
+// ── "Go up" suggestions ────────────────────────────────────
+function nextStepUp(ex, log) {
+  if (!ex || ex.progression || ex.circuit || !log) return null;
+  const range = (ex.reps || '').toString().match(/\d+/g);
+  if (!range) return null;
+  const top = Number(range[range.length - 1]);
+  const work = Array.from({length: ex.sets}, (_, i) => i).filter(i => !isWarmup(log, i));
+  if (!work.length || !work.every(i => log.checked[i] && Number(log.reps && log.reps[i]) >= top)) return null;
+  const eq = (ex.eq || '').toLowerCase();
+  if (eq.includes('band')) {
+    const at = Math.max(...work.map(i => BAND_COLORS.findIndex(b => b.value === log.weights[i])));
+    if (at < 0) return null;
+    return BAND_COLORS[at + 1] ? `Go up to the ${BAND_COLORS[at + 1].label} band` : 'Slow the tempo or add reps';
+  }
+  const nums = work.map(i => parseFloat(log.weights[i])).filter(n => n > 0);
+  if (nums.length) {
+    const owned = eq.includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS;
+    const next = owned.find(w => w > Math.max(...nums));
+    return next ? `Go up to ${next} lbs` : 'Heaviest you own: add reps or slow the tempo';
+  }
+  return eq.includes('bodyweight') ? 'Add a rep or slow the tempo next time' : null;
+}
+
+function lastStepUp(k, ex) {
+  const hist = state.weightHistory[k] || {};
+  const day = Object.keys(hist).filter(d => d !== todayKey()).sort((a, b) => parseKey(a) - parseKey(b)).pop();
+  if (!day || state.weightFeel[k] === 'down') return null;
+  return nextStepUp(ex, hist[day]);
+}
+
+// ── Comeback mode ──────────────────────────────────────────
+const comebackActive = () => (appPrefs.comebackUntil || 0) > Date.now();
+
+function daysSinceLastWorkout() {
+  const last = completedKeys().pop();
+  return last ? Math.floor((parseKey(todayKey()) - parseKey(last)) / 86400000) : 0;
+}
+
+function setComeback(on) {
+  if (on) appPrefs.comebackUntil = Date.now() + 14 * 86400000;
+  else { appPrefs.comebackUntil = 0; appPrefs.comebackDismissed = completedKeys().pop(); }
+  savePrefs();
+  render();
+}
+
+function lighterWeight(ex, weight) {
+  const w = parseFloat(weight);
+  if (!comebackActive() || !(w > 0)) return '';
+  const owned = (ex.eq || '').toLowerCase().includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS;
+  return owned.filter(x => x < w).pop() || '';
+}
+
+function buildComebackBanner() {
+  if (comebackActive()) {
+    return `<div class="note-banner">Comeback mode is on until ${new Date(appPrefs.comebackUntil).toLocaleDateString('en-US', {month:'short', day:'numeric'})}: lighter weight hints and one progression phase back.
+      <button class="link-btn" onclick="setComeback(false)">Turn off</button></div>`;
+  }
+  const days = daysSinceLastWorkout();
+  if (days < 14 || appPrefs.comebackDismissed === completedKeys().pop()) return '';
+  return `<div class="note-banner">Welcome back, it has been ${days} days. Ease in for two weeks?
+    <div class="ex-toolbar" style="margin:10px 0 0"><button class="ghost-btn" onclick="setComeback(true)">Ease me in</button><button class="ghost-btn" onclick="setComeback(false)">No thanks</button></div></div>`;
+}
+
+// ── Keep screen awake ──────────────────────────────────────
+let wakeLock = null;
+async function syncWakeLock() {
+  try {
+    const want = appPrefs.keepAwake && state.view === 'workout' && document.visibilityState === 'visible';
+    if (want && (!wakeLock || wakeLock.released) && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch(e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { rollOverLogs(); render(); }
+});
+document.addEventListener('click', syncWakeLock);
+
+// ── Backup & restore ───────────────────────────────────────
+function exportData() {
+  const storage = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('natalia-')) storage[key] = localStorage.getItem(key);
+  }
+  const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), storage }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workout-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      // Also accept backups made with the old Export button
+      const old = { completed: STORAGE_KEY, setLogs: SET_LOGS_KEY, volume: VOLUME_KEY, prs: PR_KEY, progPBs: PROG_PB_KEY, sessionDurations: SESSION_DURATIONS_KEY, sessionNotes: SESSION_NOTES_KEY };
+      const entries = data.storage
+        ? Object.entries(data.storage).filter(([k, v]) => k.startsWith('natalia-') && typeof v === 'string')
+        : Object.entries(old).filter(([f]) => data[f]).map(([f, k]) => [k, JSON.stringify(data[f])]);
+      if (!entries.length) throw new Error('empty');
+      if (!confirm('Restore this backup? It replaces the matching data on this device.')) return;
+      entries.forEach(([k, v]) => localStorage.setItem(k, v));
+      location.reload();
+    } catch(e) { alert('That file is not a workout backup.'); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ── Editable plan & equipment ──────────────────────────────
+function applyCustomisations() {
+  const plan = lsGet(CUSTOM_PLAN_KEY, {});
+  Object.entries(plan).forEach(([d, v]) => { if (PLAN[d] && v.exercises) Object.assign(PLAN[d], v); });
+  const eq = lsGet(EQUIPMENT_KEY, null);
+  if (eq) {
+    if (eq.db && eq.db.length) {
+      DB_WEIGHT_SETS.splice(0, DB_WEIGHT_SETS.length, { label: 'Yours', weights: eq.db });
+      DB_WEIGHTS.splice(0, DB_WEIGHTS.length, ...eq.db);
+    }
+    if (eq.kb && eq.kb.length) KB_WEIGHTS.splice(0, KB_WEIGHTS.length, ...eq.kb);
+  }
+}
+
+function savePlanDay(d) {
+  const plan = lsGet(CUSTOM_PLAN_KEY, {});
+  plan[d] = { label: PLAN[d].label, focus: PLAN[d].focus, exercises: PLAN[d].exercises };
+  lsSet(CUSTOM_PLAN_KEY, plan);
+}
+
+function editDayField(field, value) { if (clean(value)) { PLAN[editDay][field] = clean(value); savePlanDay(editDay); } render(); }
+
+function editExercise(i, field, value) {
+  const list = PLAN[editDay].exercises;
+  const ex = list[i];
+  let v = field === 'sets' ? Math.min(Math.max(parseInt(value) || 1, 1), 10) : clean(value);
+  if (!v || (field === 'name' && list.some((e, j) => j !== i && e.name === v))) return render();
+  const oldKey = exKey(editDay, ex.name);
+  ex[field] = v;
+  if (field === 'name' || field === 'sets') delete state.setLogs[oldKey];
+  if (field === 'name') {
+    // Carry history, records and PRs over to the new name
+    const newKey = exKey(editDay, v);
+    [[state.weightHistory, saveWeightHistory], [state.prevWeights, savePrevWeights], [state.prs, () => lsSet(PR_KEY, state.prs)]].forEach(([obj, save]) => {
+      if (obj[oldKey]) { obj[newKey] = obj[oldKey]; delete obj[oldKey]; save(); }
+    });
+  }
+  saveSetLogs();
+  savePlanDay(editDay);
+  render();
+}
+
+function moveExercise(i, by) {
+  const list = PLAN[editDay].exercises;
+  if (!list[i + by]) return;
+  [list[i], list[i + by]] = [list[i + by], list[i]];
+  savePlanDay(editDay); render();
+}
+
+function removeExercise(i) {
+  const list = PLAN[editDay].exercises;
+  if (list.length < 2 || !confirm(`Remove "${list[i].name}" from ${editDay}?`)) return;
+  list.splice(i, 1);
+  savePlanDay(editDay); render();
+}
+
+function addExercise() {
+  const list = PLAN[editDay].exercises;
+  let name = 'New exercise', n = 2;
+  while (list.some(e => e.name === name)) name = 'New exercise ' + n++;
+  list.push({ name, sets: 3, reps: '10–12', eq: 'DB', rest: '60 sec', muscles: '' });
+  savePlanDay(editDay); render();
+}
+
+function resetPlanDay() {
+  if (!confirm(`Restore the original ${editDay} plan?`)) return;
+  const plan = lsGet(CUSTOM_PLAN_KEY, {});
+  delete plan[editDay];
+  lsSet(CUSTOM_PLAN_KEY, plan);
+  location.reload();
+}
+
+const parseWeights = text => [...new Set(String(text).split(/[,\s]+/).map(Number).filter(n => n > 0 && n < 1000))].sort((a, b) => a - b);
+
+function saveEquipment(type, text) {
+  const eq = lsGet(EQUIPMENT_KEY, {});
+  const list = parseWeights(text);
+  if (list.length) { eq[type] = list; lsSet(EQUIPMENT_KEY, eq); applyCustomisations(); }
+  render();
+}
+
+function buildSetupTab() {
+  const day = PLAN[editDay];
+  const input = (value, onchange, type = 'text') => `<input class="set-input" type="${type}" value="${value}" onchange="${onchange}" />`;
+  const field = (label, html) => `<label class="edit-field"><span class="micro-label">${label}</span>${html}</label>`;
+  const rows = day.exercises.map((ex, i) => `
+    <div class="edit-row">
+      <div style="display:flex;gap:6px">
+        ${ex.progression ? `<div style="flex:1;font-weight:700;font-size:14px;align-self:center">${ex.name} <span class="micro-label">progression</span></div>` : `<div style="flex:1">${input(ex.name, `editExercise(${i},'name',this.value)`)}</div>`}
+        <button class="icon-btn" onclick="moveExercise(${i},-1)" aria-label="Move up">↑</button>
+        <button class="icon-btn" onclick="moveExercise(${i},1)" aria-label="Move down">↓</button>
+        <button class="icon-btn" onclick="removeExercise(${i})" aria-label="Remove">✕</button>
+      </div>
+      ${ex.progression ? '' : `<div class="edit-grid">
+        ${field('Sets', input(ex.sets, `editExercise(${i},'sets',this.value)`, 'number'))}
+        ${field('Reps', input(ex.reps, `editExercise(${i},'reps',this.value)`))}
+        ${field('Rest', input(ex.rest, `editExercise(${i},'rest',this.value)`))}
+        ${field('Equipment', input(ex.eq, `editExercise(${i},'eq',this.value)`))}
+      </div>`}
+    </div>`).join('');
+
+  return `
+  <div class="prog-card">
+    <div class="micro-label" style="margin-bottom:10px">Your plan</div>
+    <div class="weight-quick-select">${ALL_DAYS.filter(d => d !== 'Sunday').map(d =>
+      `<button class="weight-btn" ${d === editDay ? 'style="background:#fff;color:#0d0d12"' : ''} onclick="editDay='${d}';render()">${d.slice(0,3)}</button>`).join('')}</div>
+    <div class="edit-grid" style="margin:12px 0">
+      ${field('Day name', input(day.label, "editDayField('label',this.value)"))}
+      ${field('Focus', input(day.focus, "editDayField('focus',this.value)"))}
+    </div>
+    ${rows}
+    <div class="ex-toolbar" style="margin:12px 0 0"><button class="ghost-btn" onclick="addExercise()">+ Add exercise</button><button class="ghost-btn" onclick="resetPlanDay()">Restore original</button></div>
+  </div>
+  <div class="prog-card">
+    <div class="micro-label" style="margin-bottom:10px">Your weights (lbs, separated by commas)</div>
+    ${field('Dumbbells', input(DB_WEIGHTS.join(', '), "saveEquipment('db',this.value)"))}
+    ${field('Kettlebells', input(KB_WEIGHTS.join(', '), "saveEquipment('kb',this.value)"))}
+  </div>
+  <div class="prog-card">
+    <div class="micro-label" style="margin-bottom:10px">App</div>
+    <button class="text-btn" onclick="appPrefs.keepAwake=!appPrefs.keepAwake;savePrefs();render()"><span>Keep screen on during workouts</span><span>${appPrefs.keepAwake ? 'On' : 'Off'}</span></button>
+    <button class="text-btn" onclick="setComeback(${!comebackActive()})"><span>Comeback mode (2 weeks)</span><span>${comebackActive() ? 'On' : 'Off'}</span></button>
+    <button class="text-btn" onclick="showOnboarding()"><span>Run first-time setup again</span><span>›</span></button>
+    <div class="ex-toolbar" style="margin:12px 0 0">
+      <button class="ghost-btn" onclick="exportData()">Back up data</button>
+      <button class="ghost-btn" onclick="document.getElementById('restore-file').click()">Restore backup</button>
+      <input id="restore-file" type="file" accept=".json,application/json" style="display:none" onchange="importData(this)" />
+    </div>
+  </div>`;
+}
+
+// ── First-time setup ───────────────────────────────────────
+function showOnboarding() {
+  const el = document.createElement('div');
+  el.id = 'onboarding';
+  const field = (id, label, value, type = 'text') => `<label class="edit-field"><span class="micro-label">${label}</span><input id="${id}" class="set-input" type="${type}" value="${value}" /></label>`;
+  const select = (id, label, phases) => `<label class="edit-field"><span class="micro-label">${label}</span><select id="${id}" class="set-input"><option value="">Keep current / start at the beginning</option>${phases.map((p, i) => `<option value="${i}">Phase ${p.phase}: ${p.label}</option>`).join('')}</select></label>`;
+  el.innerHTML = `<div class="prog-card">
+    <div class="prog-title" style="margin:0 0 14px">Set up your tracker</div>
+    ${field('ob-name', 'Name (optional)', appPrefs.name || '')}
+    ${field('ob-goal', 'Training days per week', state.weeklyGoal || 5, 'number')}
+    ${field('ob-db', 'Dumbbell weights (lbs)', DB_WEIGHTS.join(', '))}
+    ${field('ob-kb', 'Kettlebell weights (lbs)', KB_WEIGHTS.join(', '))}
+    ${select('ob-pullup', 'Pull-up level', PULLUP_PHASES)}
+    ${select('ob-pushup', 'Push-up level', PUSHUP_PHASES)}
+    <div class="ex-toolbar" style="margin:14px 0 0"><button class="ghost-btn" onclick="finishOnboarding(false)">Skip</button><button class="pb-save" style="flex:2;background:#fff" onclick="finishOnboarding(true)">Start training</button></div>
+  </div>`;
+  document.body.appendChild(el);
+}
+
+function finishOnboarding(save) {
+  const val = id => document.getElementById(id).value;
+  if (save) {
+    appPrefs.name = clean(val('ob-name'));
+    state.weeklyGoal = Math.min(Math.max(parseInt(val('ob-goal')) || 5, 1), 7);
+    saveWeeklyGoal();
+    // Only store weights that were actually changed, so brand groups stay as they were
+    if (val('ob-db') !== DB_WEIGHTS.join(', ')) saveEquipment('db', val('ob-db'));
+    if (val('ob-kb') !== KB_WEIGHTS.join(', ')) saveEquipment('kb', val('ob-kb'));
+    ['pullup', 'pushup'].forEach(t => {
+      if (val('ob-' + t) !== '') try { localStorage.setItem(`natalia-${t}-phase-override`, val('ob-' + t)); } catch(e) {}
+    });
+  }
+  appPrefs.onboarded = true;
+  savePrefs();
+  document.getElementById('onboarding').remove();
+  render();
+}
+
+function initFeatures() {
+  appPrefs = { keepAwake: true, ...lsGet(APP_PREFS_KEY, {}) };
+  applyCustomisations();
+  rollOverLogs();
+}
+
+function startApp() {
+  if (!appPrefs.onboarded && !completedKeys().length && !Object.keys(state.setLogs).length) showOnboarding();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+
 loadState();
+initFeatures();
 initSundayGuidedSets();
 try { localStorage.setItem('natalia-pushup-phase-override', '1'); } catch(e) {}
 try { localStorage.setItem('natalia-pullup-phase-override', '0'); } catch(e) {}
 render();
+startApp();
 
 // ── Guided Stretch Session ─────────────────────────────────
 // beepType: 'sides' | 'directions' | 'alternating' | null
@@ -4400,162 +4791,7 @@ function showGuidedDone() {
 <!-- ========================================== -->
 
 <style>
-/* Elegant Rest Timer Widget */
-.rest-timer-card {
-  position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  right: 12px;
-  left: 12px;
-  background: rgba(18, 18, 24, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 16px;
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  z-index: 1001;
-  transform: translateY(180%);
-  transition: transform 0.4s cubic-bezier(0.1, 0.76, 0.55, 0.94);
-}
-.rest-timer-card.active {
-  transform: translateY(0);
-}
-.timer-ring {
-  position: relative;
-  width: 50px;
-  height: 50px;
-}
-.timer-ring svg {
-  transform: rotate(-90deg);
-  width: 50px;
-  height: 50px;
-}
-.timer-ring circle {
-  fill: none;
-  stroke-width: 3;
-}
-.timer-ring .bg {
-  stroke: rgba(255, 255, 255, 0.1);
-}
-.timer-ring .progress {
-  stroke: #3b82f6;
-  stroke-dasharray: 144;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1s linear;
-}
-.timer-number {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-weight: bold;
-  color: white;
-  font-size: 13px;
-}
 </style>
 
-<!-- Confetti engine -->
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-<!-- REST TIMER COMPONENT -->
-<div id="rest-timer" class="rest-timer-card">
-  <div class="timer-ring">
-    <svg width="50" height="50">
-      <circle class="bg" cx="25" cy="25" r="23" />
-      <circle class="progress" id="timer-progress" cx="25" cy="25" r="23" />
-    </svg>
-    <div class="timer-number" id="timer-sec">30</div>
-  </div>
-  <div style="flex-grow: 1; margin-left: 12px;">
-    <h4 style="margin: 0; color: white; font-size: 14px; font-weight: 600;">Rest Period</h4>
-    <p style="margin: 1px 0 0; color: #9ca3af; font-size: 11px;">Recover before next set</p>
-  </div>
-  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
-</div>
-
-<script>
-// --- AUTOMATIC MOBILE VIEWPORT INJECTION ---
-if (!document.querySelector('meta[name="viewport"]')) {
-  const meta = document.createElement('meta');
-  meta.name = "viewport";
-  meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
-  document.getElementsByTagName('head')[0].appendChild(meta);
-}
-
-// --- SPEECH, CONFIGS AND TIMER SYSTEMS ---
-function speakText(text) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const ut = new SpeechSynthesisUtterance(text);
-    ut.rate = 1.05;
-    window.speechSynthesis.speak(ut);
-  }
-}
-
-let restInterval = null;
-function startRestTimer() {
-  speakText("Take a thirty second rest break.");
-  let timeLeft = 30;
-  const progressCircle = document.getElementById('timer-progress');
-  const timerSec = document.getElementById('timer-sec');
-  const timerCard = document.getElementById('rest-timer');
-  const circumference = 2 * Math.PI * 23;
-  
-  timerCard.classList.add('active');
-  timerSec.innerText = timeLeft;
-  
-  clearInterval(restInterval);
-  restInterval = setInterval(() => {
-    timeLeft--;
-    timerSec.innerText = timeLeft;
-    const offset = circumference - (timeLeft / 30) * circumference;
-    progressCircle.style.strokeDashoffset = offset;
-    
-    if (timeLeft <= 0) {
-      clearInterval(restInterval);
-      timerCard.classList.remove('active');
-      speakText("Rest over! Next exercise.");
-    }
-  }, 1000);
-}
-
-function skipRest() {
-  clearInterval(restInterval);
-  document.getElementById('rest-timer').classList.remove('active');
-  speakText("Skipping rest.");
-}
-
-function shareWorkoutSummary() {
-  const text = `💪 Just finished a great session on Workout Tracker! Keep pushing!`;
-  if (navigator.share) {
-    navigator.share({ title: 'My Training Tracker', text });
-  } else {
-    navigator.clipboard.writeText(text);
-    alert("Copied to clipboard!");
-  }
-}
-
-// Override showGuidedDone dynamically
-function showGuidedDone() {
-  const overlay = document.getElementById('guided-stretch-overlay');
-  if (!overlay) return;
-  overlay.innerHTML = `
-    <div class="gs-done-screen" style="border-top: 4px solid #3b82f6; padding: 30px; text-align: center; margin: 16px;">
-      <div class="gs-done-icon" style="font-size: 44px; margin-bottom: 12px;">🎉</div>
-      <div class="gs-done-title" style="font-size: 20px; font-weight: bold; color: white; margin-bottom: 8px;">Stretches Complete!</div>
-      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px; font-size: 14px;">Your muscles are ready. Let's start the routine!</div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <button class="gs-btn-prim" style="background: #3b82f6; color: white; border: none; cursor: pointer; height: 44px; border-radius: 10px; font-weight: 600;" onclick="closeOverlay(); startRestTimer();">
-          Let's Go
-        </button>
-      </div>
-    </div>`;
-  setTimeout(() => overlay.classList.add('active'), 10);
-  speakText("Warm up complete!");
-  confetti({ particleCount: 100, spread: 60, origin: { y: 0.7 } });
-}
-</script>
 </html>
