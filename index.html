@@ -5173,6 +5173,39 @@ function showGuidedDone() {
   .day-header.tidy ~ .today-stats-card, .day-header.tidy ~ .soft { display: none !important; }
   .hub-open { order: 5 !important; }
   .bento > .complete-btn { min-height: 54px; }
+  /* round days, soft buttons */
+  .day-pills .day-pill { flex: 0 0 auto; width: min(46px, 12.5vw); height: min(46px, 12.5vw); border-radius: 50%; }
+  .day-pills { justify-content: space-between; }
+  .day-header.tidy .links { gap: 8px; flex-wrap: nowrap; }
+  .day-header.tidy .links button { flex: 1; text-decoration: none; border-radius: 12px; background: #ffffff1a; }
+  .day-header span[onclick] { text-decoration: none !important; }
+  .change-pill { border: none; border-radius: 99px; background: #ffffff24; padding: 0 12px; min-height: 32px; font-size: 12px; font-weight: 700; margin-left: 8px; vertical-align: middle; }
+  .day-header .day-title { display: inline-block; vertical-align: middle; }
+  /* calm list */
+  #app .bento > .exercise-card.exercise-card:not(.is-open):not(.is-done):not(.up-next):not(.now) { background: #1b1b24; border: 1px solid #ffffff14; border-left: 4px solid var(--accent); }
+  #app .exercise-card:not(.is-open) .ex-muscles { display: none; }
+  #app .exercise-card:not(.is-open) .ex-rail { display: none; }
+  #app.started .exercise-card.up-next:not(.now) .ex-main::before { display: none; }
+  #app .exercise-card.now .ex-main::before { content: "Now"; display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  /* one set at a time */
+  .ex-body .focus-off { display: none !important; }
+  .ex-body:not(.opts) :is(.ex-toolbar, .last-session, .info-box + .x, .phase-bar, .prog-status, .pb-row, .coach-note) { display: none !important; }
+  .ex-body:not(.opts) > div:not(.phase-move):has(> .text-btn), .ex-body:not(.opts) > .text-btn, .ex-body:not(.opts) > .info-box, .ex-body:not(.opts) .phase-move > :is(.text-btn, .info-box), .ex-body:not(.opts) > .primary-soft { display: none !important; }
+  .ex-body:not(.wts) .weight-picker-block { display: none; }
+  .ex-body > .primary-soft[onclick^="markAll"]:not(.x) { order: 9; }
+  .ex-body:not(.last) > .feel-block:not(.x) { display: none; }
+  .ex-body.opts > .feel-block { display: block !important; }
+  .ex-body .set-row > .set-check { display: none; }
+  .ex-body .set-row { animation: setIn .3s ease; }
+  @keyframes setIn { from { opacity: 0; transform: translateX(24px); } }
+  @media (prefers-reduced-motion: reduce) { .ex-body .set-row { animation: none; } }
+  .focus { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .focus b { font-size: 15px; }
+  .focus .dots { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .focus .dots button { width: 32px; height: 36px; border: none; background: none; font-size: 20px; }
+  .focus-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .focus-btns button { flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #ffffff14; font-size: 13px; font-weight: 700; }
+  .done-set { width: 100%; min-height: 56px; margin-top: 10px; border: none; border-radius: 16px; background: #fff; color: #0d0d12 !important; font-size: 18px; font-weight: 700; }
 </style>
 <script>
 (() => {
@@ -5244,9 +5277,11 @@ function showGuidedDone() {
       if (!c.classList.contains('is-open')) c.querySelector('.exercise-header').click();
       c.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    const links = el('div', 'links', '<button></button><button>Skip warm-up</button><button></button>');
+    const links = el('div', 'links', '<button></button><button>Skip warm-up</button>');
     const warmList = el('ol', 'warm-list', WARMUP_STRETCHES.map(m => '<li>' + m.name + '</li>').join(''));
-    const [see, skip, change] = links.children;
+    const [see, skip] = links.children;
+    const change = el('button', 'change-pill');
+    head.querySelector('.day-title').after(change);
     see.onclick = () => { moves = !moves; tidy(); };
     skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
     change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
@@ -5283,11 +5318,85 @@ function showGuidedDone() {
     const start = head.querySelector('.start-btn');
     put(start, 'textContent', all ? 'Finish workout' : !warm ? 'Start warm-up' : done || begun() ? 'Continue workout' : 'Start workout');
     put(start, 'hidden', logged);
-    const [see, skip, change] = head.querySelector('.links').children;
+    const [see, skip] = head.querySelector('.links').children;
+    const change = head.querySelector('.change-pill');
     put(see, 'textContent', moves ? 'Hide warm-up moves' : 'See warm-up moves');
     put(skip, 'hidden', warm || all);
     put(change, 'textContent', more ? 'Close' : 'Change');
     put(head.querySelector('.warm-list'), 'hidden', !moves);
+    focus(cards);
+  }
+  // Closed until you start, then only the current exercise is open
+  const started = () => warmed() || PLAN_STARTED();
+  const PLAN_STARTED = () => !!app.querySelector('.exercise-card.is-done') || Object.values(state.setLogs).some(l => l.date === todayKey() && (l.checked || []).some(Boolean));
+  const openFirst = openFirstUnfinished, toggle = toggleExercise;
+  window.openFirstUnfinished = day => { if (warmed() || PLAN[day].exercises.some(e => state.setLogs[exKey(day, e.name)]?.checked.some(Boolean))) openFirst(day); };
+  window.toggleExercise = k => {
+    if (!state.expanded[k]) Object.keys(state.expanded).forEach(o => { if (o !== k && state.expanded[o]) toggle(o); });
+    toggle(k);
+  };
+  const keyOf = card => card.querySelector('.ex-body').id.slice(5);
+  let seen = '';
+
+  function focus(cards) {
+    const go = started();
+    app.classList.toggle('started', go);
+    const todo = cards.filter(c => !c.classList.contains('is-done'));
+    const sig = state.activeDay + go + (cards.length - todo.length);
+    if (cards.length && sig !== seen) {
+      seen = sig;
+      cards.forEach(c => { if (c.classList.contains('is-open') && (!go || c.classList.contains('is-done'))) toggle(keyOf(c)); });
+      if (go && todo.length && !todo.some(c => c.classList.contains('is-open'))) window.toggleExercise(keyOf(todo[0]));
+    }
+    const now = go ? todo.find(c => c.classList.contains('is-open')) || todo[0] : null;
+    cards.forEach(c => {
+      c.classList.toggle('now', c === now);
+      const last = (state.prevWeights[keyOf(c)] || []).filter(w => w && w !== 'skipped').pop();
+      const meta = c.querySelector('.ex-meta');
+      if (last && !meta.querySelector('.last-used')) meta.append(el('span', 'last-used', ' · last ' + last + (parseFloat(last) ? ' lbs' : ' band')));
+      oneSet(c.querySelector('.ex-body'));
+    });
+  }
+
+  function oneSet(body) {
+    const rows = [...body.querySelectorAll('.set-row')];
+    if (!rows.length) return;
+    const ticked = r => r.querySelector('.set-check').classList.contains('checked');
+    let at = rows.findIndex(r => !ticked(r));
+    const finished = at < 0;
+    if (finished) at = rows.length - 1;
+    const sig = rows.map(r => ticked(r) ? 1 : 0).join('');
+    if (body.dataset.sets === sig) return;
+    body.dataset.sets = sig;
+    rows.forEach((r, i) => r.classList.toggle('focus-off', i !== at));
+    body.querySelectorAll('.set-weight-picker').forEach(p => p.classList.remove('open'));
+    body.querySelectorAll('.phase-move').forEach(m => m.classList.toggle('focus-off', !m.contains(rows[at])));
+    body.classList.toggle('last', finished || at === rows.length - 1);
+    body.querySelectorAll('.focus, .done-set').forEach(n => n.remove());
+    // progression moves count their own sets
+    const group = rows[at].closest('.phase-move');
+    const mine = group ? rows.filter(r => group.contains(r)) : rows;
+    const head = el('div', 'focus', '<b>Set ' + (mine.indexOf(rows[at]) + 1) + ' of ' + mine.length + '</b><span class="dots"></span>');
+    mine.forEach((r, i) => {
+      const dot = el('button', '', ticked(r) ? '●' : '○');
+      dot.setAttribute('aria-label', 'Set ' + (i + 1) + (ticked(r) ? ', done. Tap to undo' : ''));
+      dot.onclick = () => { if (ticked(r)) r.querySelector('.set-check').click(); };
+      head.lastChild.append(dot);
+    });
+    rows[at].before(head);
+    let after = rows[at].nextElementSibling?.classList.contains('set-weight-picker') ? rows[at].nextElementSibling : rows[at];
+    if (!finished) {
+      const done = el('button', 'done-set', 'Done set');
+      done.onclick = () => { begin(); rows[at].querySelector('.set-check').click(); };
+      after.after(done);
+      after = done;
+    }
+    if (!body.querySelector('.focus-btns')) {
+      const bar = el('div', 'focus-btns', '<button>Options</button>' + (body.querySelector('.weight-picker-block') ? '<button>Change weight</button>' : ''));
+      bar.children[0].onclick = () => body.classList.toggle('opts');
+      if (bar.children[1]) bar.children[1].onclick = () => body.classList.toggle('wts');
+      body.append(bar);
+    }
   }
   new MutationObserver(tidy).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   // Finishing the guided warm-up unlocks the workout button
