@@ -4600,16 +4600,15 @@ function showGuidedDone() {
 
 <style>
 /* Trigger these only on mobile screens (like iPhones) */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   
   /* 1. MAKE DAYS-OF-THE-WEEK SWIPEABLE & BIGGER */
-  /* Target the Sunday-Saturday buttons container */
   div[style*="display: flex; gap:"], .day-selector-container {
     display: flex !important;
     overflow-x: auto !important;
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important; /* Smooth iOS momentum scroll */
-    gap: 10px !important;
+    gap: 12px !important;
     padding: 10px 16px !important;
     scrollbar-width: none !important; /* Hide scrollbars */
   }
@@ -4618,13 +4617,13 @@ function showGuidedDone() {
     display: none !important;
   }
 
-  /* Make day pills larger and rounded */
+  /* Make day pills larger, rounded and comfortable to tap */
   div[style*="display: flex; gap:"] button, div[style*="display: flex; gap:"] div {
     flex: 0 0 auto !important;
-    min-width: 80px !important;
-    height: 44px !important;
-    font-size: 15px !important;
-    border-radius: 22px !important;
+    min-width: 85px !important;
+    height: 48px !important;
+    font-size: 16px !important;
+    border-radius: 24px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4632,10 +4631,9 @@ function showGuidedDone() {
   }
 
   /* 2. MAKE EXERCISE ITEMS LARGE MOBILE CARDS */
-  /* Style each exercise row to look like a separate rounded card */
   .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 18px !important;
     padding: 16px !important;
     margin-bottom: 14px !important;
@@ -4643,34 +4641,32 @@ function showGuidedDone() {
   }
 
   /* 3. INCREASE ICON & CHECKBOX TOUCH AREAS TO 44PX (APPLE STANDARD) */
-  /* Make all checkbox and inline button elements giant touch zones */
   div[style*="cursor: pointer"], .exercise-row img, .exercise-row svg, button[onclick*="complete"], button[onclick*="toggle"] {
-    min-width: 44px !important;
-    min-height: 44px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     border-radius: 12px !important;
-    padding: 8px !important;
+    padding: 10px !important;
     margin-left: 8px !important;
-    background: rgba(255, 255, 255, 0.05) !important;
+    background: rgba(255, 255, 255, 0.07) !important;
     transition: background-color 0.15s, transform 0.1s !important;
     -webkit-tap-highlight-color: transparent !important;
   }
 
   /* 4. SPRINGY NATIVE TAP ANIMATIONS */
-  /* Add scale effects to make everything react to touch like a real App Store app */
   button:active, 
   div[style*="cursor: pointer"]:active,
   .gs-btn-primary:active,
   a:active {
     transform: scale(0.95) !important;
-    background-color: rgba(255, 255, 255, 0.15) !important;
+    background-color: rgba(255, 255, 255, 0.18) !important;
   }
 
-  /* Make primary screens/buttons fill screen widths comfortably */
+  /* Make primary buttons fit screen widths comfortably */
   button[onclick*="Mark"] {
-    min-height: 52px !important;
+    min-height: 54px !important;
     border-radius: 16px !important;
     font-size: 16px !important;
     font-weight: 700 !important;
@@ -4754,6 +4750,15 @@ function showGuidedDone() {
 </div>
 
 <script>
+// --- AUTOMATIC MOBILE VIEWPORT INJECTION ---
+// This forces iOS Safari to stop zooming out and render the mobile design beautifully!
+if (!document.querySelector('meta[name="viewport"]')) {
+  const meta = document.createElement('meta');
+  meta.name = "viewport";
+  meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+  document.getElementsByTagName('head')[0].appendChild(meta);
+}
+
 // --- SPEECH, CONFIGS AND TIMER SYSTEMS ---
 function speakText(text) {
   if ('speechSynthesis' in window) {
