@@ -4385,8 +4385,6 @@ document.addEventListener('focusout', () => document.body.classList.remove('typi
 loadState();
 initFeatures();
 initSundayGuidedSets();
-try { localStorage.setItem('natalia-pushup-phase-override', '1'); } catch(e) {}
-try { localStorage.setItem('natalia-pullup-phase-override', '0'); } catch(e) {}
 render();
 startApp();
 
@@ -5140,6 +5138,105 @@ function showGuidedDone() {
     const tap = since && document.querySelector('#hub .tap');
     if (tap) tap.textContent = Math.floor((Date.now() - since) / 1000);
   }, 300);
+})();
+</script>
+<!-- UPGRADE: added before the body closes. Delete this block to undo. -->
+<style>
+  .day-header:not(.more) > div:nth-child(2), .day-header:not(.more) > #session-timer, .day-header:not(.more) > .reset-btn { display: none !important; }
+  .more-btn { grid-column: 2; grid-row: 1; justify-self: end; width: 44px; height: 44px; border: none; border-radius: 50%; background: #ffffff1f; font-weight: 700; }
+  .day-header > .day-header-inner { grid-column: 1; grid-row: 1; }
+  .start-btn { width: 100%; min-height: 58px; border: none; border-radius: 18px; font-size: 18px; font-weight: 700; background: #fff; color: #0d0d12 !important; }
+  .today-stats-card > :not(.day-ring) { display: none; }
+  .today-stats-card .day-ring { margin: 0 auto; }
+  .hub-open { order: 5 !important; }
+  .bento > .complete-btn { min-height: 54px; }
+</style>
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const DAY = 'natalia-session-day', SKIP = 'natalia-skipped';
+
+  // Timer: starts with your first set, resets each day
+  const startTimer = startSessionTimer, showTab = buildWorkoutTab, tick = toggleSet;
+  const begun = () => lsGet(DAY, '') === todayKey();
+  function begin() {
+    if (begun()) return;
+    lsSet(DAY, todayKey());
+    Object.assign(state, { sessionStart: Date.now(), sessionElapsedBeforePause: 0, sessionPaused: false });
+    saveSessionState(); startTimer();
+  }
+  window.startSessionTimer = () => { if (begun()) startTimer(); };
+  window.buildWorkoutTab = () => {
+    const html = showTab();
+    if (!begun()) {
+      Object.assign(state, { sessionStart: null, sessionElapsedBeforePause: 0, sessionPaused: false });
+      saveSessionState();
+    }
+    return html;
+  };
+  window.toggleSet = (k, i, btn) => { tick(k, i, btn); if (state.setLogs[k].checked[i]) begin(); };
+
+  // Skip: hides the exercise for today without marking it done
+  const skipped = () => { const s = lsGet(SKIP, {}); return s.day === todayKey() ? s.keys : []; };
+  const card = buildExercise;
+  window.buildExercise = (ex, day, color) => skipped().includes(exKey(day, ex.name)) ? '' : card(ex, day, color);
+  window.skipExercise = k => {
+    lsSet(SKIP, { day: todayKey(), keys: [...skipped(), k] });
+    const day = k.split('__')[0];
+    const next = PLAN[day].exercises.find(e => !skipped().includes(exKey(day, e.name)) && !isExerciseDone(day, e));
+    state.expanded[k] = false;
+    if (next) state.expanded[exKey(day, next.name)] = true;
+    render();
+  };
+
+  // Calmer screen order
+  let more = false;
+  function tidy() {
+    const banner = [...app.querySelectorAll('.note-banner')].find(b => b.textContent.includes('Home Screen'));
+    if (banner && !completedKeys().length) banner.hidden = true;
+    const head = app.querySelector('.day-header');
+    if (!head) return;
+    const list = head.parentElement;
+    if (!head.dataset.tidy) {
+      head.dataset.tidy = '1';
+      head.classList.toggle('more', more);
+      const dots = document.createElement('button');
+      dots.className = 'more-btn'; dots.textContent = '•••';
+      dots.setAttribute('aria-label', 'Swap, timer and reset');
+      dots.onclick = () => { more = !more; head.classList.toggle('more', more); };
+      head.append(dots);
+      const finish = head.querySelector('.complete-btn');
+      if (finish) list.append(finish);
+      if (skipped().length) {
+        const undo = document.createElement('button');
+        undo.className = 'ghost-btn'; undo.textContent = 'Bring back skipped exercises';
+        undo.onclick = () => { lsSet(SKIP, {}); render(); };
+        list.append(undo);
+      }
+    }
+    const cards = [...list.querySelectorAll('.exercise-card')];
+    let start = list.querySelector('.start-btn');
+    if (!start && cards.length) {
+      start = document.createElement('button');
+      start.className = 'start-btn';
+      start.onclick = () => {
+        const c = [...list.querySelectorAll('.exercise-card')].find(x => !x.classList.contains('is-done'));
+        if (!c) return;
+        begin();
+        if (!c.classList.contains('is-open')) c.querySelector('.exercise-header').click();
+        c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      head.after(start);
+    }
+    if (start) {
+      const label = begun() ? 'Continue workout' : 'Start workout';
+      if (start.textContent !== label) start.textContent = label;
+      const allDone = cards.every(c => c.classList.contains('is-done'));
+      if (start.hidden !== allDone) start.hidden = allDone;
+    }
+  }
+  new MutationObserver(tidy).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(render, 50);
 })();
 </script>
 </body>
