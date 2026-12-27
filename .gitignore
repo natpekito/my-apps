@@ -1,0 +1,19 @@
+# Node.js / npm packages
+node_modules/
+
+# Build / distribution folders
+dist/
+build/
+
+# IDE / editor files (VS Code, Sublime, etc.)
+.vscode/
+.idea/
+
+# OS‑specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Your compiled assets (if you ever use a build step)
+*.css.map
+*.js.map
