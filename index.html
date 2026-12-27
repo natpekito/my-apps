@@ -5140,23 +5140,37 @@ function showGuidedDone() {
   }, 300);
 })();
 </script>
-<!-- UPGRADE: added before the body closes. Delete this block to undo. -->
+<!-- UPGRADE: one workout card. Delete this block to undo. -->
 <style>
-  .day-header:not(.more) > div:nth-child(2), .day-header:not(.more) > #session-timer, .day-header:not(.more) > .reset-btn { display: none !important; }
-  .more-btn { grid-column: 1 / -1; width: 100%; min-height: 44px; border: none; border-radius: 12px; background: #ffffff1a; font-size: 14px; font-weight: 700; }
-  /* warm-up and stretch cards: no color strips, one full-width button */
-  .chips { display: none !important; }
-  .soft { box-shadow: none !important; }
-  .soft > button { width: 100% !important; justify-content: center; order: 1; }
-  .soft > .moves { order: 2; }
-  .soft > div:nth-child(2) > div:nth-child(3) { display: none; }
-  .soft.warm-done > button { width: auto !important; }
-  .moves li::marker { color: #ffffff80; }
-  .skip-warm { background: none; border: none; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: underline; opacity: .8; }
-  .day-header > .day-header-inner { grid-column: 1; grid-row: 1; }
-  .start-btn { width: 100%; min-height: 58px; border: none; border-radius: 18px; font-size: 18px; font-weight: 700; background: #fff; color: #0d0d12 !important; }
-  .today-stats-card > :not(.day-ring) { display: none; }
-  .today-stats-card .day-ring { margin: 0 auto; }
+  body.on-workout .top h1 { display: none; }
+  .day-pills { gap: 6px; overflow: visible; padding: 10px 0 14px; }
+  .day-pills .day-pill { flex: 1; min-width: 0; height: 46px; padding: 0; border-radius: 14px; position: relative; }
+  .day-pill.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+  .day-pill.logged::before { content: "✓"; position: absolute; top: 1px; right: 4px; font-size: 10px; color: #4ade80; }
+  .day-header.day-header.tidy { grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+  .day-header.tidy > .day-header-inner { grid-column: 1; grid-row: 1; }
+  .day-header.tidy > #session-timer { grid-column: 2; grid-row: 1; align-self: start; padding: 4px 4px 4px 12px; }
+  .day-header.tidy #session-timer-val { font-size: 22px !important; color: #fff !important; font-variant-numeric: tabular-nums; }
+  .day-header.tidy #session-pause-btn { width: 40px; height: 40px; font-size: 16px !important; }
+  .day-header.tidy:not(.begun) #session-pause-btn, .day-header.tidy:not(.more) #session-pause-btn + button { display: none; }
+  .day-header.tidy:not(.begun) #session-pause-btn + button { display: none; }
+  .day-header.tidy:not(.more) > div:nth-child(2), .day-header.tidy:not(.more) > .reset-btn { display: none !important; }
+  .day-header.day-header.tidy > div:nth-child(2) { grid-column: 1 / -1; order: 9; }
+  .day-header.tidy > .reset-btn { order: 10; }
+  .day-header.tidy .day-focus { color: #ffffffb0; }
+  .steps { display: flex; gap: 6px; }
+  .steps span { flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding-top: 8px; border-top: 4px solid #ffffff26; color: #ffffff80; }
+  .steps span.now { border-color: #fff; color: #fff; }
+  .steps span.ok { border-color: #4ade80; color: #4ade80; }
+  .meter { height: 10px; border-radius: 9px; background: #ffffff1f; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--day); filter: brightness(1.4); transition: width .5s ease; }
+  .meter-text { font-size: 13px; font-weight: 600; margin-top: -6px; }
+  .start-btn { width: 100%; min-height: 56px; border: none; border-radius: 16px; font-size: 18px; font-weight: 700; background: #fff; color: #0d0d12 !important; }
+  .links { display: flex; justify-content: space-between; flex-wrap: wrap; order: 1; }
+  .links button { background: none; border: none; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 700; text-decoration: underline; }
+  .warm-list { order: 2; padding-left: 22px; font-size: 14px; line-height: 2; }
+  [hidden] { display: none !important; }
+  .day-header.tidy ~ .today-stats-card, .day-header.tidy ~ .soft { display: none !important; }
   .hub-open { order: 5 !important; }
   .bento > .complete-btn { min-height: 54px; }
 </style>
@@ -5198,62 +5212,82 @@ function showGuidedDone() {
     render();
   };
 
-  // Calmer screen order
-  let more = false;
+  // One card: timer, steps, progress and the main button
+  let more = false, moves = false;
   const WARM = 'natalia-warmed';
   const warmed = () => lsGet(WARM, '') === todayKey();
+  const el = (tag, cls, html) => { const n = document.createElement(tag); n.className = cls; n.innerHTML = html || ''; return n; };
+  const put = (node, key, value) => { if (node[key] !== value) node[key] = value; };
+
+  function days() {
+    const start = weekStartOf(new Date());
+    app.querySelectorAll('.day-pill:not([aria-label])').forEach((pill, i) => {
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      pill.setAttribute('aria-label', ALL_DAYS[i]);
+      pill.textContent = ALL_DAYS[i][0];
+      pill.classList.toggle('today', i === new Date().getDay());
+      pill.classList.toggle('logged', !!state.completed[dateKey(date)]);
+    });
+  }
+
+  function build(head, list) {
+    head.classList.add('tidy');
+    head.classList.toggle('more', more);
+    const steps = el('div', 'steps', '<span>Warm-up</span><span>Lift</span><span>Stretch</span>');
+    const meter = el('div', 'meter', '<i></i>'), text = el('div', 'meter-text');
+    const start = el('button', 'start-btn');
+    start.onclick = () => {
+      if (!warmed()) { begin(); startGuidedStretch(WARMUP_STRETCHES, '#22c55e'); return; }
+      const c = list.querySelector('.exercise-card:not(.is-done)');
+      if (!c) { toggleToday(); return; }
+      begin(); tidy();
+      if (!c.classList.contains('is-open')) c.querySelector('.exercise-header').click();
+      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const links = el('div', 'links', '<button></button><button>Skip warm-up</button><button></button>');
+    const warmList = el('ol', 'warm-list', WARMUP_STRETCHES.map(m => '<li>' + m.name + '</li>').join(''));
+    const [see, skip, change] = links.children;
+    see.onclick = () => { moves = !moves; tidy(); };
+    skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
+    change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
+    head.append(steps, meter, text, start, links, warmList);
+    const finish = head.querySelector('.complete-btn');
+    if (finish) list.append(finish);
+    if (skipped().length) {
+      const undo = el('button', 'ghost-btn', 'Bring back skipped exercises');
+      undo.onclick = () => { lsSet(SKIP, {}); render(); };
+      list.append(undo);
+    }
+  }
+
   function tidy() {
+    put(document.body, 'className', [...document.body.classList].filter(c => c !== 'on-workout').concat(state.view === 'workout' ? 'on-workout' : []).join(' '));
     const banner = [...app.querySelectorAll('.note-banner')].find(b => b.textContent.includes('Home Screen'));
-    if (banner && !completedKeys().length) banner.hidden = true;
+    if (banner && !completedKeys().length) put(banner, 'hidden', true);
+    days();
     const head = app.querySelector('.day-header');
-    if (!head) return;
+    if (!head || !head.querySelector('#session-timer')) return;
     const list = head.parentElement;
-    if (!head.dataset.tidy) {
-      head.dataset.tidy = '1';
-      head.classList.toggle('more', more);
-      const dots = document.createElement('button');
-      dots.className = 'more-btn'; dots.textContent = more ? 'Close' : 'Change workout or timer';
-            dots.onclick = () => { more = !more; head.classList.toggle('more', more); dots.textContent = more ? 'Close' : 'Change workout or timer'; };
-      head.append(dots);
-      const finish = head.querySelector('.complete-btn');
-      if (finish) list.append(finish);
-      if (skipped().length) {
-        const undo = document.createElement('button');
-        undo.className = 'ghost-btn'; undo.textContent = 'Bring back skipped exercises';
-        undo.onclick = () => { lsSet(SKIP, {}); render(); };
-        list.append(undo);
-      }
-    }
     const cards = [...list.querySelectorAll('.exercise-card')];
-    let start = list.querySelector('.start-btn');
-    if (!start && cards.length) {
-      start = document.createElement('button');
-      start.className = 'start-btn';
-      start.onclick = () => {
-        if (!warmed()) { begin(); startGuidedStretch(WARMUP_STRETCHES, '#22c55e'); return; }
-        const c = [...list.querySelectorAll('.exercise-card')].find(x => !x.classList.contains('is-done'));
-        if (!c) return;
-        begin();
-        if (!c.classList.contains('is-open')) c.querySelector('.exercise-header').click();
-        c.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-      head.after(start);
-    }
-    if (start) {
-      const label = !warmed() ? 'Start warm-up' : begun() ? 'Continue workout' : 'Start workout';
-      if (start.textContent !== label) start.textContent = label;
-      const allDone = cards.every(c => c.classList.contains('is-done'));
-      if (start.hidden !== allDone) start.hidden = allDone;
-      let skip = list.querySelector('.skip-warm');
-      if (!skip) {
-        skip = document.createElement('button');
-        skip.className = 'skip-warm'; skip.textContent = 'Skip warm-up';
-        skip.onclick = () => { lsSet(WARM, todayKey()); tidy(); };
-        start.after(skip);
-      }
-      const hide = warmed() || allDone;
-      if (skip.hidden !== hide) skip.hidden = hide;
-    }
+    if (!head.classList.contains('tidy')) build(head, list);
+    const done = cards.filter(c => c.classList.contains('is-done')).length;
+    const all = done === cards.length, logged = !!state.completed[todayKey()], warm = warmed();
+    if (head.classList.contains('begun') !== begun()) head.classList.toggle('begun', begun());
+    const current = !warm && !done ? 0 : all ? 2 : 1;
+    head.querySelectorAll('.steps span').forEach((s, i) => {
+      const ok = logged || (i === 0 ? warm : i === 1 && all);
+      put(s, 'className', ok ? 'ok' : i === current ? 'now' : '');
+    });
+    put(head.querySelector('.meter i').style, 'width', (cards.length ? 100 * done / cards.length : 0) + '%');
+    put(head.querySelector('.meter-text'), 'textContent', done + ' of ' + cards.length + ' exercises done');
+    const start = head.querySelector('.start-btn');
+    put(start, 'textContent', all ? 'Finish workout' : !warm ? 'Start warm-up' : done || begun() ? 'Continue workout' : 'Start workout');
+    put(start, 'hidden', logged);
+    const [see, skip, change] = head.querySelector('.links').children;
+    put(see, 'textContent', moves ? 'Hide warm-up moves' : 'See warm-up moves');
+    put(skip, 'hidden', warm || all);
+    put(change, 'textContent', more ? 'Close' : 'Change');
+    put(head.querySelector('.warm-list'), 'hidden', !moves);
   }
   new MutationObserver(tidy).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   // Finishing the guided warm-up unlocks the workout button
