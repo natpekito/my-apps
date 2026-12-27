@@ -4763,8 +4763,6 @@ function showGuidedDone() {
   @media (hover: hover) { .exercise-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); } }
   .exercise-card:has(.exercise-header:active) { transform: scale(.96); }
   :is(.day-pill, .nav-btn, .set-check, .weight-btn):active { transform: scale(.92); }
-  /* color: day theme */
-  body { background: radial-gradient(120% 420px at 50% 0, color-mix(in srgb, var(--day, #FF6B35) 38%, transparent), transparent) no-repeat, #0d0d12; }
   .nav-btn.active { color: var(--day); }
   .day-header { background: linear-gradient(135deg, color-mix(in srgb, var(--day) 55%, #15151d), color-mix(in srgb, var(--day) 18%, #15151d)) !important; }
   .day-header .day-title { color: var(--day); filter: brightness(1.6); }
@@ -4782,6 +4780,23 @@ function showGuidedDone() {
   .today-stat-box:nth-child(4) { background: #A78BFA33; }
   .day-ring { width: 120px; height: 120px; margin: 4px auto 14px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#F472B6, #F59E0B, #34D399 var(--p), rgba(255,255,255,.1) 0); }
   .day-ring span { width: 94px; height: 94px; border-radius: 50%; background: #15151d; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+  /* living glow */
+  body { background: transparent !important; }
+  body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; width: 130vmax; height: 130vmax; max-width: 900px; max-height: 900px; border-radius: 50%; opacity: var(--lit, .6); transition: opacity .8s; }
+  body::before { top: -45vmax; left: -55vmax; background: radial-gradient(closest-side, var(--day, #FF6B35), transparent); animation: drift 14s ease-in-out infinite alternate; }
+  body::after { bottom: -60vmax; right: -60vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--day, #FF6B35) 55%, #A78BFA), transparent); animation: drift 18s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
+  .exercise-card.is-open { box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .day-ring { box-shadow: 0 0 34px color-mix(in srgb, var(--day) 55%, transparent); }
+  .bottom-nav { box-shadow: 0 -8px 30px color-mix(in srgb, var(--day) 30%, transparent); }
+  /* one shared style */
+  .today-stats-card, .video-card, .soft, .notes-area, .tips-card { border-radius: 18px !important; background: color-mix(in srgb, var(--day) 14%, rgba(21,21,29,.85)) !important; border: 1px solid color-mix(in srgb, var(--day) 38%, transparent) !important; }
+  /* coach card */
+  .tips-card { padding: 20px; cursor: pointer; box-shadow: 0 0 30px color-mix(in srgb, var(--day) 35%, transparent); }
+  .tips-card .tips-text { display: none; }
+  .coach-tip { font-size: 17px; line-height: 1.5; font-weight: 500; min-height: 76px; }
+  .coach-next { display: block; margin-top: 10px; padding: 8px 0 0; background: none; border: none; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
   .bento-enter { animation: bentoIn .4s ease backwards; }
   @keyframes bentoIn { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: reduce) { .bento-enter { animation: none; } }
@@ -4807,6 +4822,19 @@ function showGuidedDone() {
       ring.style.setProperty('--p', pct);
       if (ring.firstChild.textContent !== pct) ring.firstChild.textContent = pct;
     }
+    document.documentElement.style.setProperty('--lit', .5 + .4 * (cards.length ? cards.filter(c => c.classList.contains('is-done')).length / cards.length : 0));
+    const warm = [...app.querySelectorAll('div')].find(d => d.textContent.trim() === 'Pre-Workout Warm-Up');
+    warm?.parentElement.parentElement.classList.toggle('soft', true);
+    app.querySelectorAll('.tips-card').forEach(card => {
+      if (card.querySelector('.coach-tip')) return;
+      const tips = card.querySelector('.tips-text').innerHTML.split('<br>').map(t => t.replace('•', '').trim()).filter(Boolean);
+      const tip = document.createElement('div'); tip.className = 'coach-tip';
+      const next = document.createElement('button'); next.className = 'coach-next';
+      let n = 0;
+      const show = () => { tip.innerHTML = tips[n]; next.textContent = 'Next tip (' + (n + 1) + ' of ' + tips.length + ')'; };
+      card.onclick = () => { n = (n + 1) % tips.length; show(); };
+      show(); card.append(tip, next);
+    });
     // decide every size first, then apply each one once
     const wide = cards.map((c, i) => i === 0 || c.classList.contains('is-open'));
     let lonely = -1;
