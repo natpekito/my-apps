@@ -4595,43 +4595,96 @@ function showGuidedDone() {
 <div id="guided-stretch-overlay" class="hidden"></div>
 </body>
 <!-- ========================================== -->
-<!--   WORKOUT TRACKER UPGRADE SYSTEM (iOS SAFE) -->
+<!--   MOBILE-FIRST UX OVERHAUL (IPHONE OPTIMIZED) -->
 <!-- ========================================== -->
 
 <style>
-/* 1. Frosted Glass Screens & Overlays */
-#guided-stretch-overlay {
-  opacity: 0;
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-#guided-stretch-overlay.active {
-  opacity: 1;
-  pointer-events: auto;
+/* Trigger these only on mobile screens (like iPhones) */
+@media (max-width: 600px) {
+  
+  /* 1. MAKE DAYS-OF-THE-WEEK SWIPEABLE & BIGGER */
+  /* Target the Sunday-Saturday buttons container */
+  div[style*="display: flex; gap:"], .day-selector-container {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important; /* Smooth iOS momentum scroll */
+    gap: 10px !important;
+    padding: 10px 16px !important;
+    scrollbar-width: none !important; /* Hide scrollbars */
+  }
+  
+  div[style*="display: flex; gap:"]::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Make day pills larger and rounded */
+  div[style*="display: flex; gap:"] button, div[style*="display: flex; gap:"] div {
+    flex: 0 0 auto !important;
+    min-width: 80px !important;
+    height: 44px !important;
+    font-size: 15px !important;
+    border-radius: 22px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  /* 2. MAKE EXERCISE ITEMS LARGE MOBILE CARDS */
+  /* Style each exercise row to look like a separate rounded card */
+  .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 18px !important;
+    padding: 16px !important;
+    margin-bottom: 14px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+  }
+
+  /* 3. INCREASE ICON & CHECKBOX TOUCH AREAS TO 44PX (APPLE STANDARD) */
+  /* Make all checkbox and inline button elements giant touch zones */
+  div[style*="cursor: pointer"], .exercise-row img, .exercise-row svg, button[onclick*="complete"], button[onclick*="toggle"] {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    padding: 8px !important;
+    margin-left: 8px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    transition: background-color 0.15s, transform 0.1s !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  /* 4. SPRINGY NATIVE TAP ANIMATIONS */
+  /* Add scale effects to make everything react to touch like a real App Store app */
+  button:active, 
+  div[style*="cursor: pointer"]:active,
+  .gs-btn-primary:active,
+  a:active {
+    transform: scale(0.95) !important;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  /* Make primary screens/buttons fill screen widths comfortably */
+  button[onclick*="Mark"] {
+    min-height: 52px !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
+  }
 }
 
-.gs-done-screen {
-  background: rgba(24, 24, 35, 0.85) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important; /* Vital for iOS Safari */
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
-  transform: translateY(20px) scale(0.95);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-  opacity: 0;
-  border-radius: 20px !important;
-}
-#guided-stretch-overlay.active .gs-done-screen {
-  transform: translateY(0) scale(1) !important;
-  opacity: 1 !important;
-}
-
-/* 2. Floating Smart Rest Timer (iOS Safari Safe-Area Compliant) */
+/* Rest Timer styling */
 .rest-timer-card {
   position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom)); /* Pushes above iPhone home bar */
+  bottom: calc(16px + env(safe-area-inset-bottom));
   right: 16px;
-  left: 16px; /* Centered for mobile layout */
+  left: 16px;
   background: rgba(18, 18, 24, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(20px);
@@ -4649,7 +4702,6 @@ function showGuidedDone() {
 .rest-timer-card.active {
   transform: translateY(0);
 }
-
 .timer-ring {
   position: relative;
   width: 60px;
@@ -4666,7 +4718,7 @@ function showGuidedDone() {
   stroke: rgba(255, 255, 255, 0.1);
 }
 .timer-ring .progress {
-  stroke: #3b82f6; /* Modern neon blue */
+  stroke: #3b82f6;
   stroke-dasharray: 176;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 1s linear;
@@ -4680,44 +4732,12 @@ function showGuidedDone() {
   color: white;
   font-size: 14px;
 }
-
-/* 3. Streaks Dashboard Display */
-.streak-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  padding: 6px 12px;
-  border-radius: 50px;
-  font-weight: bold;
-  font-size: 14px;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  margin-bottom: 12px;
-}
-
-/* Big tap areas to prevent gray flicker and automatic zoom on iOS */
-.gs-btn-prim, .gs-btn-share {
-  min-height: 48px !important; /* High ergonomics */
-  font-size: 16px !important; 
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  border-radius: 12px !important;
-  font-weight: 600 !important;
-  -webkit-tap-highlight-color: transparent !important; /* Safari fix */
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-}
-.gs-btn-prim:active, .gs-btn-share:active {
-  transform: scale(0.97) !important; /* Haptic-like shrink when tapped on mobile */
-}
 </style>
 
-<!-- Load Canvas Confetti Engine -->
+<!-- Confetti engine -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-<!-- Mobile Rest Timer Interface -->
+<!-- REST TIMER COMPONENT -->
 <div id="rest-timer" class="rest-timer-card">
   <div class="timer-ring">
     <svg width="60" height="60">
@@ -4727,42 +4747,31 @@ function showGuidedDone() {
     <div class="timer-number" id="timer-sec">30</div>
   </div>
   <div style="flex-grow: 1; margin-left: 14px;">
-    <h4 style="margin: 0; color: white; font-size: 15px; font-weight: 600;">Rest Time</h4>
-    <p style="margin: 2px 0 0; color: #9ca3af; font-size: 12px;">Take a quick breather</p>
+    <h4 style="margin: 0; color: white; font-size: 15px; font-weight: 600;">Rest Period</h4>
+    <p style="margin: 2px 0 0; color: #9ca3af; font-size: 12px;">Recover before next set</p>
   </div>
-  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 8px 16px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
+  <button onclick="skipRest()" style="background: rgba(255, 255, 255, 0.08); border: none; color: white; padding: 10px 18px; font-size: 14px; font-weight: 600; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;">Skip</button>
 </div>
 
 <script>
-// --- 1. Audio and Speech Engine (Safari Compatibility Included) ---
+// --- SPEECH, CONFIGS AND TIMER SYSTEMS ---
 function speakText(text) {
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel(); // Clears frozen streams on mobile Safari
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0; 
-    utterance.volume = 1.0;
-    
-    // Pick an iOS voice if available
-    const voices = window.speechSynthesis.getVoices();
-    const premiumVoice = voices.find(v => v.name.includes('Samantha') || v.name.includes('Siri'));
-    if (premiumVoice) utterance.voice = premiumVoice;
-
-    window.speechSynthesis.speak(utterance);
+    window.speechSynthesis.cancel();
+    const ut = new SpeechSynthesisUtterance(text);
+    ut.rate = 1.05;
+    window.speechSynthesis.speak(ut);
   }
 }
 
-// --- 2. Smart Rest Timer Controller ---
 let restInterval = null;
-const totalRestSeconds = 30; 
-
 function startRestTimer() {
-  speakText("Take a thirty second rest.");
-  let timeLeft = totalRestSeconds;
+  speakText("Take a thirty second rest break.");
+  let timeLeft = 30;
   const progressCircle = document.getElementById('timer-progress');
   const timerSec = document.getElementById('timer-sec');
   const timerCard = document.getElementById('rest-timer');
-  const radius = 28;
-  const circumference = 2 * Math.PI * radius; 
+  const circumference = 2 * Math.PI * 28;
   
   timerCard.classList.add('active');
   timerSec.innerText = timeLeft;
@@ -4771,14 +4780,13 @@ function startRestTimer() {
   restInterval = setInterval(() => {
     timeLeft--;
     timerSec.innerText = timeLeft;
-    
-    const offset = circumference - (timeLeft / totalRestSeconds) * circumference;
+    const offset = circumference - (timeLeft / 30) * circumference;
     progressCircle.style.strokeDashoffset = offset;
     
     if (timeLeft <= 0) {
       clearInterval(restInterval);
       timerCard.classList.remove('active');
-      speakText("Rest finished! Let's get moving.");
+      speakText("Rest over! Next exercise.");
     }
   }, 1000);
 }
@@ -4786,84 +4794,37 @@ function startRestTimer() {
 function skipRest() {
   clearInterval(restInterval);
   document.getElementById('rest-timer').classList.remove('active');
-  speakText("Skipping rest! Let's go.");
+  speakText("Skipping rest.");
 }
 
-// --- 3. Native iOS Share Module Engine ---
-function shareWorkoutSummary(duration = 20, exerciseCount = 5) {
-  const summaryText = `🔥 Just crushed my workout!\n⏱️ Time: ${duration} Mins\n🏋️ Workout Routines: ${exerciseCount}\nMy workout tracker is going great! 💪`;
-  
+function shareWorkoutSummary() {
+  const text = `💪 Just finished a great session on Workout Tracker! Keep pushing!`;
   if (navigator.share) {
-    navigator.share({
-      title: 'My Workout Progress',
-      text: summaryText
-    }).catch(console.error);
+    navigator.share({ title: 'My Training Tracker', text });
   } else {
-    navigator.clipboard.writeText(summaryText);
-    alert("Copied workout card summary to clipboard!");
+    navigator.clipboard.writeText(text);
+    alert("Copied to clipboard!");
   }
 }
 
-// --- 4. Dashboard Streaks System ---
-function updateWorkoutStreak() {
-  const today = new Date().toDateString();
-  let streakData = JSON.parse(localStorage.getItem('workout_streak')) || { current: 0, lastDate: null };
-
-  if (streakData.lastDate === today) return streakData.current; 
-
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  
-  if (streakData.lastDate === yesterday.toDateString()) {
-    streakData.current += 1;
-  } else {
-    streakData.current = 1; 
-  }
-  
-  streakData.lastDate = today;
-  localStorage.setItem('workout_streak', JSON.stringify(streakData));
-  return streakData.current;
-}
-
-// --- 5. Override Original showGuidedDone UI Trigger ---
+// Override showGuidedDone dynamically
 function showGuidedDone() {
   const overlay = document.getElementById('guided-stretch-overlay');
   if (!overlay) return;
-  
-  const c = guidedStretch ? guidedStretch.color : '#3b82f6';
-  const userStreak = updateWorkoutStreak(); 
-
   overlay.innerHTML = `
-    <div class="gs-done-screen" style="border-top: 4px solid ${c}; padding: 30px; text-align: center; margin: 16px;">
-      <div class="streak-badge">🔥 ${userStreak} Day Streak</div>
+    <div class="gs-done-screen" style="border-top: 4px solid #3b82f6; padding: 30px; text-align: center; margin: 16px;">
       <div class="gs-done-icon" style="font-size: 44px; margin-bottom: 12px;">🎉</div>
-      <div class="gs-done-title" style="font-size: 22px; font-weight: bold; color: white; margin-bottom: 8px;">Warm-Up Complete!</div>
-      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px; font-size: 15px;">Ready to start your routine. Keep up the great work!</div>
-      
+      <div class="gs-done-title" style="font-size: 22px; font-weight: bold; color: white; margin-bottom: 8px;">Stretches Complete!</div>
+      <div class="gs-done-sub" style="color: #9ca3af; margin-bottom: 24px;">Your muscles are ready. Let's start the routine!</div>
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <button class="gs-btn-prim" style="background: ${c}; color: white; border: none; cursor: pointer;" onclick="closeOverlay(); startRestTimer();">
-          Let's Start
-        </button>
-        <button class="gs-btn-share" onclick="shareWorkoutSummary()" style="background: rgba(255,255,255,0.05); color: #e5e7eb; border: 1px dashed rgba(255,255,255,0.25); cursor: pointer;">
-          📤 Share Achievement
+        <button class="gs-btn-prim" style="background: #3b82f6; color: white; border: none; cursor: pointer;" onclick="closeOverlay(); startRestTimer();">
+          Let's Go
         </button>
       </div>
     </div>`;
-  
-  document.body.style.overflow = 'hidden';
-  
-  setTimeout(() => {
-    overlay.classList.add('active');
-  }, 10);
-
-  speakText("Warm up complete! Your current streak is " + userStreak + " days.");
-
-  confetti({
-    particleCount: 100,
-    spread: 60,
-    origin: { y: 0.7 },
-    colors: [c, '#ffffff', '#ffd700']
-  });
+  setTimeout(() => overlay.classList.add('active'), 10);
+  speakText("Warm up complete!");
+  confetti({ particleCount: 100, spread: 60, origin: { y: 0.7 } });
 }
 </script>
 </html>
