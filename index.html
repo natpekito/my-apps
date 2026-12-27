@@ -1859,7 +1859,7 @@ function buildSundayGuidedCard(title, icon, moves, color, dur) {
       <div style="width:40px;height:40px;border-radius:12px;background:rgba(96,184,255,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${icon}</div>
       <div style="flex:1;min-width:0;cursor:pointer" onclick="document.getElementById('${listId}').style.display=document.getElementById('${listId}').style.display==='none'?'block':'none'">
         <div style="font-size:11px;font-weight:700;color:rgba(96,184,255,0.85);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">${title}</div>
-        <div style="font-size:13px;color:#fff;font-weight:600">${moves.length} stretches · ${dur} <span style="font-size:11px;color:rgba(255,255,255,0.3)">· tap to preview</span></div>
+        <div style="font-size:13px;color:#fff;font-weight:600">${moves.length} stretches · ${dur}</div>
       </div>
       <button onclick="startGuidedStretch(SUNDAY_GUIDED_SETS['${title}'],'${color}')" style="background:${color};border:none;border-radius:12px;color:#000;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0">Start →</button>
     </div>
@@ -5143,7 +5143,16 @@ function showGuidedDone() {
 <!-- UPGRADE: added before the body closes. Delete this block to undo. -->
 <style>
   .day-header:not(.more) > div:nth-child(2), .day-header:not(.more) > #session-timer, .day-header:not(.more) > .reset-btn { display: none !important; }
-  .more-btn { grid-column: 2; grid-row: 1; justify-self: end; width: 44px; height: 44px; border: none; border-radius: 50%; background: #ffffff1f; font-weight: 700; }
+  .more-btn { grid-column: 1 / -1; width: 100%; min-height: 44px; border: none; border-radius: 12px; background: #ffffff1a; font-size: 14px; font-weight: 700; }
+  /* warm-up and stretch cards: no color strips, one full-width button */
+  .chips { display: none !important; }
+  .soft { box-shadow: none !important; }
+  .soft > button { width: 100% !important; justify-content: center; order: 1; }
+  .soft > .moves { order: 2; }
+  .soft > div:nth-child(2) > div:nth-child(3) { display: none; }
+  .soft.warm-done > button { width: auto !important; }
+  .moves li::marker { color: #ffffff80; }
+  .skip-warm { background: none; border: none; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: underline; opacity: .8; }
   .day-header > .day-header-inner { grid-column: 1; grid-row: 1; }
   .start-btn { width: 100%; min-height: 58px; border: none; border-radius: 18px; font-size: 18px; font-weight: 700; background: #fff; color: #0d0d12 !important; }
   .today-stats-card > :not(.day-ring) { display: none; }
@@ -5191,6 +5200,8 @@ function showGuidedDone() {
 
   // Calmer screen order
   let more = false;
+  const WARM = 'natalia-warmed';
+  const warmed = () => lsGet(WARM, '') === todayKey();
   function tidy() {
     const banner = [...app.querySelectorAll('.note-banner')].find(b => b.textContent.includes('Home Screen'));
     if (banner && !completedKeys().length) banner.hidden = true;
@@ -5201,9 +5212,8 @@ function showGuidedDone() {
       head.dataset.tidy = '1';
       head.classList.toggle('more', more);
       const dots = document.createElement('button');
-      dots.className = 'more-btn'; dots.textContent = '•••';
-      dots.setAttribute('aria-label', 'Swap, timer and reset');
-      dots.onclick = () => { more = !more; head.classList.toggle('more', more); };
+      dots.className = 'more-btn'; dots.textContent = more ? 'Close' : 'Change workout or timer';
+            dots.onclick = () => { more = !more; head.classList.toggle('more', more); dots.textContent = more ? 'Close' : 'Change workout or timer'; };
       head.append(dots);
       const finish = head.querySelector('.complete-btn');
       if (finish) list.append(finish);
@@ -5220,6 +5230,7 @@ function showGuidedDone() {
       start = document.createElement('button');
       start.className = 'start-btn';
       start.onclick = () => {
+        if (!warmed()) { begin(); startGuidedStretch(WARMUP_STRETCHES, '#22c55e'); return; }
         const c = [...list.querySelectorAll('.exercise-card')].find(x => !x.classList.contains('is-done'));
         if (!c) return;
         begin();
@@ -5229,13 +5240,26 @@ function showGuidedDone() {
       head.after(start);
     }
     if (start) {
-      const label = begun() ? 'Continue workout' : 'Start workout';
+      const label = !warmed() ? 'Start warm-up' : begun() ? 'Continue workout' : 'Start workout';
       if (start.textContent !== label) start.textContent = label;
       const allDone = cards.every(c => c.classList.contains('is-done'));
       if (start.hidden !== allDone) start.hidden = allDone;
+      let skip = list.querySelector('.skip-warm');
+      if (!skip) {
+        skip = document.createElement('button');
+        skip.className = 'skip-warm'; skip.textContent = 'Skip warm-up';
+        skip.onclick = () => { lsSet(WARM, todayKey()); tidy(); };
+        start.after(skip);
+      }
+      const hide = warmed() || allDone;
+      if (skip.hidden !== hide) skip.hidden = hide;
     }
   }
   new MutationObserver(tidy).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  // Finishing the guided warm-up unlocks the workout button
+  new MutationObserver(() => {
+    if (document.querySelector('#guided-stretch-overlay .gs-done-screen') && guidedStretch.stretches === WARMUP_STRETCHES) { lsSet(WARM, todayKey()); tidy(); }
+  }).observe(document.getElementById('guided-stretch-overlay') || document.body, { childList: true, subtree: true });
   setTimeout(render, 50);
 })();
 </script>
