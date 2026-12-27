@@ -4916,9 +4916,9 @@ function showGuidedDone() {
     if (warm) {
       if (!warm.querySelector('.chips')) {
         const row = document.createElement('div'); row.className = 'chips';
-        WARMUP_STRETCHES.forEach((s, i) => { const c = document.createElement('span'); c.textContent = s.name; c.style.setProperty('--h', i * 33); row.append(c); });
-        warm.append(row);
-        warm.querySelector('button').textContent = '▶';
+        WARMUP_STRETCHES.forEach((s, i) => { const c = document.createElement('span'); c.title = s.name; c.style.setProperty('--h', i * 33); row.append(c); });
+        warm.append(row); const t = warm.querySelector('button').previousElementSibling.children[1]; t.textContent = WARMUP_STRETCHES.length + ' guided stretches · ~10 min';
+        warm.querySelector('button').textContent = 'Start';
       }
       warm.classList.toggle('warm-done', !!sessionStorage.getItem(warmKey()));
     }
@@ -4946,6 +4946,45 @@ function showGuidedDone() {
     }
     partied = open;
   }, 300);
+})();
+</script>
+<style>
+  .soft button { width: auto; height: 44px; padding: 0 20px !important; border-radius: 99px !important; display: flex; align-items: center; gap: 8px; }
+  .soft button::before, .video-card .video-icon::before { content: ""; width: 11px; height: 13px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .video-card .video-icon { font-size: 0; }
+  .chips { gap: 3px; margin-top: 4px; }
+  .chips span { flex: 1; height: 8px; padding: 0; }
+  .gs-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 3.2em; margin: 0 auto 6px; }
+  .gs-cue.full { -webkit-line-clamp: unset; }
+  .ready { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .ready .gs-next { margin: 0; padding: 7px 16px; border-radius: 99px; background: #ffffff1f; }
+  .ready .gs-name { margin: 0; min-height: 80px; display: flex; align-items: flex-end; }
+  .more { background: none; border: none; font-weight: 700; font-size: 13px; }
+  .count { width: 180px; height: 180px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font: 700 72px 'DM Sans', sans-serif; background: radial-gradient(closest-side, #15151d 86%, transparent 88%), conic-gradient(#fff var(--p), #ffffff26 0); }
+  .close { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 16px; background: none; border: none; font-size: 24px; }
+</style>
+<script>
+(() => {
+  let moreFor = -1, most = 5;
+  window.renderGuidedReady = function () {
+    const gs = guidedStretch, box = document.getElementById('guided-stretch-overlay');
+    if (!box) return;
+    const move = gs.stretches[gs.index], after = gs.stretches[gs.index + 1], open = moreFor === gs.index;
+    most = Math.max(most, gs.readySecs);
+    box.style.setProperty('--h', gs.index * 33);
+    box.innerHTML = `
+      <button class="close" onclick="closeGuidedStretch()" aria-label="Close">✕</button>
+      <div class="ready">
+        <div class="gs-next">${after ? 'Next: ' + after.name : 'Last move'}</div>
+        <div class="gs-name">${move.name}</div>
+        <div>Get ready · ${gs.index + 1} of ${gs.stretches.length}</div>
+        <div class="count" style="--p:${100 * gs.readySecs / most}%">${gs.readySecs}</div>
+        <div class="gs-cue${open ? ' full' : ''}">${move.cue}</div>
+        <button class="more">${open ? 'Less' : 'More'}</button>
+        <button class="gs-btn gs-btn-secondary" onclick="guidedSkipReady()">Skip countdown</button>
+      </div>`;
+    box.querySelector('.more').onclick = () => { moreFor = open ? -1 : gs.index; window.renderGuidedReady(); };
+  };
 })();
 </script>
 </body>
