@@ -4912,25 +4912,32 @@ function showGuidedDone() {
         if (isCard) el.classList.toggle('up-next', el === next);
       });
     }
-    const warm = document.querySelector('.soft');
-    if (warm) {
-      if (!warm.querySelector('.chips')) {
-        const row = document.createElement('div'); row.className = 'chips';
-        WARMUP_STRETCHES.forEach((s, i) => { const c = document.createElement('span'); c.title = s.name; c.style.setProperty('--h', i * 33); row.append(c); });
-        warm.append(row); const t = warm.querySelector('button').previousElementSibling.children[1]; t.textContent = WARMUP_STRETCHES.length + ' guided stretches · ~10 min';
-        warm.querySelector('button').textContent = 'Start';
-      }
-      warm.classList.toggle('warm-done', !!sessionStorage.getItem(warmKey()));
-    }
+    document.querySelectorAll('#app button[onclick^="startGuidedStretch"]').forEach(btn => {
+      const card = btn.parentElement, call = btn.getAttribute('onclick'), title = call.match(/SUNDAY_GUIDED_SETS\['(.+?)'\]/);
+      const moves = title ? SUNDAY_GUIDED_SETS[title[1]] : WARMUP_STRETCHES;
+      card.classList.toggle('soft', true);
+      if (!title) card.classList.toggle('warm-done', !!sessionStorage.getItem(warmKey()));
+      if (card.querySelector('.chips')) return;
+      btn.textContent = 'Start';
+      const bar = document.createElement('div'); bar.className = 'chips';
+      const list = document.createElement('details'); list.className = 'moves';
+      list.innerHTML = '<summary>See moves</summary><ol></ol>';
+      moves.forEach((m, i) => {
+        const c = document.createElement('span'), li = document.createElement('li');
+        c.style.setProperty('--h', i * 33); li.style.setProperty('--h', i * 33); li.textContent = m.name;
+        bar.append(c); list.lastChild.append(li);
+      });
+      card.append(bar, list);
+    });
     const gs = document.getElementById('guided-stretch-overlay');
     const name = gs?.querySelector('.gs-name');
     if (name) {
-      const i = WARMUP_STRETCHES.findIndex(s => s.name === name.textContent);
+      const set = guidedStretch.stretches, i = guidedStretch.index;
       if (i >= 0) {
         gs.style.setProperty('--h', i * 33);
         if (!gs.querySelector('.gs-next')) {
           const n = document.createElement('div'); n.className = 'gs-next';
-          n.textContent = WARMUP_STRETCHES[i + 1] ? 'Next: ' + WARMUP_STRETCHES[i + 1].name : 'Last one!';
+          n.textContent = set[i + 1] ? 'Next: ' + set[i + 1].name : 'Last one!';
           name.parentElement.append(n);
         }
       }
@@ -4954,8 +4961,8 @@ function showGuidedDone() {
   .video-card .video-icon { font-size: 0; }
   .chips { gap: 3px; margin-top: 4px; }
   .chips span { flex: 1; height: 8px; padding: 0; }
-  .gs-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 3.2em; margin: 0 auto 6px; }
-  .gs-cue.full { -webkit-line-clamp: unset; }
+  .ready .gs-cue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 3.2em; margin: 0 auto 6px; }
+  .ready .gs-cue.full { -webkit-line-clamp: unset; }
   .ready { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
   .ready .gs-next { margin: 0; padding: 7px 16px; border-radius: 99px; background: #ffffff1f; }
   .ready .gs-name { margin: 0; min-height: 80px; display: flex; align-items: flex-end; }
@@ -4987,6 +4994,15 @@ function showGuidedDone() {
   };
 })();
 </script>
+<style>
+  .moves { flex-basis: 100%; font-size: 13px; }
+  .moves summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+  .moves li { padding: 5px 0; margin-left: 20px; }
+  .moves li::marker { color: hsl(var(--h) 80% 65%); font-weight: 700; }
+  #guided-stretch-overlay { justify-content: safe center; overflow-y: auto; }
+  #guided-stretch-overlay > * { flex-shrink: 0; }
+  #guided-stretch-overlay .gs-cue { min-height: 0; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
