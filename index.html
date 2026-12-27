@@ -4747,6 +4747,54 @@ function showGuidedDone() {
 }
 </script>
 <div id="guided-stretch-overlay" class="hidden"></div>
+<!-- LIVELY LAYOUT: delete this whole block to undo -->
+<style>
+  .bento { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start; }
+  .bento > * { grid-column: 1 / -1; min-width: 0; }
+  .bento > .exercise-card { grid-column: auto; margin: 0; }
+  .bento > .exercise-card.bento-wide { grid-column: 1 / -1; }
+  .exercise-card { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 16%, #15151d), #15151d 65%); border-color: color-mix(in srgb, var(--accent) 30%, transparent); transition: transform .18s, box-shadow .18s, border-color .18s; }
+  .exercise-card.is-done { background: #121a17; border-color: rgba(34,197,94,.35); }
+  .exercise-card:not(.bento-wide) .exercise-header { flex-direction: column; align-items: flex-start; height: 100%; }
+  .exercise-card:not(.bento-wide) .ex-rail { width: 28px; height: 4px; align-self: flex-start; }
+  .exercise-card:not(.bento-wide) :is(.chevron, .ex-muscles) { display: none; }
+  .exercise-card.bento-hero .exercise-name { font-size: 22px; }
+  .exercise-card.bento-hero .exercise-header { padding: 22px 0; }
+  @media (hover: hover) { .exercise-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); } }
+  .exercise-card:has(.exercise-header:active) { transform: scale(.96); }
+  :is(.day-pill, .nav-btn, .set-check, .weight-btn):active { transform: scale(.92); }
+  .bento-enter { animation: bentoIn .4s ease backwards; }
+  @keyframes bentoIn { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .bento-enter { animation: none; } }
+</style>
+<script>
+(() => {
+  const colors = ['#FF6B35', '#4ECDC4', '#A78BFA', '#F59E0B', '#F472B6', '#60B8FF'];
+  const app = document.getElementById('app');
+  let lastSet = '';
+  function liven() {
+    const cards = [...app.querySelectorAll('.exercise-card')];
+    const names = cards.map(c => c.querySelector('.exercise-name')?.textContent).join('|');
+    const isNew = names !== lastSet;
+    lastSet = names;
+    let lonely = null;
+    cards.forEach((card, i) => {
+      card.parentElement.classList.toggle('bento', true);
+      card.style.setProperty('--accent', colors[i % colors.length]);
+      const wide = i === 0 || card.classList.contains('is-open');
+      card.classList.toggle('bento-wide', wide);
+      card.classList.toggle('bento-hero', i === 0);
+      if (wide) { lonely?.classList.toggle('bento-wide', true); lonely = null; }
+      else lonely = lonely ? null : card;
+      if (isNew) { card.style.animationDelay = i * 60 + 'ms'; card.classList.toggle('bento-enter', true); }
+    });
+    lonely?.classList.toggle('bento-wide', true);
+  }
+  new MutationObserver(liven).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  liven();
+})();
+</script>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
