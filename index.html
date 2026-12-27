@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta namea="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Workout" />
@@ -69,40 +69,88 @@
   .video-meta { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 3px; }
   .video-arrow { color: rgba(255,255,255,0.2); font-size: 16px; flex-shrink: 0; margin-left: auto; }
 
-  /* Exercise card */
-  .exercise-card { border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; transition: all 0.2s; }
-  .exercise-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-  .exercise-name-row { display: flex; align-items: center; gap: 7px; }
-  .exercise-name { color: #fff; font-weight: 600; font-size: 14px; }
-  .ex-badge-done { font-size: 11px; color: #22c55e; }
-  .ex-badge-progress { font-size: 11px; }
-  .exercise-tags { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
-  .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
-  .tag-muted { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4); font-weight: 400; }
-  .chevron { color: rgba(255,255,255,0.3); font-size: 14px; margin-left: 8px; }
+  /* ── Exercise & progression cards ── */
+  .exercise-card, .prog-card { --accent: #fff; background: #15151d; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; margin-bottom: 10px; transition: border-color .2s, background .2s; }
+  .exercise-card { padding: 0 16px; }
+  .exercise-card.is-done { background: #121a17; border-color: rgba(34,197,94,0.28); }
+  .exercise-header { display: flex; align-items: center; gap: 12px; padding: 15px 0; cursor: pointer; border-radius: 12px; }
+  .ex-rail { width: 3px; align-self: stretch; border-radius: 3px; background: var(--accent); flex-shrink: 0; }
+  .is-done .ex-rail { background: #22c55e; }
+  .ex-main { flex: 1; min-width: 0; }
+  .exercise-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .exercise-name { color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -0.1px; }
+  .ex-badge-done, .ex-badge-progress { font-size: 11px; font-weight: 700; }
+  .ex-badge-done { color: #22c55e; }
+  .ex-meta { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 3px; }
+  .ex-meta b { color: var(--accent); font-weight: 600; }
+  .ex-muscles { display: inline-block; font-size: 11px; color: rgba(255,255,255,0.32); margin-top: 3px; }
+  .ex-feel { font-size: 11px; font-weight: 700; margin-top: 3px; }
+  .chevron { width: 8px; height: 8px; border-right: 2px solid rgba(255,255,255,0.3); border-bottom: 2px solid rgba(255,255,255,0.3); transform: rotate(45deg); transition: transform .2s; flex-shrink: 0; margin: 0 4px; }
+  .is-open .chevron { transform: rotate(225deg); }
+  .ex-body { flex-direction: column; border-top: 1px solid rgba(255,255,255,0.06); padding: 12px 0 16px; }
+
+  .ex-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .ghost-btn { flex: 1; min-height: 34px; background: transparent; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .ghost-btn:active { background: rgba(255,255,255,0.07); }
+  .text-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; background: none; border: none; padding: 6px 0; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
+  .info-box { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.75; background: rgba(255,255,255,0.035); border-radius: 12px; padding: 11px 13px; margin: 4px 0 10px; }
+  .micro-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.32); }
+  .primary-soft { width: 100%; min-height: 38px; background: rgba(34,197,94,0.1); border: none; border-radius: 11px; color: #22c55e; font-size: 12px; font-weight: 700; cursor: pointer; margin: 4px 0 10px; }
+
+  .last-session { border-left: 2px solid rgba(255,255,255,0.14); padding: 0 0 0 11px; margin-bottom: 12px; }
+  .last-session.complete { border-left-color: rgba(34,197,94,0.6); }
+  .last-session-top { display: flex; justify-content: space-between; align-items: center; }
+  .link-btn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px 0; }
 
   /* Set logger */
-  .sets-container { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-  .set-row { display: flex; align-items: center; gap: 10px; }
-  .set-check { width: 26px; height: 26px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 13px; font-weight: 700; color: #fff; }
+  .set-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+  .set-check { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; font-size: 14px; font-weight: 700; color: #fff; }
   .set-check.checked { background: #22c55e; border-color: #22c55e; }
-  .set-label { color: rgba(255,255,255,0.4); font-size: 12px; width: 42px; flex-shrink: 0; }
-  .set-input { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; font-size: 12px; padding: 4px 8px; width: 100%; outline: none; }
-  .set-input-group { display: flex; gap: 6px; flex: 1; align-items: center; }
-  .set-input-small { width: 60px; flex-shrink: 0; }
-  .set-input-label { font-size: 10px; color: rgba(255,255,255,0.3); margin-bottom: 2px; }
-  .reps-controls { display: flex; flex-direction: column; gap: 2px; margin-left: -4px; }
-  .reps-arrow { width: 24px; height: 18px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; color: rgba(255,255,255,0.6); font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
-  .reps-arrow:active { background: rgba(255,255,255,0.15); }
-  .weight-quick-select { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
-  .weight-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; color: rgba(255,255,255,0.6); font-size: 11px; font-weight: 600; padding: 4px 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
-  .weight-btn:hover { background: rgba(255,255,255,0.15); }
-  .weight-btn.active { background: #FF6B35; border-color: #FF6B35; color: #fff; }
-  .weight-override-btn { width: 20px; height: 20px; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; margin-left: 4px; }
-  .weight-override-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
-  .set-weight-picker { display: none; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
+  .set-label { color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 600; width: 38px; flex-shrink: 0; }
+  .set-input { background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 600; height: 36px; padding: 0 6px; width: 100%; min-width: 0; outline: none; text-align: center; }
+  .set-input:focus { border-color: var(--accent); }
+  .set-input-group { display: flex; gap: 8px; flex: 1; min-width: 0; align-items: center; }
+  .set-input-small { flex: 1; }
+  .reps-stepper { display: flex; flex: 1.5; min-width: 0; align-items: center; background: rgba(255,255,255,0.05); border-radius: 10px; }
+  .reps-stepper .set-input { background: transparent; -moz-appearance: textfield; }
+  .reps-stepper .set-input::-webkit-inner-spin-button, .reps-stepper .set-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .reps-arrow { width: 30px; height: 36px; flex-shrink: 0; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 16px; cursor: pointer; }
+  .reps-arrow:active { color: #fff; }
+  .weight-picker-block { margin-bottom: 8px; }
+  .weight-quick-select { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; padding: 6px 0 2px; }
+  .weight-quick-select::-webkit-scrollbar { display: none; }
+  .weight-brand { font-size: 10px; color: rgba(255,255,255,0.3); width: 46px; flex-shrink: 0; }
+  .weight-btn { flex-shrink: 0; min-width: 40px; min-height: 30px; background: transparent; border: 1px solid rgba(255,255,255,0.11); border-radius: 999px; color: rgba(255,255,255,0.7); font-size: 12px; font-weight: 600; padding: 4px 10px; cursor: pointer; }
+  .weight-btn:active { background: rgba(255,255,255,0.12); }
+  .weight-override-btn { width: 28px; height: 36px; border-radius: 8px; background: none; border: none; color: rgba(255,255,255,0.35); font-size: 15px; cursor: pointer; flex-shrink: 0; }
+  .set-weight-picker { display: none; gap: 5px; padding: 4px 0 8px 40px; flex-wrap: wrap; }
   .set-weight-picker.open { display: flex; }
-  .set-weight-picker .weight-btn { font-size: 10px; padding: 3px 6px; }
+
+  .feel-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .segmented { display: flex; gap: 3px; background: rgba(255,255,255,0.045); border-radius: 12px; padding: 3px; margin-top: 8px; }
+  .segmented button { flex: 1; min-height: 34px; border: none; border-radius: 9px; background: transparent; color: rgba(255,255,255,0.45); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  /* Progression */
+  .phase-bar { display: flex; gap: 4px; }
+  .phase-seg { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.09); }
+  .prog-status { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: rgba(255,255,255,0.4); margin: 8px 0 14px; }
+  .prog-status b { color: var(--accent); font-weight: 700; }
+  .phase-move { border-top: 1px solid rgba(255,255,255,0.07); padding: 12px 0 8px; }
+  .phase-move-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .phase-move-name { font-size: 14px; font-weight: 700; }
+  .phase-move.done .phase-move-name { color: #22c55e; }
+  .phase-target { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .pb-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,0.07); padding: 12px 0 8px; font-size: 12px; }
+  .pb-row .set-input { width: 104px; flex-shrink: 0; font-size: 12px; }
+  .pb-save { height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--accent); color: #0d0d12; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .coach-note { font-size: 12px; line-height: 1.65; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+  .prog-card { padding: 16px; }
+  .prog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .prog-title { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .prog-count { text-align: right; font-size: 24px; font-weight: 700; line-height: 1; color: var(--accent); }
+  .prog-count span { display: block; font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.35); margin-top: 4px; }
+  .prog-card .prog-status { margin-bottom: 0; }
 
   /* Notes */
   .notes-label { font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 8px; margin-top: 16px; }
@@ -244,12 +292,6 @@
   .today-stat-box { flex: 1; text-align: center; }
   .today-stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
   .today-stat-label { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
-
-  /* Exercise Quick Actions */
-  .exercise-quick-actions { display: flex; gap: 6px; margin-left: auto; }
-  .quick-action-btn { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.4); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
-  .quick-action-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); transform: translateY(-1px); }
-  .quick-action-btn:active { transform: translateY(0); }
 
   @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
   @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
@@ -1575,364 +1617,198 @@ function buildWorkoutDay(dayName) {
   </div>`;
 }
 
+function buildPhaseBar(phases, idx) {
+  return `<div class="phase-bar">${phases.map((p, i) =>
+    `<div class="phase-seg"${i <= idx ? ` style="background:${p.color};opacity:${i === idx ? 1 : 0.45}"` : ''}></div>`).join('')}</div>`;
+}
+
+function buildSetRow(k, i, label, weight, reps, placeholder, equipment) {
+  const eq = (equipment || '').toLowerCase();
+  const isBand = eq.includes('band');
+  const isKB = eq.includes('kettlebell');
+  const hasPicker = equipment && (equipment.includes('DB') || isBand || isKB);
+  const checked = !!(state.setLogs[k] && state.setLogs[k].checked[i]);
+  const buttons = !hasPicker ? '' : isBand
+    ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${i},'${b.value}')">${b.label} <span style="font-size:9px;opacity:0.6">${b.range}</span></button>`).join('')
+    : (isKB ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${i},${w})">${w}</button>`).join('');
+
+  return `<div class="set-row">
+      <button class="set-check${checked ? ' checked' : ''}" onclick="toggleSet('${k}',${i},this)">${checked ? '✓' : ''}</button>
+      <span class="set-label">Set ${label}</span>
+      <div class="set-input-group">
+        <input id="weight-input-${k}-${i}" class="set-input set-input-small" type="text" placeholder="${placeholder}" value="${weight}"
+          onchange="updateWeight('${k}',${i},this.value)" oninput="updateWeight('${k}',${i},this.value)" />
+        <div class="reps-stepper">
+          <button class="reps-arrow" onclick="adjustReps('${k}',${i},-1)">−</button>
+          <input id="reps-input-${k}-${i}" class="set-input" type="number" placeholder="reps" value="${reps}"
+            onchange="updateReps('${k}',${i},this.value)" oninput="updateReps('${k}',${i},this.value)" />
+          <button class="reps-arrow" onclick="adjustReps('${k}',${i},1)">+</button>
+        </div>
+      </div>
+      ${hasPicker ? `<button class="weight-override-btn" onclick="toggleSetWeightPicker('${k}',${i})" title="Change weight for this set">↻</button>` : ''}
+    </div>${hasPicker ? `<div id="set-picker-${k}-${i}" class="set-weight-picker">${buttons}</div>` : ''}`;
+}
+
+function buildCardShell(ex, k, accent, done, badge, meta, extra, body) {
+  const open = !!state.expanded[k];
+  const muscles = ex.muscles
+    ? `<div class="ex-muscles tag-target" onclick="event.stopPropagation();openMuscleModal('${ex.name.replace(/'/g,"\\'")}','${ex.muscles}')">${ex.muscles} ›</div>` : '';
+  return `
+  <div class="exercise-card${done ? ' is-done' : ''}${open ? ' is-open' : ''}" style="--accent:${accent}">
+    <div class="exercise-header" onclick="toggleExercise('${k}')">
+      <div class="ex-rail"></div>
+      <div class="ex-main">
+        <div class="exercise-name-row"><span class="exercise-name">${ex.name}</span>${badge}</div>
+        <div class="ex-meta">${meta}</div>
+        ${muscles}${extra}
+      </div>
+      <span class="chevron"></span>
+    </div>
+    <div id="sets-${k}" class="ex-body" style="display:${open ? 'flex' : 'none'}">${body}</div>
+  </div>`;
+}
+
+function buildExerciseToolbar(k, numSets) {
+  return `<div class="ex-toolbar">
+      <button class="ghost-btn" onclick="copyLastWeek('${k}',${numSets})">Copy last weights</button>
+      <button class="ghost-btn" onclick="skipExercise('${k}')">Skip today</button>
+    </div>`;
+}
+
 function buildExercise(ex, dayName, color) {
   const k = exKey(dayName, ex.name);
-  const open = !!state.expanded[k];
 
   // ── Progression exercise (pull-up or push-up phase work) ──
+  // Set logs are stored flat: [ex0_set0, ex0_set1, ..., ex1_set0, ...]
   if (ex.progression) {
     const prog = getProgressionPhase(ex.progression);
     const phases = ex.progression === 'pullup' ? PULLUP_PHASES : ex.progression === 'pike' ? PIKE_PHASES : PUSHUP_PHASES;
     const phase = phases[prog.phaseIndex];
     const pc = phase.color;
+    const counts = phase.exercises.map(pe => parseInt(pe.sets) || 3);
+    const total = counts.reduce((a, b) => a + b, 0);
 
-    // set log uses phase exercise count
-    const phaseExCount = phase.exercises.length;
-    // log sizing handled below after phaseSetCounts computed; use placeholder here
-    const doneSets = (() => {
-      const l = state.setLogs[k];
-      return l ? l.checked.filter(Boolean).length : 0;
-    })();
-    const _psc = phase.exercises.map(pe => parseInt(pe.sets) || 3);
-    const _fl = state.setLogs[k];
-    const allDone = _fl ? phase.exercises.every((pe, exIdx) => {
-      const offset = _psc.slice(0, exIdx).reduce((a, b) => a + b, 0);
-      const numSets = _psc[exIdx];
-      return Array.from({length: numSets}, (_, s) => _fl.checked[offset + s]).every(Boolean);
-    }) : false;
-
-    const bg = allDone ? 'rgba(34,197,94,0.06)' : `rgba(${pc === '#60B8FF' ? '96,184,255' : pc === '#A78BFA' ? '167,139,250' : pc === '#34D399' ? '52,211,153' : pc === '#F59E0B' ? '245,158,11' : '255,107,53'},0.06)`;
-    const border = allDone ? '1px solid rgba(34,197,94,0.25)' : `1px solid ${pc}40`;
-
-    // Phase progress dots
-    const phaseDots = phases.map((p, i) => {
-      const done = i < prog.phaseIndex;
-      const cur = i === prog.phaseIndex;
-      return `<div style="flex:1;height:3px;border-radius:2px;background:${done ? p.color : (cur ? p.color+'99' : 'rgba(255,255,255,0.1)')}"></div>`;
-    }).join('');
-
-    // Session dots within phase
-    const sessionDots = Array.from({length: prog.sessionsPerPhase}, (_, i) => {
-      const filled = i < prog.sessionsIntoPhase;
-      return `<div style="width:7px;height:7px;border-radius:50%;background:${filled ? pc : 'rgba(255,255,255,0.12)'};border:1px solid ${filled ? pc : 'rgba(255,255,255,0.2)'}"></div>`;
-    }).join('');
-
-    const nextMsg = prog.phaseIndex < phases.length - 1
-      ? `${prog.sessionsUntilNext} session${prog.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${prog.phaseIndex + 2}`
-      : '🏆 Final Phase';
-
-    const typeLabel = ex.progression === 'pullup' ? '🏋️ Pull-up' : ex.progression === 'pike' ? '🔺 Pike Push-up' : '💪 Push-up';
-
-    // Phase exercise rows — each with full per-set logging stored flat in one log key
-    // Layout: [ex0_set0, ex0_set1, ..., ex1_set0, ex1_set1, ...]
-    const phaseSetCounts = phase.exercises.map(pe => parseInt(pe.sets) || 3);
-    const totalPhaseSets = phaseSetCounts.reduce((a, b) => a + b, 0);
-
-    // Last session preview for progression exercise
-    const progLastSession = buildLastSessionPreview(dayName, ex.name, totalPhaseSets, pc);
-    if (!state.setLogs[k] || state.setLogs[k].checked.length !== totalPhaseSets) {
-      state.setLogs[k] = { checked: Array(totalPhaseSets).fill(false), weights: Array(totalPhaseSets).fill(''), reps: Array(totalPhaseSets).fill('') };
+    const lastSession = buildLastSessionPreview(dayName, ex.name, total, pc);
+    if (!state.setLogs[k] || state.setLogs[k].checked.length !== total) {
+      state.setLogs[k] = { checked: Array(total).fill(false), weights: Array(total).fill(''), reps: Array(total).fill('') };
       saveSetLogs();
     }
-    const flatLog = state.setLogs[k];
-    const doneFlat = flatLog.checked.filter(Boolean).length;
+    const log = state.setLogs[k];
+    const offsetOf = i => counts.slice(0, i).reduce((a, b) => a + b, 0);
+    const isMoveDone = i => Array.from({length: counts[i]}, (_, s) => log.checked[offsetOf(i) + s]).every(Boolean);
+    const doneMoves = phase.exercises.filter((_, i) => isMoveDone(i)).length;
+    const allDone = doneMoves === phase.exercises.length;
+    const badge = allDone ? '<span class="ex-badge-done">✓ done</span>'
+      : (doneMoves ? `<span class="ex-badge-progress" style="color:${pc}">${doneMoves}/${phase.exercises.length}</span>` : '');
 
-    const doneExCount = phase.exercises.filter((pe, exIdx) => {
-      const offset = phaseSetCounts.slice(0, exIdx).reduce((a, b) => a + b, 0);
-      const numSets = phaseSetCounts[exIdx];
-      return Array.from({length: numSets}, (_, s) => flatLog.checked[offset + s]).every(Boolean);
-    }).length;
-    const progressBadge = allDone
-      ? '<span class="ex-badge-done">✓ done</span>'
-      : (doneExCount > 0 ? `<span class="ex-badge-progress" style="color:${pc}">${doneExCount}/${phaseExCount} exercises</span>` : '');
-
-    const progQuickCompleteBtn = '';
-
-    const phaseExRows = phase.exercises.map((pe, exIdx) => {
-      const offset = phaseSetCounts.slice(0, exIdx).reduce((a, b) => a + b, 0);
-      const numSets = phaseSetCounts[exIdx];
-
-      // Master weight selector for this phase exercise
-      const peMasterWeightSelector = buildMasterWeightSelector(`${k}-ex${exIdx}`, numSets, ex.eq);
-
-      const setRows = Array.from({length: numSets}, (_, s) => {
-        const fi = offset + s;
-        const checked = flatLog.checked[fi] || false;
-        const weight = (flatLog.weights[fi] || '').replace(/"/g, '&quot;');
-
-        // Small override button for individual set weight changes
-        const hasWeightSelector = ex.eq && (ex.eq.includes('DB') || ex.eq.toLowerCase().includes('band') || ex.eq.toLowerCase().includes('kettlebell'));
-        const overrideBtn = hasWeightSelector ? `<button class="weight-override-btn" onclick="toggleSetWeightPicker('${k}',${fi})" title="Change weight for this set">↻</button>` : '';
-
-        const pickerButtons = hasWeightSelector ? (ex.eq.toLowerCase().includes('band')
-          ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${fi},'${b.value}')"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}</button>`).join('')
-          : (ex.eq.toLowerCase().includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${fi},${w})">${w}</button>`).join('')
-        ) : '';
-
-        const picker = hasWeightSelector ? `<div id="set-picker-${k}-${fi}" class="set-weight-picker">${pickerButtons}</div>` : '';
-
-        // Auto-fill with target reps from phase exercise
-        const targetReps = parseInt((pe.reps || '').toString().split('–')[0]) || '';
-        const reps = (flatLog.reps && flatLog.reps[fi]) || targetReps;
-
-        return `<div class="set-row" style="margin-top:5px">
-          <button class="set-check${checked ? ' checked' : ''}" onclick="toggleSet('${k}',${fi},this)">${checked ? '✓' : ''}</button>
-          <span class="set-label">Set ${s + 1}</span>
-          <div class="set-input-group">
-            <input id="weight-input-${k}-${fi}" class="set-input set-input-small" type="text" placeholder="lbs" value="${weight}"
-              onchange="updateWeight('${k}',${fi},this.value)" oninput="updateWeight('${k}',${fi},this.value)" />
-            <input id="reps-input-${k}-${fi}" class="set-input set-input-small" type="number" placeholder="reps" value="${reps}"
-              onchange="updateReps('${k}',${fi},this.value)" oninput="updateReps('${k}',${fi},this.value)" />
-            <div class="reps-controls">
-              <button class="reps-arrow" onclick="adjustReps('${k}',${fi},1)">▲</button>
-              <button class="reps-arrow" onclick="adjustReps('${k}',${fi},-1)">▼</button>
-            </div>
-          </div>
-          ${overrideBtn}
-        </div>${picker}`;
+    const moves = phase.exercises.map((pe, exIdx) => {
+      const targetReps = parseInt((pe.reps || '').toString().split('–')[0]) || '';
+      const rows = Array.from({length: counts[exIdx]}, (_, s) => {
+        const fi = offsetOf(exIdx) + s;
+        const weight = (log.weights[fi] || '').replace(/"/g, '&quot;');
+        return buildSetRow(k, fi, s + 1, weight, (log.reps && log.reps[fi]) || targetReps, 'lbs', ex.eq);
       }).join('');
-
-      const peAllDone = Array.from({length: numSets}, (_, s) => flatLog.checked[offset + s]).every(Boolean);
-      const peBg = peAllDone ? 'rgba(34,197,94,0.08)' : 'rgba(255,255,255,0.04)';
-      const peBorder = peAllDone ? '1px solid rgba(34,197,94,0.35)' : '1px solid rgba(255,255,255,0.08)';
-      const peDoneBadge = peAllDone ? '<span style="font-size:11px;font-weight:700;color:#22c55e;margin-left:6px">✓ done</span>' : '';
-
       return `
-      <div style="background:${peBg};border:${peBorder};border-radius:10px;padding:10px 12px;margin-bottom:6px;transition:all 0.3s">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-          <div style="display:flex;align-items:center;gap:4px">
-            <span style="font-size:13px;font-weight:600;color:${peAllDone ? '#22c55e' : '#fff'}">${pe.name}</span>
-            ${peDoneBadge}
-          </div>
-          <span style="font-size:11px;font-weight:700;background:${pc}22;color:${pc};border-radius:8px;padding:2px 9px;flex-shrink:0;margin-left:8px">${pe.sets} × ${pe.reps}</span>
+      <div class="phase-move${isMoveDone(exIdx) ? ' done' : ''}">
+        <div class="phase-move-head">
+          <span class="phase-move-name">${pe.name}${isMoveDone(exIdx) ? ' ✓' : ''}</span>
+          <span class="phase-target">${pe.sets} × ${pe.reps}</span>
         </div>
-        <button onclick="var el=document.getElementById('how-${k}-${exIdx}');el.style.display=el.style.display==='none'?'block':'none'"
-          style="background:none;border:none;padding:0;cursor:pointer;margin-bottom:6px">
-          <span style="font-size:11px;color:${pc};font-weight:600">👁️ Show setup & cues ▾</span>
-        </button>
-        <div id="how-${k}-${exIdx}" style="display:none;font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:8px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.07)">${pe.note}</div>
-        ${peMasterWeightSelector}
-        ${setRows}
+        <button class="text-btn" onclick="var el=document.getElementById('how-${k}-${exIdx}');el.style.display=el.style.display==='none'?'block':'none'">Setup &amp; cues ▾</button>
+        <div id="how-${k}-${exIdx}" class="info-box" style="display:none">${pe.note}</div>
+        ${buildMasterWeightSelector(`${k}-ex${exIdx}`, counts[exIdx], ex.eq)}
+        ${rows}
       </div>`;
     }).join('');
 
-    return `
-  <div class="exercise-card" style="background:${bg};border:${border}">
-    <div class="exercise-header">
-      <div style="flex:1" onclick="toggleExercise('${k}')">
-        <div class="exercise-name-row">
-          <span class="exercise-name">${ex.name}</span>
-          ${progressBadge}
-        </div>
-        <div class="exercise-tags">
-          <span class="tag" style="background:${pc}22;color:${pc}">Phase ${phase.phase} — ${phase.label}</span>
-          <span class="tag tag-muted">${ex.eq}</span>
-          <span class="tag tag-muted">rest ${ex.rest}</span>
-          ${ex.muscles ? `<span class="tag tag-muted tag-target" style="color:rgba(255,255,255,0.55)" onclick="event.stopPropagation();openMuscleModal('${ex.name.replace(/'/g,"\\'")}','${ex.muscles}')">🎯 ${ex.muscles}</span>` : ''}
-        </div>
+    const first = phase.exercises[0];
+    const unit = first.reps && first.reps.includes('sec') ? 'sec' : 'reps';
+    const pb = state.progPBs[k + '__' + first.name];
+    const isFinal = prog.phaseIndex >= phases.length - 1;
+
+    const body = `
+      ${buildPhaseBar(phases, prog.phaseIndex)}
+      <div class="prog-status">
+        <span><b>Session ${prog.sessionsIntoPhase + 1}</b> of ${prog.sessionsPerPhase}</span>
+        <span>${isFinal ? '🏆 Final phase' : `${prog.sessionsUntilNext} to Phase ${prog.phaseIndex + 2}`}</span>
       </div>
-      <div class="exercise-quick-actions">
-        <button class="quick-action-btn" onclick="event.stopPropagation();copyLastWeek('${k}',${totalPhaseSets})" title="Copy last session's weights">📋</button>
-        <button class="quick-action-btn" onclick="event.stopPropagation();skipExercise('${k}')" title="Skip this exercise">⏭️</button>
+      ${prog.sessionsUntilNext === 0 && !isFinal ? `<button class="primary-soft" onclick="advanceProgPhase('${ex.progression}')">Ready to advance → Phase ${prog.phaseIndex + 2}</button>` : ''}
+      ${buildExerciseToolbar(k, total)}
+      ${lastSession}
+      ${moves}
+      <div class="pb-row">
+        <div style="flex:1">${pb ? `<b style="color:${pc}">🏆 ${pb.value} ${unit}</b> <span style="opacity:0.4;font-size:10px">${pb.date}</span>` : '<span style="opacity:0.35">No PB yet</span>'}</div>
+        <input type="number" class="set-input" id="prog-pb-input-${k}" placeholder="PB (${unit})" />
+        <button class="pb-save" onclick="saveProgPB('${k}','${first.name.replace(/'/g,"\\'")}',document.getElementById('prog-pb-input-${k}').value,'${unit}')">Save</button>
       </div>
-      <span class="chevron" onclick="toggleExercise('${k}')" style="cursor:pointer;padding:0 8px">${open ? '▲' : '▼'}</span>
-    </div>
-    <div id="sets-${k}" style="display:${open ? 'flex' : 'none'};flex-direction:column;gap:0;margin-top:12px">
-      <div style="display:flex;gap:3px;margin-bottom:8px">${phaseDots}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div style="display:flex;gap:5px;align-items:center">${sessionDots}</div>
-        <div style="font-size:11px;font-weight:600;color:${pc}">Session ${prog.sessionsIntoPhase + 1} of ${prog.sessionsPerPhase}</div>
-      </div>
-      <div style="font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:10px">${nextMsg}</div>
-      ${prog.sessionsUntilNext === 0 && prog.phaseIndex < phases.length - 1 ? `
-        <button onclick="advanceProgPhase('${ex.progression}')" style="width:100%;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);border-radius:10px;color:#22c55e;font-size:13px;font-weight:700;padding:10px;cursor:pointer;margin-bottom:10px;font-family:'DM Sans',sans-serif">
-          🚀 Ready to advance → Phase ${prog.phaseIndex + 2}
-        </button>` : ''}
-      ${progLastSession}
-      ${progQuickCompleteBtn}
-      ${phaseExRows}
-      ${(() => {
-        const pe = phase.exercises[0];
-        const pbKey = k + '__' + pe.name;
-        const pb = state.progPBs[pbKey];
-        const unit = pe.reps && pe.reps.includes('sec') ? 'sec' : 'reps';
-        const pbDisplay = pb ? `<span style="color:${pc};font-weight:700">🏆 Best: ${pb.value}${unit} <span style="font-size:9px;opacity:0.5">${pb.date}</span></span>` : `<span style="color:rgba(255,255,255,0.3)">No PB yet</span>`;
-        return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-bottom:4px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.07)">
-          <div style="font-size:11px;flex:1">${pbDisplay}</div>
-          <input type="number" id="prog-pb-input-${k}" placeholder="Log PB (${unit})" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:7px;padding:5px 9px;color:#fff;font-size:12px;width:120px;outline:none;font-family:'DM Sans',sans-serif" />
-          <button onclick="saveProgPB('${k}','${pe.name.replace(/'/g,"\\'")}',document.getElementById('prog-pb-input-${k}').value,'${unit === 'sec' ? 'sec' : 'reps'}')" style="background:${pc}22;border:1px solid ${pc}55;border-radius:7px;color:${pc};font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:'DM Sans',sans-serif">Save</button>
-        </div>`;
-      })()}
-      <div style="background:${pc}10;border:1px solid ${pc}25;border-radius:10px;padding:9px 12px;margin-top:8px;margin-bottom:6px">
-        <button onclick="var el=document.getElementById('why-${k}');el.style.display=el.style.display==='none'?'block':'none'"
-          style="background:none;border:none;padding:0;cursor:pointer;width:100%;text-align:left">
-          <span style="font-size:11px;color:${pc};font-weight:700;text-transform:uppercase;letter-spacing:1px">Why this phase? ▾</span>
-        </button>
-        <div id="why-${k}" style="display:none;font-size:12px;color:rgba(255,255,255,0.5);line-height:1.7;margin-top:7px">${phase.why}</div>
-      </div>
-      <div style="background:${pc}10;border-left:3px solid ${pc};border-radius:0 8px 8px 0;padding:8px 11px;margin-top:4px">
-        <div style="font-size:10px;color:${pc};font-weight:700;margin-bottom:2px">Coach note</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.6">${phase.tip}</div>
-      </div>
-    </div>
-  </div>`;
+      <button class="text-btn" onclick="var el=document.getElementById('why-${k}');el.style.display=el.style.display==='none'?'block':'none'">Why this phase? ▾</button>
+      <div id="why-${k}" class="info-box" style="display:none">${phase.why}</div>
+      <div class="coach-note"><b style="color:${pc}">Coach note · </b>${phase.tip}</div>`;
+
+    return buildCardShell(ex, k, pc, allDone, badge,
+      `<b>Phase ${phase.phase} · ${phase.label}</b> · ${ex.eq} · ${ex.rest} rest`, '', body);
   }
 
   // ── Standard exercise ──
   const log = getLog(dayName, ex.name, ex.sets, ex.circuit);
   const doneSets = log.checked.filter(Boolean).length;
   const allDone = doneSets === ex.sets;
-
-  const bg = allDone ? 'rgba(34,197,94,0.06)' : 'rgba(255,255,255,0.05)';
-  const border = allDone ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.08)';
-
-  const progressBadge = allDone
-    ? '<span class="ex-badge-done">✓ done</span>'
-    : (doneSets > 0 ? `<span class="ex-badge-progress" style="color:${color}">${doneSets}/${ex.sets}</span>` : '');
+  const prInfo = state.prs[k];
+  const badge = (allDone ? '<span class="ex-badge-done">✓ done</span>'
+    : (doneSets > 0 ? `<span class="ex-badge-progress" style="color:${color}">${doneSets}/${ex.sets}</span>` : ''))
+    + (prInfo ? `<span class="pr-badge">🏆 ${prInfo.weight} lbs</span>` : '');
 
   const prevW = state.prevWeights[k] || [];
-  const prInfo = state.prs[k];
-
-  // Last session preview
-  const lastSessionPreview = buildLastSessionPreview(dayName, ex.name, ex.sets, color);
-
-  // Master weight selector (shows once at top)
-  const masterWeightSelector = buildMasterWeightSelector(k, ex.sets, ex.eq);
-
-  // Quick complete button
-  const allSetsComplete = log.checked.every(Boolean);
-  const quickCompleteBtn = !allSetsComplete ? `
-    <button onclick="markAllSetsComplete('${k}',${ex.sets})" style="width:100%;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;color:#22c55e;font-size:12px;font-weight:600;padding:8px;cursor:pointer;margin-bottom:10px;font-family:'DM Sans',sans-serif;transition:all 0.2s">
-      ✅ Mark all ${ex.sets} sets complete
-    </button>` : '';
-
   const sets = Array.from({length: ex.sets}, (_, s) => {
-    const checked = log.checked[s] || false;
-    const weight = (log.weights[s] || '').replace(/"/g, '&quot;');
-    const hint = (!weight && prevW[s]) ? prevW[s] : '';
-
-    // Small override button for individual set weight changes
-    const hasWeightSelector = ex.eq && (ex.eq.includes('DB') || ex.eq.toLowerCase().includes('band') || ex.eq.toLowerCase().includes('kettlebell'));
-    const overrideBtn = hasWeightSelector ? `<button class="weight-override-btn" onclick="toggleSetWeightPicker('${k}',${s})" title="Change weight for this set">↻</button>` : '';
-
-    const pickerButtons = hasWeightSelector ? (ex.eq.toLowerCase().includes('band')
-      ? BAND_COLORS.map(b => `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setIndividualWeight('${k}',${s},'${b.value}')"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}</button>`).join('')
-      : (ex.eq.toLowerCase().includes('kettlebell') ? KB_WEIGHTS : DB_WEIGHTS).map(w => `<button class="weight-btn" onclick="setIndividualWeight('${k}',${s},${w})">${w}</button>`).join('')
-    ) : '';
-
-    const picker = hasWeightSelector ? `<div id="set-picker-${k}-${s}" class="set-weight-picker">${pickerButtons}</div>` : '';
-
-    // Auto-fill with target reps if not already set
-    const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || '';
-    const reps = (log.reps && log.reps[s]) || targetReps;
-
-    // Circuit exercise — store crunches reps in weights[s], leg raises in reps[s], plank secs in a separate field via reps with offset
-    const circuitCrunches = ex.circuit ? (log.weights[s] || '') : '';
-    const circuitLegs = ex.circuit ? (log.reps && log.reps[s] || '') : '';
-    const circuitPlank = ex.circuit ? (log.weights[s + ex.sets] || '') : '';
-
     if (ex.circuit) {
-      return `<div class="set-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding:10px 0">
-        <div style="display:flex;align-items:center;gap:8px;width:100%">
-          <button class="set-check${checked?' checked':''}" onclick="toggleSet('${k}',${s},this)">${checked?'✓':''}</button>
-          <span class="set-label" style="font-weight:700">Set ${s+1}</span>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;padding-left:32px">
-          <div style="display:flex;flex-direction:column;gap:3px">
-            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Crunches</span>
-            <input type="number" placeholder="reps" value="${circuitCrunches}"
-              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
-              oninput="updateWeight('${k}',${s},this.value)" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:3px">
-            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Leg Raises</span>
-            <input type="number" placeholder="reps" value="${circuitLegs}"
-              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
-              oninput="updateReps('${k}',${s},this.value)" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:3px">
-            <span style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px">Plank (sec)</span>
-            <input type="number" placeholder="sec" value="${circuitPlank}"
-              style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 8px;color:#fff;font-size:13px;width:100%;outline:none;font-family:'DM Sans',sans-serif;text-align:center"
-              oninput="updateWeight('${k}',${s + ex.sets},this.value)" />
-          </div>
-        </div>
+      // Circuit: crunches in weights[s], leg raises in reps[s], plank secs in weights[s + sets]
+      const checked = log.checked[s] || false;
+      const field = (label, value, handler, idx) => `
+        <label style="flex:1;min-width:0"><span class="micro-label">${label}</span>
+          <input type="number" class="set-input" value="${value}" oninput="${handler}('${k}',${idx},this.value)" /></label>`;
+      return `<div class="set-row">
+        <button class="set-check${checked ? ' checked' : ''}" onclick="toggleSet('${k}',${s},this)">${checked ? '✓' : ''}</button>
+        ${field('Crunch', log.weights[s] || '', 'updateWeight', s)}
+        ${field('Leg raise', (log.reps && log.reps[s]) || '', 'updateReps', s)}
+        ${field('Plank s', log.weights[s + ex.sets] || '', 'updateWeight', s + ex.sets)}
       </div>`;
     }
-
-    return `<div class="set-row">
-      <button class="set-check${checked?' checked':''}" onclick="toggleSet('${k}',${s},this)">${checked?'✓':''}</button>
-      <span class="set-label">Set ${s+1}</span>
-      <div class="set-input-group">
-        <input id="weight-input-${k}-${s}" class="set-input set-input-small" type="text" placeholder="${hint || (ex.eq && ex.eq.toLowerCase().includes('band') ? 'band' : 'lbs')}" value="${weight}"
-          onchange="updateWeight('${k}',${s},this.value)" oninput="updateWeight('${k}',${s},this.value)" />
-        <input id="reps-input-${k}-${s}" class="set-input set-input-small" type="number" placeholder="reps" value="${reps}"
-          onchange="updateReps('${k}',${s},this.value)" oninput="updateReps('${k}',${s},this.value)" />
-        <div class="reps-controls">
-          <button class="reps-arrow" onclick="adjustReps('${k}',${s},1)">▲</button>
-          <button class="reps-arrow" onclick="adjustReps('${k}',${s},-1)">▼</button>
-        </div>
-      </div>
-      ${overrideBtn}
-    </div>${picker}`;
+    const weight = (log.weights[s] || '').replace(/"/g, '&quot;');
+    const hint = (!weight && prevW[s]) ? prevW[s] : '';
+    const targetReps = parseInt((ex.reps || '').toString().split('–')[0]) || '';
+    const placeholder = hint || (ex.eq && ex.eq.toLowerCase().includes('band') ? 'band' : 'lbs');
+    return buildSetRow(k, s, s + 1, weight, (log.reps && log.reps[s]) || targetReps, placeholder, ex.eq);
   }).join('');
-  const prBadge = prInfo ? `<span class="pr-badge">🏆 PR: ${prInfo.weight} lbs</span>` : '';
 
-  return `
-  <div class="exercise-card" style="background:${bg};border:${border}">
-    <div class="exercise-header">
-      <div style="flex:1" onclick="toggleExercise('${k}')">
-        <div class="exercise-name-row">
-          <span class="exercise-name">${ex.name}</span>
-          ${progressBadge}
-          ${prBadge}
-        </div>
-        <div class="exercise-tags">
-          <span class="tag" style="background:${color}22;color:${color}">${ex.sets} sets × ${ex.reps}</span>
-          <span class="tag tag-muted">${ex.eq}</span>
-          <span class="tag tag-muted">rest ${ex.rest}</span>
-          ${ex.muscles ? `<span class="tag tag-muted tag-target" style="color:rgba(255,255,255,0.55)" onclick="event.stopPropagation();openMuscleModal('${ex.name.replace(/'/g,"\\'")}','${ex.muscles}')">🎯 ${ex.muscles}</span>` : ''}
-          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'up' ? `<span class="tag" style="background:rgba(34,197,94,0.12);color:#22c55e">↑ Go heavier</span>` : ''}
-          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'ok' ? `<span class="tag" style="background:rgba(96,184,255,0.12);color:#60B8FF">✓ Stay here</span>` : ''}
-          ${ex.eq && ex.eq.includes('DB') && state.weightFeel[k] === 'down' ? `<span class="tag" style="background:rgba(245,158,11,0.12);color:#F59E0B">↓ Try lighter</span>` : ''}
-        </div>
+  const isDB = ex.eq && ex.eq.includes('DB');
+  const feel = state.weightFeel[k];
+  const FEELS = { up: ['↑ Go heavier', '34,197,94', '#22c55e'], ok: ['✓ Stay here', '96,184,255', '#60B8FF'], down: ['↓ Try lighter', '245,158,11', '#F59E0B'] };
+  const feelNote = isDB && FEELS[feel] ? `<div class="ex-feel" style="color:${FEELS[feel][2]}">${FEELS[feel][0]} next time</div>` : '';
+  const feelBlock = !isDB ? '' : `<div class="feel-block">
+      <div class="micro-label">How did the weight feel?</div>
+      <div class="segmented">${[['up','Light'],['ok','Just right'],['down','Heavy']].map(([v, label]) =>
+        `<button onclick="setWeightFeel('${k}','${v}')"${feel === v ? ` style="background:rgba(${FEELS[v][1]},0.16);color:${FEELS[v][2]}"` : ''}>${label}</button>`).join('')}
       </div>
-      <div class="exercise-quick-actions">
-        <button class="quick-action-btn" onclick="event.stopPropagation();copyLastWeek('${k}',${ex.sets})" title="Copy last session's weights">📋</button>
-        <button class="quick-action-btn" onclick="event.stopPropagation();skipExercise('${k}')" title="Skip this exercise">⏭️</button>
-      </div>
-      <span class="chevron" onclick="toggleExercise('${k}')" style="cursor:pointer;padding:0 8px">${open ? '▲' : '▼'}</span>
-    </div>
-    <div id="sets-${k}" style="display:${open?'flex':'none'};flex-direction:column;gap:6px;margin-top:10px">
-      ${lastSessionPreview}
-      ${ex.setup ? `<div style="margin-bottom:8px">
-        <button onclick="toggleSetup('${k}')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;color:rgba(255,255,255,0.5);font-size:11px;font-weight:600;cursor:pointer;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;font-family:'DM Sans',sans-serif">
-          <span>👁️ ${state.setupVisible[k] ? 'Hide' : 'Show'} setup & cues</span>
-          <span style="font-size:10px">${state.setupVisible[k] ? '▲' : '▼'}</span>
-        </button>
-        <div id="setup-${k}" style="display:${state.setupVisible[k] ? 'block' : 'none'};background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:11px 13px;margin-top:6px">
-          <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Setup &amp; Cues</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.55);line-height:1.8">${ex.setup}</div>
-        </div>
-      </div>` : ''}
-      ${masterWeightSelector}
-      ${quickCompleteBtn}
+    </div>`;
+
+  const setup = !ex.setup ? '' : `<div>
+      <button class="text-btn" onclick="toggleSetup('${k}')">
+        <span>${state.setupVisible[k] ? 'Hide' : 'Show'} setup &amp; cues</span><span>${state.setupVisible[k] ? '▴' : '▾'}</span>
+      </button>
+      <div id="setup-${k}" class="info-box" style="display:${state.setupVisible[k] ? 'block' : 'none'}">${ex.setup}</div>
+    </div>`;
+
+  const body = `
+      ${buildExerciseToolbar(k, ex.sets)}
+      ${buildLastSessionPreview(dayName, ex.name, ex.sets, color)}
+      ${setup}
+      ${buildMasterWeightSelector(k, ex.sets, ex.eq)}
       ${sets}
-      ${ex.eq && ex.eq.includes('DB') ? (() => {
-        const feel = state.weightFeel[k];
-        const noteText = feel === 'up' ? '↑ Go heavier next session' : feel === 'down' ? '↓ Try lighter next session' : null;
-        return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">
-          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">How did the weight feel?</div>
-          <div style="display:flex;gap:6px">
-            <button onclick="setWeightFeel('${k}','up')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='up'?'rgba(34,197,94,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='up'?'rgba(34,197,94,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='up'?'#22c55e':'rgba(255,255,255,0.5)'}">↑ Too easy</button>
-            <button onclick="setWeightFeel('${k}','ok')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='ok'?'rgba(96,184,255,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='ok'?'rgba(96,184,255,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='ok'?'#60B8FF':'rgba(255,255,255,0.5)'}">✓ Good</button>
-            <button onclick="setWeightFeel('${k}','down')" style="flex:1;padding:8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid ${feel==='down'?'rgba(245,158,11,0.6)':'rgba(255,255,255,0.1)'};background:${feel==='down'?'rgba(245,158,11,0.15)':'rgba(255,255,255,0.04)'};color:${feel==='down'?'#F59E0B':'rgba(255,255,255,0.5)'}">↓ Too hard</button>
-          </div>
-          ${feel==='up' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#22c55e;text-align:center">↑ Go heavier next session</div>` : feel==='ok' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#60B8FF;text-align:center">✓ Stay at this weight</div>` : feel==='down' ? `<div style="margin-top:7px;font-size:11px;font-weight:700;color:#F59E0B;text-align:center">↓ Try lighter next session</div>` : ''}
-        </div>`;
-      })() : ''}
-    </div>
-  </div>`;
+      ${log.checked.every(Boolean) ? '' : `<button class="primary-soft" style="margin-top:10px;margin-bottom:0" onclick="markAllSetsComplete('${k}',${ex.sets})">Mark all ${ex.sets} sets complete</button>`}
+      ${feelBlock}`;
+
+  return buildCardShell(ex, k, color, allDone, badge,
+    `<b>${ex.sets} × ${ex.reps}</b> · ${ex.eq} · ${ex.rest} rest`, feelNote, body);
 }
 
 const SUNDAY_GUIDED_SETS = {};
@@ -2102,81 +1978,34 @@ function buildSunday() {
 
 // ── Progression Overview (Calendar tab) ──────────────────
 function buildProgressionOverview() {
-  const puProg = getProgressionPhase('pullup');
-  const psProg = getProgressionPhase('pushup');
-  const puPhase = PULLUP_PHASES[puProg.phaseIndex];
-  const psPhase = PUSHUP_PHASES[psProg.phaseIndex];
-
-  function miniPhaseBar(phases, idx) {
-    return phases.map((p, i) => {
-      const done = i < idx;
-      const cur = i === idx;
-      const w = cur ? 'font-weight:700' : '';
-      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
-        <div style="width:100%;height:5px;border-radius:3px;background:${done ? p.color : (cur ? p.color+'99' : 'rgba(255,255,255,0.1)')}"></div>
-        <span style="font-size:8px;color:${cur ? p.color : 'rgba(255,255,255,0.2)'};${w}">P${p.phase}</span>
-      </div>`;
-    }).join('');
+  function card(type, title, phases) {
+    const prog = getProgressionPhase(type);
+    const phase = phases[prog.phaseIndex];
+    const next = prog.phaseIndex < phases.length - 1
+      ? `${prog.sessionsUntilNext} session${prog.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${prog.phaseIndex + 2}`
+      : '🏆 Final phase';
+    return `
+    <div class="prog-card" style="--accent:${phase.color}">
+      <div class="prog-head">
+        <div>
+          <div class="micro-label">${title}</div>
+          <div class="prog-title">Phase ${phase.phase} · ${phase.label}</div>
+        </div>
+        <div class="prog-count">${prog.sessionCount}<span>sessions</span></div>
+      </div>
+      ${buildPhaseBar(phases, prog.phaseIndex)}
+      <div class="prog-status">
+        <span><b>${Math.min(prog.sessionsIntoPhase, prog.sessionsPerPhase)}/${prog.sessionsPerPhase}</b> this phase</span>
+        <span>${next}</span>
+      </div>
+    </div>`;
   }
-
-  const puDots = Array.from({length: puProg.sessionsPerPhase}, (_, i) => {
-    const filled = i < puProg.sessionsIntoPhase;
-    return `<div style="width:9px;height:9px;border-radius:50%;background:${filled ? puPhase.color : 'rgba(255,255,255,0.12)'};border:1.5px solid ${filled ? puPhase.color : 'rgba(255,255,255,0.15)'}"></div>`;
-  }).join('');
-
-  const psDots = Array.from({length: psProg.sessionsPerPhase}, (_, i) => {
-    const filled = i < psProg.sessionsIntoPhase;
-    return `<div style="width:9px;height:9px;border-radius:50%;background:${filled ? psPhase.color : 'rgba(255,255,255,0.12)'};border:1.5px solid ${filled ? psPhase.color : 'rgba(255,255,255,0.15)'}"></div>`;
-  }).join('');
-
-
-  const puNext = puProg.phaseIndex < PULLUP_PHASES.length - 1
-    ? `${puProg.sessionsUntilNext} session${puProg.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${puProg.phaseIndex + 2}`
-    : '🏆 Final Phase';
-  const psNext = psProg.phaseIndex < PUSHUP_PHASES.length - 1
-    ? `${psProg.sessionsUntilNext} session${psProg.sessionsUntilNext !== 1 ? 's' : ''} to Phase ${psProg.phaseIndex + 2}`
-    : '🏆 Final Phase';
 
   return `
   <div style="margin-bottom:20px">
-    <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:10px">📈 Progression Tracker</div>
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">🏋️ Pull-up Bar · Wed & Fri</div>
-          <div style="font-size:13px;font-weight:700;color:${puPhase.color}">Phase ${puPhase.phase} — ${puPhase.label}</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${puPhase.color}">${puProg.sessionCount}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,0.3)">sessions</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:4px;margin-bottom:8px">${miniPhaseBar(PULLUP_PHASES, puProg.phaseIndex)}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;gap:5px">${puDots}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3)">${puNext}</div>
-      </div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">💪 Push-ups · Mon & Fri</div>
-          <div style="font-size:13px;font-weight:700;color:${psPhase.color}">Phase ${psPhase.phase} — ${psPhase.label}</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${psPhase.color}">${psProg.sessionCount}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,0.3)">sessions</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:4px;margin-bottom:8px">${miniPhaseBar(PUSHUP_PHASES, psProg.phaseIndex)}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;gap:5px">${psDots}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.3)">${psNext}</div>
-      </div>
-    </div>
-
+    <div class="micro-label" style="margin-bottom:10px">Progression tracker</div>
+    ${card('pullup', 'Pull-up bar · Wed & Fri', PULLUP_PHASES)}
+    ${card('pushup', 'Push-up · Mon & Fri', PUSHUP_PHASES)}
   </div>`;
 }
 
@@ -2465,19 +2294,16 @@ function buildLastSessionPreview(dayName, exName, numSets, color) {
   if (!data) return '';
 
   const checkmark = data.allComplete ? '✓' : `${data.completedSets}/${data.totalSets}`;
-  const borderColor = data.allComplete ? 'rgba(34,197,94,0.3)' : 'rgba(245,158,11,0.3)';
-  const bgColor = data.allComplete ? 'rgba(34,197,94,0.08)' : 'rgba(245,158,11,0.08)';
-
   const safeDay = encodeURIComponent(dayName);
   const safeEx  = encodeURIComponent(exName);
-  return `<div style="background:${bgColor};border:1px solid ${borderColor};border-radius:10px;padding:10px 12px;margin-bottom:10px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-      <div style="font-size:10px;color:rgba(255,255,255,0.4)">📅 Last session (${data.dateStr})</div>
-      <button onclick="openProgressChart('${safeDay}','${safeEx}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif">📈 History</button>
+  return `<div class="last-session${data.allComplete ? ' complete' : ''}">
+    <div class="last-session-top">
+      <span class="micro-label">Last · ${data.dateStr}</span>
+      <button class="link-btn" onclick="openProgressChart('${safeDay}','${safeEx}')">History ›</button>
     </div>
-    <div style="font-size:13px;color:#fff;font-weight:600;margin-bottom:3px">${data.weight ? data.weight + ' lbs • ' : ''}${data.repsDisplay} ${checkmark}</div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:${data.suggestion ? '4px' : '0'}">${data.volume ? 'Volume: ' + data.volume + ' lbs' : ''}</div>
-    ${data.suggestion ? `<div style="font-size:11px;color:${color};line-height:1.5;margin-top:4px">${data.suggestion}</div>` : ''}
+    <div style="font-size:13px;font-weight:600">${data.weight ? data.weight + ' lbs • ' : ''}${data.repsDisplay} ${checkmark}</div>
+    ${data.volume ? `<div style="font-size:11px;color:rgba(255,255,255,0.35)">Volume: ${data.volume} lbs</div>` : ''}
+    ${data.suggestion ? `<div style="font-size:11px;color:${color};line-height:1.5;margin-top:3px">${data.suggestion}</div>` : ''}
   </div>`;
 }
 
@@ -2503,41 +2329,20 @@ function buildMasterWeightSelector(k, numSets, equipment) {
   const isBand = equipment.toLowerCase().includes('band');
   const isKB = equipment.toLowerCase().includes('kettlebell');
 
+  const chip = (v, label) => `<button class="weight-btn" onclick="setAllWeights('${k}',${numSets},${v})">${label}</button>`;
+  const wrap = (title, rows) => `<div class="weight-picker-block"><div class="micro-label">${title}</div>${rows}</div>`;
+
   if (isBand) {
-    const buttons = BAND_COLORS.map(b =>
-      `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setAllWeights('${k}',${numSets},'${b.value}')">
-        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${b.hex};margin-right:4px;vertical-align:middle"></span>${b.label}<span style="font-size:9px;opacity:0.6;margin-left:4px">${b.range}</span>
-      </button>`
-    ).join('');
-    return `<div style="margin-bottom:8px">
-      <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Band color for all sets</div>
-      <div class="weight-quick-select">${buttons}</div>
-    </div>`;
+    return wrap('Band for all sets', `<div class="weight-quick-select">${BAND_COLORS.map(b =>
+      `<button class="weight-btn" style="border-color:${b.hex};color:${b.hex}" onclick="setAllWeights('${k}',${numSets},'${b.value}')">${b.label} <span style="font-size:9px;opacity:0.6">${b.range}</span></button>`
+    ).join('')}</div>`);
   }
-
   if (isKB) {
-    const buttons = KB_WEIGHTS.map(w =>
-      `<button class="weight-btn" onclick="setAllWeights('${k}',${numSets},${w})">${w}</button>`
-    ).join('');
-    return `<div style="margin-bottom:8px">
-      <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Kettlebell weight for all sets</div>
-      <div class="weight-quick-select">${buttons}</div>
-    </div>`;
+    return wrap('Kettlebell for all sets', `<div class="weight-quick-select">${KB_WEIGHTS.map(w => chip(w, w)).join('')}</div>`);
   }
-
-  const groups = DB_WEIGHT_SETS.map(set =>
-    `<div style="margin-bottom:6px">
-      <div style="font-size:9px;color:rgba(255,255,255,0.25);margin-bottom:4px">${set.label}</div>
-      <div class="weight-quick-select">${set.weights.map(w =>
-        `<button class="weight-btn" onclick="setAllWeights('${k}',${numSets},${w})">${w}</button>`
-      ).join('')}</div>
-    </div>`
-  ).join('');
-
-  return `<div style="margin-bottom:8px">
-    <div style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:6px">Set weight for all sets</div>
-    ${groups}
-  </div>`;
+  return wrap('Weight for all sets', DB_WEIGHT_SETS.map(set =>
+    `<div class="weight-quick-select"><span class="weight-brand">${set.label}</span>${set.weights.map(w => chip(w, w)).join('')}</div>`
+  ).join(''));
 }
 
 function setAllWeights(k, numSets, weight) {
@@ -3126,12 +2931,10 @@ function closeChartModal(e) {
 function toggleExercise(k) {
   state.expanded[k] = !state.expanded[k];
   const container = document.getElementById('sets-' + k);
-  const card = container && container.closest('.exercise-card');
-  // Re-render only the inner toggle to avoid losing input focus
+  // Toggle in place (no re-render) to avoid losing input focus
   if (container) {
     container.style.display = state.expanded[k] ? 'flex' : 'none';
-    const chev = container.previousElementSibling && container.previousElementSibling.querySelector('.chevron');
-    if (chev) chev.textContent = state.expanded[k] ? '▲' : '▼';
+    container.closest('.exercise-card').classList.toggle('is-open', state.expanded[k]);
   }
 }
 
@@ -3145,8 +2948,8 @@ function toggleSetup(k) {
     if (btn) {
       const span = btn.querySelector('span');
       const chevron = btn.querySelectorAll('span')[1];
-      if (span) span.textContent = `👁️ ${state.setupVisible[k] ? 'Hide' : 'Show'} setup & cues`;
-      if (chevron) chevron.textContent = state.setupVisible[k] ? '▲' : '▼';
+      if (span) span.textContent = `${state.setupVisible[k] ? 'Hide' : 'Show'} setup & cues`;
+      if (chevron) chevron.textContent = state.setupVisible[k] ? '▴' : '▾';
     }
   }
 }
@@ -3403,9 +3206,7 @@ function updateExerciseBadge(k) {
   const card = container.closest('.exercise-card');
   if (!card) return;
 
-  // Update card border/background
-  card.style.background = allDone ? 'rgba(34,197,94,0.06)' : 'rgba(255,255,255,0.05)';
-  card.style.border = allDone ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.08)';
+  card.classList.toggle('is-done', allDone);
 
   // Update progress badge
   const nameRow = card.querySelector('.exercise-name-row');
@@ -4599,153 +4400,6 @@ function showGuidedDone() {
 <!-- ========================================== -->
 
 <style>
-@media (max-width: 768px) {
-  
-  /* 1. COMPACT SWIPEABLE CALENDAR */
-  div[style*="display: flex; gap:"], .day-selector-container {
-    display: flex !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    gap: 8px !important;
-    padding: 8px 12px !important;
-  }
-  
-  div[style*="display: flex; gap:"]::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  /* 2. BORDERLESS FLAT CARD RE-ARCHITECTURING */
-  .exercise-row, div[style*="border-bottom: 1px"], div[style*="margin-bottom:"] {
-    background: #121218 !important; /* Rich deep iOS dark mode background */
-    border: none !important;
-    border-radius: 0px !important;
-    padding: 16px 14px !important;
-    margin-bottom: 0px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
-
-  /* Completely strip out all generic interior boxed frames & card borders */
-  .exercise-row div, 
-  div[style*="padding: 16px"], 
-  div[style*="padding: 20px"], 
-  div[style*="background-color:"] {
-    background-color: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-  }
-
-  /* 3. ULTRA-INTEGRATED PLATE SELECTOR DRAWER */
-  /* Remove gaps, align brand names beautifully beside their values */
-  div[style*="color:rgba(255,255,255,0.35)"], div[style*="opacity:0.35"] {
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    color: #3b82f6 !important; /* Highlights brand to look intentional */
-    letter-spacing: 0.05em !important;
-    margin: 8px 0 4px 0 !important;
-  }
-
-  div[style*="display: flex; flex-wrap: wrap"] {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-    padding: 4px 0 10px 0 !important;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.1) !important; /* Sleek structural dividers */
-  }
-
-  /* Style weights as modern borderless touch elements */
-  button[style*="width:"], div[style*="grid-template-columns"] button {
-    height: 32px !important;
-    min-width: 46px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: white !important;
-    border: none !important;
-    margin: 0 !important;
-  }
-
-  /* 4. HIGH-DENSITY NATIVE INPUT FIELDS */
-  div[style*="display: grid; grid-template-columns"] {
-    display: grid !important;
-    gap: 8px !important;
-    padding: 6px 0 !important;
-    align-items: center !important;
-  }
-
-  input[type="number"], input[style*="width:"] {
-    height: 38px !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    font-size: 15px !important;
-    font-weight: bold !important;
-    color: white !important;
-    text-align: center !important;
-  }
-
-  /* Dynamic scale effect for set-completion checkboxes */
-  div[style*="border-radius: 50%"], div[style*="width: 40px"] {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 10px !important;
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  }
-
-  /* 5. COHESIVE TRIPLE-SEGMENTED FEEDBACK CONTROLLER */
-  /* Re-maps the difficulty buttons into a premium tab-bar widget */
-  div[style*="display: flex; justify-content: space-between; gap:"] {
-    display: flex !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border-radius: 12px !important;
-    padding: 3px !important;
-    margin-top: 12px !important;
-    gap: 4px !important;
-  }
-
-  button[onclick*="Too easy"], button[onclick*="Good"], button[onclick*="Too hard"] {
-    flex: 1 !important;
-    height: 36px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    border-radius: 9px !important;
-    background: transparent !important;
-    border: none !important;
-    color: #9ca3af !important;
-    margin: 0 !important;
-  }
-
-  /* Interactive state style for tapped options */
-  button[onclick*="Too easy"]:active, button[onclick*="Good"]:active, button[onclick*="Too hard"]:active {
-    background: rgba(255, 255, 255, 0.1) !important;
-    color: white !important;
-  }
-
-  /* 6. CONSOLIDATED ACTION BUTTONS */
-  button[onclick*="Mark"] {
-    min-height: 44px !important;
-    border-radius: 10px !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    margin-top: 10px !important;
-    border: none !important;
-    background: #10b981 !important; /* Premium Emerald Accent */
-  }
-
-  button[onclick*="setup"], button[onclick*="cues"] {
-    height: 32px !important;
-    font-size: 13px !important;
-    border-radius: 8px !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    margin-bottom: 8px !important;
-  }
-}
-
 /* Elegant Rest Timer Widget */
 .rest-timer-card {
   position: fixed;
