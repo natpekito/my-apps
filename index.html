@@ -5206,6 +5206,30 @@ function showGuidedDone() {
   .focus-btns { display: flex; gap: 8px; margin-top: 10px; }
   .focus-btns button { flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #ffffff14; font-size: 13px; font-weight: 700; }
   .done-set { width: 100%; min-height: 56px; margin-top: 10px; border: none; border-radius: 16px; background: #fff; color: #0d0d12 !important; font-size: 18px; font-weight: 700; }
+  /* small top card */
+  .day-header.tidy .steps, .day-header.tidy .meter-text, .day-header.tidy .day-emoji, .day-header.tidy .day-focus, .day-header.tidy .change-pill, .day-header.tidy .links button:first-child, .day-header.tidy .warm-list { display: none !important; }
+  .day-header.tidy .meter { height: 4px; }
+  .day-header.tidy .day-title { cursor: pointer; font-size: 30px; min-height: 40px; }
+  .day-header.tidy .day-title::after { content: " ▾"; font-size: 18px; }
+  .day-header.tidy.more .day-title::after { content: " ▴"; }
+  .day-header.tidy .links { justify-content: center; margin-top: -6px; }
+  .day-header.tidy .links button { flex: 0 0 auto; background: none; font-weight: 600; opacity: .8; padding: 0 16px; }
+  .day-header.tidy > #session-timer { flex-direction: column; align-items: flex-end; gap: 0; background: none; border: none; padding: 0; cursor: pointer; align-self: center; }
+  .day-header.tidy #session-timer-dot, .day-header.tidy #session-pause-btn { display: none !important; }
+  .day-header.tidy.paused.begun #session-timer-label { display: block; order: 2; opacity: .8; color: #fff !important; }
+  /* weight first, feel last */
+  .ex-body > .feel-block { display: none !important; }
+  .ex-body.gate > :not(.pick) { display: none !important; }
+  .pick { display: flex; flex-direction: column; gap: 10px; }
+  .pick > b { font-size: 17px; }
+  .pick .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick .choices button { flex: 1 0 68px; min-height: 48px; border-radius: 12px; border: 2px solid #ffffff1f; background: none; font-size: 15px; font-weight: 700; }
+  .pick .choices button.on { background: #fff; color: #0d0d12 !important; border-color: #fff; }
+  .pick .done-set:disabled { opacity: .35; }
+  .pick .undo { background: none; border: none; min-height: 44px; font-size: 13px; font-weight: 600; opacity: .7; }
+  #app .exercise-card.asking { order: 1 !important; opacity: 1; }
+  .all-moves { background: none; border: none; min-height: 44px; font-weight: 700; font-size: 14px; }
+  .ready ol { text-align: left; padding-left: 22px; line-height: 1.9; font-size: 14px; }
 </style>
 <script>
 (() => {
@@ -5286,6 +5310,14 @@ function showGuidedDone() {
     skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
     change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
     head.append(steps, meter, text, start, links, warmList);
+    const title = head.querySelector('.day-title');
+    title.setAttribute('role', 'button');
+    title.setAttribute('aria-label', title.textContent + ', change workout');
+    title.onclick = () => change.click();
+    head.querySelector('#session-timer').onclick = e => {
+      if (e.target.closest('button') || !begun()) return;
+      pauseSessionTimer(); tidy();
+    };
     const finish = head.querySelector('.complete-btn');
     if (finish) list.append(finish);
     if (skipped().length) {
@@ -5324,6 +5356,7 @@ function showGuidedDone() {
     put(skip, 'hidden', warm || all);
     put(change, 'textContent', more ? 'Close' : 'Change');
     put(head.querySelector('.warm-list'), 'hidden', !moves);
+    head.classList.toggle('paused', !!state.sessionPaused);
     focus(cards);
   }
   // Closed until you start, then only the current exercise is open
@@ -5336,16 +5369,27 @@ function showGuidedDone() {
     toggle(k);
   };
   const keyOf = card => card.querySelector('.ex-body').id.slice(5);
+  const ASKED = 'natalia-asked';
+  const asked = () => { const a = lsGet(ASKED, {}); return a.day === todayKey() ? a.keys : []; };
+  const weighted = body => !!body.querySelector('.weight-picker-block');
+  const waiting = c => c.classList.contains('is-done') && c.classList.contains('is-open') && weighted(c.querySelector('.ex-body')) && !asked().includes(keyOf(c));
+  const advance = advanceToNextExercise;
+  window.advanceToNextExercise = k => {
+    const body = document.getElementById('sets-' + k);
+    if (body && weighted(body) && !asked().includes(k)) return;
+    advance(k);
+  };
   let seen = '';
 
   function focus(cards) {
     const go = started();
     app.classList.toggle('started', go);
-    const todo = cards.filter(c => !c.classList.contains('is-done'));
+    const todo = cards.filter(c => !c.classList.contains('is-done') || waiting(c));
+    cards.forEach(c => c.classList.toggle('asking', waiting(c)));
     const sig = state.activeDay + go + (cards.length - todo.length);
     if (cards.length && sig !== seen) {
       seen = sig;
-      cards.forEach(c => { if (c.classList.contains('is-open') && (!go || c.classList.contains('is-done'))) toggle(keyOf(c)); });
+      cards.forEach(c => { if (c.classList.contains('is-open') && (!go || (c.classList.contains('is-done') && !waiting(c)))) toggle(keyOf(c)); });
       if (go && todo.length && !todo.some(c => c.classList.contains('is-open'))) window.toggleExercise(keyOf(todo[0]));
     }
     const now = go ? todo.find(c => c.classList.contains('is-open')) || todo[0] : null;
@@ -5365,14 +5409,21 @@ function showGuidedDone() {
     let at = rows.findIndex(r => !ticked(r));
     const finished = at < 0;
     if (finished) at = rows.length - 1;
-    const sig = rows.map(r => ticked(r) ? 1 : 0).join('');
+    const k = body.id.slice(5);
+    const inputs = rows.map(r => r.querySelector('.set-input-small')).filter(Boolean);
+    const gate = weighted(body) && !rows.some(ticked) && inputs.every(i => !i.value);
+    const ask = weighted(body) && finished && !asked().includes(k);
+    const sig = rows.map(r => ticked(r) ? 1 : 0).join('') + (gate ? 'g' : '') + (ask ? 'a' : '');
     if (body.dataset.sets === sig) return;
     body.dataset.sets = sig;
     rows.forEach((r, i) => r.classList.toggle('focus-off', i !== at));
     body.querySelectorAll('.set-weight-picker').forEach(p => p.classList.remove('open'));
     body.querySelectorAll('.phase-move').forEach(m => m.classList.toggle('focus-off', !m.contains(rows[at])));
     body.classList.toggle('last', finished || at === rows.length - 1);
-    body.querySelectorAll('.focus, .done-set').forEach(n => n.remove());
+    body.querySelectorAll('.focus, .done-set, .pick').forEach(n => n.remove());
+    body.classList.toggle('gate', gate || ask);
+    if (gate) return chooseWeight(body, k, rows);
+    if (ask) return rate(body, k, rows);
     // progression moves count their own sets
     const group = rows[at].closest('.phase-move');
     const mine = group ? rows.filter(r => group.contains(r)) : rows;
@@ -5398,6 +5449,63 @@ function showGuidedDone() {
       body.append(bar);
     }
   }
+  function chooseWeight(body, k, rows) {
+    const all = [...body.querySelectorAll('.weight-picker-block .weight-btn')].map(b => {
+      const value = b.getAttribute('onclick').match(/,\s*'?([^,')]+)'?\)$/)[1];
+      return { value, label: parseFloat(value) ? value : value + ' band', color: b.style.borderColor };
+    });
+    if (all.every(o => parseFloat(o.value))) all.sort((a, b) => a.value - b.value);
+    const last = (state.prevWeights[k] || []).filter(w => w && w !== 'skipped').pop();
+    let at = all.findIndex(o => o.value === String(last));
+    const feel = state.weightFeel[k];
+    let why = at >= 0 ? 'Same as last time' : '';
+    if (at >= 0 && (feel === 'down' || comebackActive()) && at > 0) { at--; why = 'A little lighter today'; }
+    else if (at >= 0 && feel === 'up' && at < all.length - 1) { at++; why = 'A step up: last time felt light'; }
+    const box = el('div', 'pick', '<b>Choose your weight</b><div class="choices"></div><span class="dim">' + why + '</span><button class="done-set">Start sets</button>');
+    const go = box.querySelector('.done-set');
+    go.disabled = at < 0;
+    all.forEach((o, i) => {
+      const b = el('button', i === at ? 'on' : '', o.label);
+      if (o.color) b.style.borderColor = o.color;
+      b.onclick = () => { at = i; go.disabled = false; [...b.parentElement.children].forEach(x => x.classList.toggle('on', x === b)); };
+      box.querySelector('.choices').append(b);
+    });
+    go.onclick = () => {
+      begin(); setAllWeights(k, rows.length, all[at].value);
+      delete body.dataset.sets; oneSet(body);
+    };
+    body.append(box);
+  }
+
+  function rate(body, k, rows) {
+    const box = el('div', 'pick', '<b>How did the weight feel?</b><div class="choices"></div><button class="undo">Undo last set</button>');
+    [['up', 'Light'], ['ok', 'Just right'], ['down', 'Heavy']].forEach(([value, label]) => {
+      const b = el('button', '', label);
+      b.onclick = () => {
+        state.weightFeel[k] = value; lsSet(WEIGHT_FEEL_KEY, state.weightFeel);
+        lsSet(ASKED, { day: todayKey(), keys: [...asked(), k] });
+        advance(k);
+      };
+      box.querySelector('.choices').append(b);
+    });
+    box.querySelector('.undo').onclick = () => rows[rows.length - 1].querySelector('.set-check').click();
+    body.append(box);
+  }
+
+  // The full warm-up list lives inside the warm-up; opening it pauses the countdown
+  new MutationObserver(() => {
+    const ready = document.querySelector('#guided-stretch-overlay .ready');
+    if (!ready || ready.querySelector('.all-moves') || guidedStretch.stretches !== WARMUP_STRETCHES) return;
+    const see = el('button', 'all-moves', 'See all moves');
+    see.onclick = () => {
+      clearInterval(guidedStretch.interval);
+      see.textContent = 'Countdown paused. Skip countdown to begin.';
+      see.after(el('ol', '', WARMUP_STRETCHES.map(m => '<li>' + m.name + '</li>').join('')));
+      see.onclick = null;
+    };
+    ready.append(see);
+  }).observe(document.getElementById('guided-stretch-overlay') || document.body, { childList: true, subtree: true });
+
   new MutationObserver(tidy).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   // Finishing the guided warm-up unlocks the workout button
   new MutationObserver(() => {
