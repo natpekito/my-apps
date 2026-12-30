@@ -478,7 +478,7 @@ const FOOD_DATABASE = {
   'flax seeds': [2, 3], 'chia seeds': [2, 5], 'pb powder': [8, 2], 'peanut butter powder': [8, 2],
 
   // Custom recipes
-  'protein smoothie': [28, 23], 'my protein smoothie': [28, 23], 'smoothie': [28, 23],
+  'protein smoothie': [26, 10], 'my protein smoothie': [26, 10], 'smoothie': [26, 10],
 };
 
 
@@ -498,7 +498,8 @@ function fsave(change) {
   try { localStorage.setItem('natalia-nutrition-tracker', JSON.stringify({ data })); } catch (e) { alert('Could not save.'); }
   render();
 }
-const myFoods = () => jget('natalia-my-foods', [{ name: 'Protein smoothie', protein: 28, fiber: 23 }, { name: 'Greek yogurt (1 cup)', protein: 20, fiber: 0 }, { name: 'Chicken breast (100g)', protein: 31, fiber: 0 }, { name: 'Egg (1 large)', protein: 6, fiber: 0 }]);
+try { const l = JSON.parse(localStorage.getItem('natalia-my-foods')); if (l) localStorage.setItem('natalia-my-foods', JSON.stringify(l.map(f => f.name === 'Protein smoothie' && f.fiber === 23 ? { ...f, protein: 26, fiber: 10 } : f))); } catch (e) {}
+const myFoods = () => jget('natalia-my-foods', [{ name: 'Protein smoothie', protein: 26, fiber: 10 }, { name: 'Greek yogurt (1 cup)', protein: 20, fiber: 0 }, { name: 'Chicken breast (100g)', protein: 31, fiber: 0 }, { name: 'Egg (1 large)', protein: 6, fiber: 0 }]);
 const setMine = list => { localStorage.setItem('natalia-my-foods', JSON.stringify(list)); render(); };
 function addMine(i) { const f = myFoods()[i], x = +val('serv'); fsave(d => d[F.meal].push({ name: (x === 1 ? '' : x + ' × ') + f.name, protein: f.protein * x, fiber: f.fiber * x })); }
 function guess() {
@@ -537,6 +538,12 @@ function nextStep(d) {
   if (fb > 0) return ['🌾 Almost there', `${Math.ceil(fb)} g fiber left. Try fruit or beans.`];
   return ['🏆 All three goals hit!', 'Your muscles have what they asked for today.'];
 }
+function tookCreatine() { const c = jget('natalia-creatine', {}), k = fkey(F.off); if (c[k]) delete c[k]; else c[k] = true; localStorage.setItem('natalia-creatine', JSON.stringify(c)); render(); }
+function creatineCard() {
+  const c = jget('natalia-creatine', {}), done = c[fkey(F.off)];
+  let n = 0; for (let o = c[fkey(0)] ? 0 : -1; c[fkey(o)]; o--) n++;
+  return `<div class="panel"><button class="b" aria-pressed="${!!done}" style="width:100%;padding:16px;font-size:16px;background:${done ? '#34D39955' : '#ffffff0f'}" onclick="tookCreatine()">${done ? 'Took creatine ✓' : 'Tap when you take creatine (5 g)'}</button><div style="text-align:center;margin-top:8px">🔥 ${n} day${n === 1 ? '' : 's'} streak</div></div>`;
+}
 function buildFoodTab() {
   const data = fdata(), d = fday(data, F.off), date = new Date(); date.setDate(date.getDate() + F.off);
   const [title, tip] = nextStep(d), week = [-6,-5,-4,-3,-2,-1,0];
@@ -546,9 +553,12 @@ function buildFoodTab() {
     <div style="display:flex">${GOALS.map(g => ring(g, d)).join('')}</div>
     <div style="margin-top:16px;font-size:19px;font-weight:700">${title}</div><div style="opacity:.7">${tip}</div>
     <div style="display:flex;justify-content:space-between;margin-top:14px">${week.map(o => { const x = new Date(); x.setDate(x.getDate() + o); const hit = fday(data, o).totalProtein >= goal('protein',90); return `<div style="text-align:center;font-size:11px">${'SMTWTFS'[x.getDay()]}<div style="width:30px;height:30px;border-radius:50%;margin-top:4px;display:grid;place-items:center;background:${hit ? '#FF6B35' : '#ffffff12'}">${hit ? '🔥' : ''}</div></div>`; }).join('')}</div></div>
+  ${creatineCard()}
   <div class="panel"><div class="panel-title">Tap what you ate</div>
     <div class="r"><select aria-label="Meal" onchange="F.meal=this.value;render()">${MEALS.map(m => `<option ${m===F.meal?'selected':''}>${m}</option>`).join('')}</select><select id="serv" aria-label="Servings">${[.5,1,1.5,2,3].map(x => `<option value="${x}" ${x===1?'selected':''}>${x} serving${x>1?'s':''}</option>`).join('')}</select></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${myFoods().map((f,i) => `<button class="b" style="padding:14px 8px" onclick="addMine(${i})"><div style="font-size:30px">${EMO(f.name)}</div>${esc(f.name)}<div style="color:#FF6B35;margin-top:4px">+${f.protein} g protein</div></button>`).join('')}</div>
+    <div class="r"><button class="b" style="flex:1;background:#60B8FF55;padding:16px;font-size:16px" onclick="fsave(d=>d.water=(d.water||0)+24)">🍼 1 Owala (+24 oz)</button></div>
+    <div style="text-align:center;margin-top:6px;opacity:.7">${+((d.water||0)/24).toFixed(1)} of ${+(goal('water',64)/24).toFixed(1)} bottles</div>
     <div class="r">${[8,16].map(x => `<button class="b" style="flex:1;background:#60B8FF33;padding:14px" onclick="fsave(d=>d.water=(d.water||0)+${x})">💧 +${x} oz</button>`).join('')}<button class="b" onclick="fsave(d=>d.water=Math.max(0,(d.water||0)-8))">−8</button></div></div>
   <details class="panel" ${F.edit ? 'open' : ''}><summary class="panel-title">${F.edit ? 'Edit entry' : '➕ Something else'}</summary>
     <div class="r"><input id="fn" placeholder="Food, e.g. 2 eggs" oninput="guess()"></div>
