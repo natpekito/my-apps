@@ -522,24 +522,45 @@ async function nimp(file) {
 const GOALS = [['Protein','protein',90,'totalProtein','g','#FF6B35'],['Fiber','fiber',25,'totalFiber','g','#34D399'],['Water','water',64,'water','oz','#60B8FF']];
 const bars = d => GOALS.map(([l,k,def,f,u,c]) => `<div>${l}: <b>${Math.round(d[f]||0)}</b> / ${goal(k,def)} ${u}</div><div class="bar"><i style="width:${Math.min(100,(d[f]||0)/goal(k,def)*100)}%;background:${c}"></i></div>`).join('');
 const foodSummary = () => `<div class="panel fd" onclick="setView('food')"><div class="micro-label">Today's nutrition</div>${bars(fday(fdata(), 0))}</div>`;
+const EMO = n => [['smoothie','🥤'],['shake','🥤'],['yogurt','🥣'],['chicken','🍗'],['egg','🥚'],['salmon','🐟'],['tuna','🐟'],['beef','🥩'],['bean','🫘'],['lentil','🫘'],['milk','🥛'],['berr','🫐']].find(x => n.toLowerCase().includes(x[0]))?.[1] || '🍽️';
+const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
+F.meal = mealNow();
+function ring([l,k,def,f,u,c], d) {
+  const v = Math.round(d[f] || 0), g = goal(k, def), pc = Math.min(100, v / g * 100);
+  return `<div style="text-align:center;flex:1"><div style="width:92px;height:92px;margin:auto;border-radius:50%;background:conic-gradient(${c} ${pc}%,#ffffff17 0);display:grid;place-items:center;box-shadow:0 0 22px ${c}${pc ? '55' : '00'}"><div style="width:74px;height:74px;border-radius:50%;background:#15151d;display:grid;place-content:center"><b style="font-size:24px">${v}</b><small style="opacity:.5">of ${g}${u}</small></div></div><div style="margin-top:8px;font-weight:700;color:${c}">${pc >= 100 ? '✓ ' : ''}${l}</div></div>`;
+}
+function nextStep(d) {
+  const p = goal('protein',90) - (d.totalProtein || 0), w = goal('water',64) - (d.water || 0), fb = goal('fiber',25) - (d.totalFiber || 0);
+  if (!d.totalProtein && !d.water) return ['👋 Start here', 'Tap a food you ate, or add a glass of water.'];
+  if (p > 0) { const best = [...myFoods()].sort((x, y) => y.protein - x.protein)[0]; return [`💪 ${Math.ceil(p)} g protein to go`, best ? `Idea: ${esc(best.name)} has ${best.protein} g.` : 'Add a protein food.']; }
+  if (w > 0) return ['💧 Protein done!', `${Math.ceil(w)} oz of water left.`];
+  if (fb > 0) return ['🌾 Almost there', `${Math.ceil(fb)} g fiber left. Try fruit or beans.`];
+  return ['🏆 All three goals hit!', 'Your muscles have what they asked for today.'];
+}
 function buildFoodTab() {
   const data = fdata(), d = fday(data, F.off), date = new Date(); date.setDate(date.getDate() + F.off);
-  const week = [-6,-5,-4,-3,-2,-1,0].map(o => fday(data, o));
+  const [title, tip] = nextStep(d), week = [-6,-5,-4,-3,-2,-1,0];
   return `<div class="fd">
-  <div class="panel"><div class="r" style="margin:0 0 10px;justify-content:space-between"><button class="b" aria-label="Previous day" onclick="F.off--;F.edit=null;render()">‹</button><b>${F.off ? date.toDateString() : 'Today'}</b><button class="b" aria-label="Next day" onclick="F.off=Math.min(0,F.off+1);F.edit=null;render()">›</button></div>${bars(d)}
-    <div class="r">${[-8,8,16].map(x => `<button class="b" onclick="fsave(d=>d.water=Math.max(0,(d.water||0)+${x}))">${x>0?'+':''}${x} oz</button>`).join('')}</div></div>
-  <div class="panel"><div class="panel-title">My foods</div>
-    <div class="r"><select aria-label="Meal" onchange="F.meal=this.value">${MEALS.map(m => `<option ${m===F.meal?'selected':''}>${m}</option>`).join('')}</select><select id="serv" aria-label="Servings">${[.5,1,1.5,2,3].map(x => `<option value="${x}" ${x===1?'selected':''}>${x} serving${x>1?'s':''}</option>`).join('')}</select></div>
-    ${myFoods().map((f,i) => `<div class="r"><button class="b" style="flex:1;text-align:left" onclick="addMine(${i})">+ ${esc(f.name)} (${f.protein} g protein)</button><button class="b" aria-label="Remove saved food" onclick="if(confirm('Remove this saved food?'))setMine(myFoods().filter((_,j)=>j!==${i}))">✕</button></div>`).join('')}</div>
-  <div class="panel"><div class="panel-title">${F.edit ? 'Edit entry' : 'Add another food'}</div>
-    <input id="fn" placeholder="Food, e.g. 2 eggs" oninput="guess()">
+  <div class="panel" style="background:linear-gradient(150deg,#3b2a6b,#15151d 65%)">
+    <div class="r" style="margin:0 0 12px;justify-content:space-between"><button class="b" aria-label="Previous day" onclick="F.off--;F.edit=null;render()">‹</button><b>${F.off ? date.toDateString() : 'Today'}</b><button class="b" aria-label="Next day" onclick="F.off=Math.min(0,F.off+1);F.edit=null;render()">›</button></div>
+    <div style="display:flex">${GOALS.map(g => ring(g, d)).join('')}</div>
+    <div style="margin-top:16px;font-size:19px;font-weight:700">${title}</div><div style="opacity:.7">${tip}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px">${week.map(o => { const x = new Date(); x.setDate(x.getDate() + o); const hit = fday(data, o).totalProtein >= goal('protein',90); return `<div style="text-align:center;font-size:11px">${'SMTWTFS'[x.getDay()]}<div style="width:30px;height:30px;border-radius:50%;margin-top:4px;display:grid;place-items:center;background:${hit ? '#FF6B35' : '#ffffff12'}">${hit ? '🔥' : ''}</div></div>`; }).join('')}</div></div>
+  <div class="panel"><div class="panel-title">Tap what you ate</div>
+    <div class="r"><select aria-label="Meal" onchange="F.meal=this.value;render()">${MEALS.map(m => `<option ${m===F.meal?'selected':''}>${m}</option>`).join('')}</select><select id="serv" aria-label="Servings">${[.5,1,1.5,2,3].map(x => `<option value="${x}" ${x===1?'selected':''}>${x} serving${x>1?'s':''}</option>`).join('')}</select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${myFoods().map((f,i) => `<button class="b" style="padding:14px 8px" onclick="addMine(${i})"><div style="font-size:30px">${EMO(f.name)}</div>${esc(f.name)}<div style="color:#FF6B35;margin-top:4px">+${f.protein} g protein</div></button>`).join('')}</div>
+    <div class="r">${[8,16].map(x => `<button class="b" style="flex:1;background:#60B8FF33;padding:14px" onclick="fsave(d=>d.water=(d.water||0)+${x})">💧 +${x} oz</button>`).join('')}<button class="b" onclick="fsave(d=>d.water=Math.max(0,(d.water||0)-8))">−8</button></div></div>
+  <details class="panel" ${F.edit ? 'open' : ''}><summary class="panel-title">${F.edit ? 'Edit entry' : '➕ Something else'}</summary>
+    <div class="r"><input id="fn" placeholder="Food, e.g. 2 eggs" oninput="guess()"></div>
     <div class="r"><input id="fp" type="number" inputmode="decimal" placeholder="Protein g"><input id="ff" type="number" inputmode="decimal" placeholder="Fiber g"></div>
-    <div class="r"><button class="primary-soft" onclick="saveFood()">${F.edit ? 'Save change' : 'Add to ' + F.meal}</button><button class="b" onclick="keepFood()">Save to My foods</button></div></div>
-  ${MEALS.map(m => `<div class="panel"><div class="r" style="margin:0;justify-content:space-between"><div class="panel-title" style="text-transform:capitalize">${m}</div><button class="b" onclick="repeat('${m}')">Same as day before</button></div>
-    ${d[m].map((f,i) => `<div class="r"><span style="flex:1">${esc(f.name)}<br><small>${Math.round(f.protein)} g protein, ${Math.round(f.fiber)} g fiber</small></span><button class="b" onclick="editFood('${m}',${i})">Edit</button><button class="b" aria-label="Delete" onclick="F.edit=null;fsave(d=>d.${m}.splice(${i},1))">✕</button></div>`).join('')}</div>`).join('')}
-  <div class="panel"><div class="micro-label">Last 7 days</div><div>Protein goal hit on ${week.filter(x => x.totalProtein >= goal('protein',90)).length} of 7 days</div>
+    <div class="r"><button class="primary-soft" onclick="saveFood()">${F.edit ? 'Save change' : 'Add to ' + F.meal}</button><button class="b" onclick="keepFood()">Save as tile</button></div></details>
+  <div class="panel"><div class="panel-title">Your plate</div>
+    ${MEALS.map(m => `<div class="r" style="justify-content:space-between"><b style="text-transform:capitalize">${m}</b><button class="b" onclick="repeat('${m}')">Same as day before</button></div>
+    ${d[m].map((f,i) => `<div class="r"><span style="font-size:22px">${EMO(f.name)}</span><span style="flex:1">${esc(f.name)}<br><small>${Math.round(f.protein)} g protein, ${Math.round(f.fiber)} g fiber</small></span><button class="b" onclick="editFood('${m}',${i})">Edit</button><button class="b" aria-label="Delete" onclick="F.edit=null;fsave(d=>d.${m}.splice(${i},1))">✕</button></div>`).join('')}`).join('')}</div>
+  <details class="panel"><summary class="panel-title">⚙️ Goals and saved foods</summary>
     ${GOALS.map(([l,k,def,,u]) => `<div class="r"><span style="flex:1">${l} goal (${u})</span><input type="number" style="width:90px" value="${goal(k,def)}" onchange="localStorage.setItem('natalia-${k}-goal',this.value);render()"></div>`).join('')}
-    <div class="r"><label>Import old food log<input type="file" accept=".json" onchange="nimp(this.files[0])"></label></div></div></div>`;
+    ${myFoods().map((f,i) => `<div class="r"><span style="flex:1">${esc(f.name)}</span><button class="b" onclick="if(confirm('Remove this tile?'))setMine(myFoods().filter((_,j)=>j!==${i}))">Remove</button></div>`).join('')}
+    <div class="r"><label>Import old food log<input type="file" accept=".json" onchange="nimp(this.files[0])"></label></div></details></div>`;
 }
 </script>
 <script>
