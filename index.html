@@ -1095,6 +1095,9 @@ const PLAN = {
   const incline = mk('Incline Dumbbell Curls',3,'10–12','DB','Biceps','Sit back on the incline bench, let your arms hang, and curl without swinging your elbows forward.');
   PLAN.Friday.exercises = PLAN.Friday.exercises.map(e => e.name === 'Dumbbell Bicep Curls' ? incline : e);
   PLAN.Saturday.exercises.push(g('Kettlebell Romanian Deadlifts',2,'8–12'));
+  PLAN.Friday.exercises = [g('Dumbbell Shoulder Press',3,'8–10'), g('Lateral Raises',3,'12–15'), g('Rear Delt Raises',2,'12–15'), incline, g('Overhead Tricep Extension',3,'10–12'), g('Hammer Curls',2,'10–12'), g('Plank',3,'30 sec')];
+  PLAN.Friday.focus = 'Shoulders · Arms';
+  PLAN.Saturday.exercises = PLAN.Saturday.exercises.filter(e => e.name !== 'Arnold Press');
   Object.values(PLAN).forEach(d => (d.exercises||[]).forEach(e => {
     if (/Curl|Raise|Extension|Face Pull/.test(e.name) && e.name !== 'Leg Raises') e.rest = '90 sec';
     else if (/Pull-up|Push-up|Dips|Press|Deadlift|Row|Squat|Thrust/.test(e.name)) e.rest = '2 min';
