@@ -1749,7 +1749,7 @@ function buildWorkoutDay(dayName) {
       <span id="session-timer-label" style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">${state.sessionPaused ? 'Paused' : 'Session'}</span>
       <span id="session-timer-val" style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.7)">${getSessionTimerDisplay() || '00:00'}</span>
       <button id="session-pause-btn" onclick="pauseSessionTimer()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:rgba(255,255,255,0.5);font-size:11px;cursor:pointer;padding:2px 8px;font-family:'DM Sans',sans-serif;margin-left:4px">${state.sessionPaused ? '▶' : '⏸'}</button>
-      <button onclick="resetSessionTimer()" style="background:none;border:none;color:rgba(255,255,255,0.2);font-size:10px;cursor:pointer;padding:0 0 0 4px;font-family:'DM Sans',sans-serif">↺</button>
+      <button class="timer-reset" onclick="if (confirm('Reset the workout timer to 00:00?')) resetSessionTimer()">↺ Reset</button>
     </div>
 
     <button class="complete-btn${complete?' done':''}" onclick="toggleToday()">
@@ -5868,6 +5868,10 @@ body::before, body::after { opacity: 0 !important; }
 .mz-list h4 { font-size: 12px; font-weight: 700; color: #ffffff99; margin-bottom: 6px; }
 .mz-list div { font-size: 15px; font-weight: 700; line-height: 1.7; color: #fff; }
 .mz-list.secondary div { font-weight: 500; }
+</style>
+<style>
+#session-timer .timer-reset { display: none; }
+#app .day-header.tidy.begun #session-timer .timer-reset { display: block; order: 3; min-height: 32px; margin-top: 4px; padding: 0 12px; border-radius: 99px; border: 1px solid #ffffff80; background: #00000040; color: #fff; font: 700 12px 'DM Sans', sans-serif; cursor: pointer; }
 </style>
 </body>
 <!-- ========================================== -->
