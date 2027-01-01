@@ -5659,6 +5659,12 @@ function showGuidedDone() {
 #app .bento > .exercise-card.exercise-card.exercise-card { background: color-mix(in srgb, var(--focus-color) 10%, #1b1b24) !important; border-left: 4px solid var(--focus-color) !important; }
 #app .bento > .exercise-card.exercise-card.up-next, #app .bento > .exercise-card.exercise-card.now { background: color-mix(in srgb, var(--focus-color) 35%, #1b1b24) !important; }
 </style>
+<style>/* brighter colour, higher contrast */
+#app .day-header { background: linear-gradient(135deg, var(--focus-color), color-mix(in srgb, var(--focus-color) 65%, #000)) !important; }
+#app .bento > .exercise-card.exercise-card.up-next, #app .bento > .exercise-card.exercise-card.now { background: linear-gradient(135deg, color-mix(in srgb, var(--focus-color) 85%, #000), color-mix(in srgb, var(--focus-color) 55%, #000)) !important; }
+#app .bento > .exercise-card:not(.up-next):not(.now) :is(.exercise-name, .ex-name, h3) { color: color-mix(in srgb, var(--focus-color) 45%, #fff) !important; }
+#app .bento > .exercise-card * { opacity: 1; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
