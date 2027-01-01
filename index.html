@@ -1782,13 +1782,14 @@ function wrapNote(b) {
   saveNoteForDay(todayKey());
 }
 function buildWrapUp(day) {
-  const feel = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}')[todayKey()];
+  const feel = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}')[todayKey()], v = day.post;
   return `<div class="wrap-card"><div class="wrap-title">How did it feel?</div>
-    <div class="wrap-feel">${[['😮‍💨','Tough'],['🙂','Good'],['💪','Strong'],['⚡','Easy']].map(([i,l]) => `<button data-v="${l}" class="${feel===l?'on':''}" aria-pressed="${feel===l}" onclick="wrapFeel(this)"><span>${i}</span>${l}</button>`).join('')}</div>
-    <div class="wrap-chips">${['New PR','Go heavier next time','Form felt solid','Something ached'].map(t => `<button onclick="wrapNote(this)">${t}</button>`).join('')}</div>
-    <textarea id="session-notes-area" class="notes-area" rows="2" placeholder="Anything to remember for next time?" oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea></div>
-  ${day.post ? '<div class="wrap-card"><div class="wrap-title">Cool down</div>' + buildVideoCard(day.post, 'post') + '</div>' : ''}
-  <details class="wrap-card"><summary class="wrap-title">💡 Quick tips</summary><p>Add weight when you hit the top of the rep range with clean form.</p><p>Rest about 90 sec for curls and raises, 2 min for hard lifts.</p></details>`;
+    <div class="wrap-feel">${[['😮‍💨','Tough'],['🙂','Good'],['💪','Strong'],['⚡','Easy']].map(([i,l]) => `<button data-v="${l}" class="${feel===l?'on':''}" aria-pressed="${feel===l}" onclick="wrapFeel(this)"><span>${i}</span><b>${l}</b></button>`).join('')}</div></div>
+  <div class="wrap-card"><div class="wrap-title">Notes for next time</div>
+    <div class="wrap-chips">${['New PR','Go heavier','Good form','Something ached'].map(t => `<button onclick="wrapNote(this)">${t}</button>`).join('')}</div>
+    <textarea id="session-notes-area" class="notes-area" rows="2" placeholder="Or write your own…" oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea></div>
+  ${v ? `<a class="wrap-card wrap-cool" href="${v.url}" target="_blank" rel="noopener"><span class="wrap-play">▶</span><div><small>Cool down · ${v.dur}</small><div class="wrap-title">${v.title}</div></div></a>` : ''}
+  <details class="wrap-card"><summary class="wrap-title">Quick tips</summary><div class="wrap-tip"><span>Go heavier</span><b>Top of rep range, clean form</b></div><div class="wrap-tip"><span>Curls, raises</span><b>Rest 90 sec</b></div><div class="wrap-tip"><span>Hard lifts</span><b>Rest 2 min</b></div></details>`;
 }
 
 function buildPhaseBar(phases, idx) {
@@ -5725,21 +5726,31 @@ body::before, body::after { opacity: 0 !important; }
 <style>#app .exercise-card .phase-target { color: #fff !important; background: #00000040 !important; border-radius: 8px; padding: 3px 10px; }</style>
 <style>body.on-workout .top { display: none; } #app .day-pills { padding: 12px 0 10px; }</style>
 <style>
-#app .wrap-card { border: 1px solid var(--focus-color); border-left-width: 4px; background: color-mix(in srgb, var(--focus-color) 14%, #1b1b24); border-radius: 18px; padding: 14px; margin: 12px 0; }
-#app .wrap-title { font-weight: 700; font-size: 17px; margin-bottom: 10px; }
-#app details.wrap-card summary { margin: 0; cursor: pointer; }
-#app .wrap-feel { display: flex; gap: 8px; }
-#app .wrap-feel button { flex: 1; border: 1px solid #ffffff26; border-radius: 14px; background: #ffffff10; color: #fff; padding: 10px 2px; font: 600 12px 'DM Sans', sans-serif; }
-#app .wrap-feel span { display: block; font-size: 24px; }
+/* after-exercise cards: one spacing scale (8 / 10 / 16) */
+#app .wrap-card { display: block; border: 1px solid var(--focus-color); border-left-width: 4px; background: color-mix(in srgb, var(--focus-color) 14%, #1b1b24); border-radius: 18px; padding: 16px; margin: 0; }
+#app .wrap-title { font-weight: 700; font-size: 15px; line-height: 1.35; margin: 0 0 10px; }
+#app .wrap-feel { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+#app .wrap-feel button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 8px 2px; border: 1px solid #ffffff26; border-radius: 14px; background: #ffffff10; color: #fff; font: 700 12px 'DM Sans', sans-serif; }
+#app .wrap-feel span { font-size: 26px; line-height: 1; }
 #app .wrap-feel button.on { background: var(--focus-color); border-color: #fff; }
-#app .wrap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
-#app .wrap-chips button { border: 1px solid #ffffff33; border-radius: 99px; background: none; color: #fff; padding: 7px 11px; font: 600 12px 'DM Sans', sans-serif; }
-#app .wrap-card .video-card { margin: 0; background: #ffffff10 !important; }
-</style>
-<style>
-#app .wrap-card .video-label { color: #fff !important; opacity: .7; }
-#app .wrap-card .video-meta { color: #ffffffb0; }
-#app .complete-btn:not(.done) { background: var(--focus-color) !important; color: #fff !important; border: 0 !important; opacity: 1 !important; font-size: 16px; }
+#app .wrap-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+#app .wrap-chips button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: #ffffff14; color: #fff; font: 600 13px 'DM Sans', sans-serif; }
+#app .wrap-card .notes-area { display: block; min-height: 64px; margin: 0; padding: 12px 14px; font-size: 16px; border-radius: 12px !important; background: #00000033 !important; border: 1px solid #ffffff1f !important; }
+#app .wrap-cool { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; }
+#app .wrap-cool > div { flex: 1; min-width: 0; }
+#app .wrap-cool small { display: block; font-size: 12px; opacity: .65; margin-bottom: 2px; }
+#app .wrap-cool .wrap-title { margin: 0; font-size: 14px; }
+#app .wrap-play { flex: 0 0 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--focus-color); font-size: 17px; }
+#app details.wrap-card summary { display: flex; justify-content: space-between; align-items: center; list-style: none; margin: 0; cursor: pointer; }
+#app details.wrap-card summary::-webkit-details-marker { display: none; }
+#app details.wrap-card summary::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid #ffffff99; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#app details.wrap-card[open] summary { margin-bottom: 10px; }
+#app details.wrap-card[open] summary::after { transform: rotate(225deg); }
+#app .wrap-tip { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ffffff1f; font-size: 13px; line-height: 1.4; }
+#app .wrap-tip:last-child { padding-bottom: 0; }
+#app .wrap-tip span { opacity: .65; }
+#app .wrap-tip b { font-weight: 600; }
+#app .complete-btn:not(.done) { background: var(--focus-color) !important; color: #fff !important; border: 0 !important; opacity: 1 !important; font-size: 16px; margin: 0 !important; }
 </style>
 <style>#app .hub-open.hub-open { background: none !important; border: 1px solid #ffffff40 !important; box-shadow: none !important; color: #fff !important; font-size: 13px; animation: none !important; margin-top: 14px; }</style>
 </body>
