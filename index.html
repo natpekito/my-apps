@@ -5445,6 +5445,7 @@ function showGuidedDone() {
     see.onclick = () => { moves = !moves; tidy(); };
     skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
     change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
+    links.append(change);
     head.append(steps, meter, text, start, links, warmList);
     const title = head.querySelector('.day-title');
     title.setAttribute('role', 'button');
@@ -5602,7 +5603,7 @@ function showGuidedDone() {
     go.disabled = at < 0;
     all.forEach((o, i) => {
       const b = el('button', i === at ? 'on' : '', o.label);
-      if (o.color) b.style.borderColor = o.color;
+      if (o.color) { b.style.setProperty('--band', o.color); b.classList.add('band'); b.textContent = o.label.replace(' band', ''); }
       b.onclick = () => { at = i; go.disabled = false; [...b.parentElement.children].forEach(x => x.classList.toggle('on', x === b)); };
       box.querySelector('.choices').append(b);
     });
@@ -5680,6 +5681,18 @@ body::before, body::after { opacity: 0 !important; }
 #app .day-header.tidy .links button { min-height: 28px; padding: 0 12px; }
 </style>
 <style>#app .bento > .exercise-card.exercise-card.exercise-card { border-color: var(--focus-color) !important; }</style>
+<style>/* one colour per card, change button in its own spot, band list */
+#app .bento .exercise-card .exercise-header { background: transparent !important; box-shadow: none !important; }
+#app .bento > .exercise-card.exercise-card { box-shadow: none !important; }
+#app .exercise-card [style*="color"]:not(.weight-btn):not(button) { color: #fff !important; }
+#app .day-header.tidy .links { display: flex; justify-content: space-between; align-items: center; margin: 0; }
+#app .day-header.tidy .change-pill { margin: 0 0 0 auto; min-height: 32px; padding: 0 14px; }
+#app .pick .choices:has(.band) { display: grid !important; grid-template-columns: 1fr !important; gap: 8px; }
+#app .pick .choices button.band { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border: 2px solid transparent !important; background: #ffffff12; }
+#app .pick .choices button.band::before { content: ""; width: 42px; height: 14px; border-radius: 9px; background: var(--band); border: 1px solid #ffffff80; }
+#app .pick .choices button.band.on { border-color: #fff !important; background: #ffffff2e; color: #fff; }
+#app .pick .choices button.band.on::after { content: "✓"; margin-left: auto; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
