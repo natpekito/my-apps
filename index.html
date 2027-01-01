@@ -5739,7 +5739,7 @@ body::before, body::after { opacity: 0 !important; }
     phase('run', partSecs(move()));
     playBeep('start');
     const m = move();
-    say(m.flow ? m.flow[0] : pick(['Go', 'Begin', 'Here we go']), 600);
+    say(m.flow ? m.flow[0] : 'Go', 600);
     if (gs.index === 0 && !state.sessionStart && !state.sessionElapsedBeforePause) startSessionTimer();
   }
   function finishPhase() {
