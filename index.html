@@ -1104,6 +1104,9 @@ try { if (!localStorage.getItem('natalia-v2')) {
 } } catch (e) {}
 
 Object.entries({Monday:'#F4645F',Tuesday:'#22C55E',Wednesday:'#14B8C4',Thursday:'#3B82F6',Friday:'#A855F7',Saturday:'#F59E0B'}).forEach(([d,c]) => { if (PLAN[d]) PLAN[d].color = c; });
+if (PLAN.Thursday && PLAN.Friday) PLAN.Thursday.post = PLAN.Friday.post;   // upper-body stretch for back day
+if (PLAN.Wednesday) PLAN.Wednesday.post = { title: 'Hip Mobility', url: 'https://www.youtube.com/watch?v=jj2AAH6jbHk', dur: '~12 min' };
+try { if (!localStorage.getItem('natalia-v2-goal')) { localStorage.setItem('natalia-weekly-goal', '5'); localStorage.setItem('natalia-v2-goal', '1'); } } catch (e) {}
 const ALL_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const DAY_ABBR  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
@@ -5267,7 +5270,7 @@ function showGuidedDone() {
   setInterval(() => {
     const head = document.querySelector('#app .day-header');
     if (head && !document.querySelector('.hub-open')) {
-      const b = document.createElement('button'); b.className = 'hub-open'; b.textContent = 'My skills: pull-up, push-up, pike';
+      const b = document.createElement('button'); b.className = 'hub-open'; b.textContent = 'My skills: pull-up, push-up, dips';
       b.onclick = () => { const d = document.createElement('div'); d.id = 'hub'; document.body.append(d); draw(); };
       head.after(b);
     }
@@ -5693,6 +5696,7 @@ body::before, body::after { opacity: 0 !important; }
 #app .pick .choices button.band.on { border-color: #fff !important; background: #ffffff2e; color: #fff; }
 #app .pick .choices button.band.on::after { content: "✓"; margin-left: auto; }
 </style>
+<style>#app .exercise-card .phase-target { color: #fff !important; background: #00000040 !important; border-radius: 8px; padding: 3px 10px; }</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
