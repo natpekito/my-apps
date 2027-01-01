@@ -1749,7 +1749,7 @@ function buildWorkoutDay(dayName) {
       <span id="session-timer-label" style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px">${state.sessionPaused ? 'Paused' : 'Session'}</span>
       <span id="session-timer-val" style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.7)">${getSessionTimerDisplay() || '00:00'}</span>
       <button id="session-pause-btn" onclick="pauseSessionTimer()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:rgba(255,255,255,0.5);font-size:11px;cursor:pointer;padding:2px 8px;font-family:'DM Sans',sans-serif;margin-left:4px">${state.sessionPaused ? '▶' : '⏸'}</button>
-      <button class="timer-reset" onclick="if (confirm('Reset the workout timer to 00:00?')) resetSessionTimer()">↺ Reset</button>
+      <button class="timer-reset" onclick="resetSessionTimer()">Reset timer</button>
     </div>
 
     <button class="complete-btn${complete?' done':''}" onclick="toggleToday()">
@@ -5379,8 +5379,8 @@ function showGuidedDone() {
     skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
     change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
     const reset = head.querySelector('.timer-reset');
-    if (reset) links.append(reset);   // bottom row, so the title and time keep their space
     links.append(change);
+    if (reset) links.append(reset);   // bottom row, on the right
     head.append(steps, meter, text, start, links, warmList);
     const title = head.querySelector('.day-title');
     title.setAttribute('role', 'button');
@@ -5426,7 +5426,7 @@ function showGuidedDone() {
     const change = head.querySelector('.change-pill');
     put(see, 'textContent', moves ? 'Hide warm-up moves' : 'See warm-up moves');
     put(skip, 'hidden', warm || all);
-    put(change, 'textContent', more ? '✕ Close' : begun() && !skip.hidden ? '⇄ Change' : '⇄ Change workout');
+    put(change, 'textContent', more ? '✕ Close' : 'Change day');
     put(head.querySelector('.warm-list'), 'hidden', !moves);
     head.classList.toggle('paused', !!state.sessionPaused);
     focus(cards);
@@ -5880,6 +5880,12 @@ body::before, body::after { opacity: 0 !important; }
 #app .day-header.tidy.begun .links button { padding: 0 8px !important; white-space: nowrap; }
 </style>
 <style>@media (max-width: 340px) { #app .day-header.tidy.begun .links button { font-size: 12px !important; padding: 0 5px !important; } }</style>
+<style>
+/* bottom of the header: equal buttons, one style */
+#app .day-header.day-header.tidy .links { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 8px; margin: 2px 0 0; }
+#app .day-header.day-header.tidy .links button:not([hidden]) { width: 100%; min-height: 40px !important; margin: 0 !important; padding: 0 4px !important; border: 0 !important; border-radius: 12px !important; background: #00000033 !important; color: #fff !important; font: 600 13px 'DM Sans', sans-serif !important; white-space: nowrap; }
+@media (max-width: 340px) { #app .day-header.day-header.tidy .links button:not([hidden]) { font-size: 11.5px !important; } }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
