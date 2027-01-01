@@ -5665,6 +5665,11 @@ function showGuidedDone() {
 #app .bento > .exercise-card:not(.up-next):not(.now) :is(.exercise-name, .ex-name, h3) { color: color-mix(in srgb, var(--focus-color) 45%, #fff) !important; }
 #app .bento > .exercise-card * { opacity: 1; }
 </style>
+<style>/* background tinted with the day's colour */
+html { background: #15122b !important; }
+body { background: linear-gradient(180deg, color-mix(in srgb, var(--focus-color, #A855F7) 45%, #15122b) 0%, color-mix(in srgb, var(--focus-color, #A855F7) 20%, #15122b) 55%, #221a45 100%) fixed !important; min-height: 100vh; }
+body::before, body::after { opacity: 0 !important; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
