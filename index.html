@@ -1768,20 +1768,27 @@ function buildWorkoutDay(dayName) {
   ${buildWarmUpCard(c)}
   ${day.exercises.map(ex => buildExercise(ex, planDay, c)).join('')}
 
-  <div class="notes-label">Session Notes</div>
-  <textarea id="session-notes-area" class="notes-area" rows="3" placeholder="How did this session feel? Any PRs? Notes for next time..."
-    oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea>
+  ${buildWrapUp(day)}`;
+}
 
-  ${day.post ? buildVideoCard(day.post, 'post') : ''}
-
-  <div class="tips-card">
-    <div class="tips-title">💡 Tips</div>
-    <div class="tips-text">
-      • Add weight when you hit the <b>top of the rep range</b> with clean form<br>
-      • Rest <b>60–90 sec</b> for toning, <b>2 min</b> for strength sets<br>
-      • Use the swap menu above to do a different day's workout any time
-    </div>
-  </div>`;
+function wrapFeel(b) {
+  const o = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}'); o[todayKey()] = b.dataset.v;
+  localStorage.setItem('natalia-session-feel', JSON.stringify(o));
+  [...b.parentElement.children].forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+}
+function wrapNote(b) {
+  const t = document.getElementById('session-notes-area');
+  if (!t.value.includes(b.textContent)) t.value += (t.value ? '\n' : '') + b.textContent;
+  saveNoteForDay(todayKey());
+}
+function buildWrapUp(day) {
+  const feel = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}')[todayKey()];
+  return `<div class="wrap-card"><div class="wrap-title">How did it feel?</div>
+    <div class="wrap-feel">${[['😮‍💨','Tough'],['🙂','Good'],['💪','Strong'],['⚡','Easy']].map(([i,l]) => `<button data-v="${l}" class="${feel===l?'on':''}" aria-pressed="${feel===l}" onclick="wrapFeel(this)"><span>${i}</span>${l}</button>`).join('')}</div>
+    <div class="wrap-chips">${['New PR','Go heavier next time','Form felt solid','Something ached'].map(t => `<button onclick="wrapNote(this)">${t}</button>`).join('')}</div>
+    <textarea id="session-notes-area" class="notes-area" rows="2" placeholder="Anything to remember for next time?" oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea></div>
+  ${day.post ? '<div class="wrap-card"><div class="wrap-title">Cool down</div>' + buildVideoCard(day.post, 'post') + '</div>' : ''}
+  <details class="wrap-card"><summary class="wrap-title">💡 Quick tips</summary><p>Add weight when you hit the top of the rep range with clean form.</p><p>Rest about 90 sec for curls and raises, 2 min for hard lifts.</p></details>`;
 }
 
 function buildPhaseBar(phases, idx) {
@@ -5717,6 +5724,23 @@ body::before, body::after { opacity: 0 !important; }
 </style>
 <style>#app .exercise-card .phase-target { color: #fff !important; background: #00000040 !important; border-radius: 8px; padding: 3px 10px; }</style>
 <style>body.on-workout .top { display: none; } #app .day-pills { padding: 12px 0 10px; }</style>
+<style>
+#app .wrap-card { border: 1px solid var(--focus-color); border-left-width: 4px; background: color-mix(in srgb, var(--focus-color) 14%, #1b1b24); border-radius: 18px; padding: 14px; margin: 12px 0; }
+#app .wrap-title { font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+#app details.wrap-card summary { margin: 0; cursor: pointer; }
+#app .wrap-feel { display: flex; gap: 8px; }
+#app .wrap-feel button { flex: 1; border: 1px solid #ffffff26; border-radius: 14px; background: #ffffff10; color: #fff; padding: 10px 2px; font: 600 12px 'DM Sans', sans-serif; }
+#app .wrap-feel span { display: block; font-size: 24px; }
+#app .wrap-feel button.on { background: var(--focus-color); border-color: #fff; }
+#app .wrap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+#app .wrap-chips button { border: 1px solid #ffffff33; border-radius: 99px; background: none; color: #fff; padding: 7px 11px; font: 600 12px 'DM Sans', sans-serif; }
+#app .wrap-card .video-card { margin: 0; background: #ffffff10 !important; }
+</style>
+<style>
+#app .wrap-card .video-label { color: #fff !important; opacity: .7; }
+#app .wrap-card .video-meta { color: #ffffffb0; }
+#app .complete-btn:not(.done) { background: var(--focus-color) !important; color: #fff !important; border: 0 !important; opacity: 1 !important; font-size: 16px; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
