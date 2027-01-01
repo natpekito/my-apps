@@ -522,6 +522,8 @@ async function nimp(file) {
 }
 const GOALS = [['Protein','protein',90,'totalProtein','g','#FF6B35'],['Fiber','fiber',25,'totalFiber','g','#34D399'],['Water','water',64,'water','oz','#60B8FF']];
 const bars = d => GOALS.map(([l,k,def,f,u,c]) => `<div>${l}: <b>${Math.round(d[f]||0)}</b> / ${goal(k,def)} ${u}</div><div class="bar"><i style="width:${Math.min(100,(d[f]||0)/goal(k,def)*100)}%;background:${c}"></i></div>`).join('');
+const focusLine = () => { const d = state.activeDay, c = planColor(d), p = PLAN[d]; document.documentElement.style.setProperty('--focus-color', c);
+  return `<div style="border-left:4px solid ${c};background:${c}22;border-radius:10px;padding:9px 12px;font:600 14px 'DM Sans',sans-serif">${d}: ${d === 'Sunday' || !p ? 'Recovery · Stretch' : p.focus}</div>`; };
 const foodSummary = () => { const d = fday(fdata(), 0); return `<div onclick="setView('food')" style="text-align:center;font-size:13px;opacity:.65;padding:4px 0 12px;cursor:pointer">Protein ${Math.round(d.totalProtein||0)}/${goal('protein',90)} g · Water ${Math.round(d.water||0)}/${goal('water',64)} oz ›</div>`; };
 const EMO = n => [['smoothie','🥤'],['shake','🥤'],['yogurt','🥣'],['chicken','🍗'],['egg','🥚'],['salmon','🐟'],['tuna','🐟'],['beef','🥩'],['bean','🫘'],['lentil','🫘'],['milk','🥛'],['berr','🫐']].find(x => n.toLowerCase().includes(x[0]))?.[1] || '🍽️';
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
@@ -1101,6 +1103,7 @@ try { if (!localStorage.getItem('natalia-v2')) {
   localStorage.setItem('natalia-v2','1');
 } } catch (e) {}
 
+Object.entries({Monday:'#F4645F',Tuesday:'#22C55E',Wednesday:'#14B8C4',Thursday:'#3B82F6',Friday:'#A855F7',Saturday:'#F59E0B'}).forEach(([d,c]) => { if (PLAN[d]) PLAN[d].color = c; });
 const ALL_DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const DAY_ABBR  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
@@ -1651,7 +1654,7 @@ function setWeeklyGoal(n) {
 // ── Workout tab ───────────────────────────────────────────
 function buildWorkoutTab() {
   const pills = ALL_DAYS.map(d => {
-    const c = d==='Sunday' ? '#60B8FF' : PLAN[d].color;
+    const c = d==='Sunday' ? '#94A3B8' : PLAN[d].color;
     const active = d === state.activeDay;
     return `<button class="day-pill${active?' active':''}"
       style="${active ? `background:${c};box-shadow:0 4px 20px ${c}55;border:none` : ''}"
@@ -4277,7 +4280,7 @@ const ICONS = {
 };
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const isInstalled = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-const planColor = d => d === 'Sunday' ? '#60B8FF' : (PLAN[d] ? PLAN[d].color : '#fff');
+const planColor = d => d === 'Sunday' ? '#94A3B8' : (PLAN[d] ? PLAN[d].color : '#fff');
 const planLabel = d => d === 'Sunday' ? 'Active recovery' : (PLAN[d] ? PLAN[d].label : d);
 const shortDate = (d, opts) => d.toLocaleDateString('en-US', opts || { month: 'short', day: 'numeric' });
 
@@ -4298,7 +4301,7 @@ function buildApp() {
   </header>
   <main class="content">
     ${hint}
-    ${state.view === 'food' ? buildFoodTab() : state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : foodSummary() + buildWorkoutTab()}
+    ${state.view === 'food' ? buildFoodTab() : state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : foodSummary() + focusLine() + buildWorkoutTab()}
   </main>
   <nav class="bottom-nav">${tabs}</nav>`;
 }
@@ -4894,9 +4897,9 @@ function showGuidedDone() {
   @media (hover: hover) { .exercise-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); } }
   .exercise-card:has(.exercise-header:active) { transform: scale(.96); }
   :is(.day-pill, .nav-btn, .set-check, .weight-btn):active { transform: scale(.92); }
-  .nav-btn.active { color: var(--day); }
-  .day-header { background: linear-gradient(135deg, color-mix(in srgb, var(--day) 55%, #15151d), color-mix(in srgb, var(--day) 18%, #15151d)) !important; }
-  .day-header .day-title { color: var(--day); filter: brightness(1.6); }
+  .nav-btn.active { color: var(--focus-color); }
+  .day-header { background: linear-gradient(135deg, color-mix(in srgb, var(--focus-color) 55%, #15151d), color-mix(in srgb, var(--focus-color) 18%, #15151d)) !important; }
+  .day-header .day-title { color: var(--focus-color); filter: brightness(1.6); }
   /* color: solid tiles (the open card keeps a dark body so inputs stay readable) */
   .exercise-card:not(.is-done):not(.is-open), .exercise-card:not(.is-done).is-open .exercise-header { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 72%, #000), color-mix(in srgb, var(--accent) 42%, #15151d)); }
   .exercise-card.is-done:not(.is-open) { background: linear-gradient(145deg, #15803d, #14532d); }
@@ -4918,12 +4921,12 @@ function showGuidedDone() {
   body::after { bottom: -60vmax; right: -60vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--day, #FF6B35) 55%, #A78BFA), transparent); animation: drift 18s ease-in-out infinite alternate-reverse; }
   @keyframes drift { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
   .exercise-card.is-open { box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }
-  .day-ring { box-shadow: 0 0 34px color-mix(in srgb, var(--day) 55%, transparent); }
-  .bottom-nav { box-shadow: 0 -8px 30px color-mix(in srgb, var(--day) 30%, transparent); }
+  .day-ring { box-shadow: 0 0 34px color-mix(in srgb, var(--focus-color) 55%, transparent); }
+  .bottom-nav { box-shadow: 0 -8px 30px color-mix(in srgb, var(--focus-color) 30%, transparent); }
   /* one shared style */
-  .today-stats-card, .video-card, .soft, .notes-area, .tips-card { border-radius: 18px !important; background: color-mix(in srgb, var(--day) 14%, rgba(21,21,29,.85)) !important; border: 1px solid color-mix(in srgb, var(--day) 38%, transparent) !important; }
+  .today-stats-card, .video-card, .soft, .notes-area, .tips-card { border-radius: 18px !important; background: color-mix(in srgb, var(--focus-color) 14%, rgba(21,21,29,.85)) !important; border: 1px solid color-mix(in srgb, var(--focus-color) 38%, transparent) !important; }
   /* coach card */
-  .tips-card { padding: 20px; cursor: pointer; box-shadow: 0 0 30px color-mix(in srgb, var(--day) 35%, transparent); }
+  .tips-card { padding: 20px; cursor: pointer; box-shadow: 0 0 30px color-mix(in srgb, var(--focus-color) 35%, transparent); }
   .tips-card .tips-text { display: none; }
   .coach-tip { font-size: 17px; line-height: 1.5; font-weight: 500; min-height: 76px; }
   .coach-next { display: block; margin-top: 10px; padding: 8px 0 0; background: none; border: none; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
@@ -5004,9 +5007,9 @@ function showGuidedDone() {
   .day-header > #session-timer { grid-column: 2; }
   #session-timer-label { display: none; }
   /* bookends */
-  .soft, .video-card { padding: 20px 16px !important; box-shadow: 0 0 26px color-mix(in srgb, var(--day) 30%, transparent); }
+  .soft, .video-card { padding: 20px 16px !important; box-shadow: 0 0 26px color-mix(in srgb, var(--focus-color) 30%, transparent); }
   .soft { flex-wrap: wrap; }
-  .soft button, .video-card .video-icon { width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; background: var(--day) !important; color: #fff !important; }
+  .soft button, .video-card .video-icon { width: 58px; height: 58px; border-radius: 50% !important; padding: 0 !important; background: var(--focus-color) !important; color: #fff !important; }
   .soft.warm-done { padding: 8px 16px !important; opacity: .7; }
   .soft.warm-done > :is(div:first-child, .chips) { display: none; }
   .chips { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; }
@@ -5016,7 +5019,7 @@ function showGuidedDone() {
   .gs-ring, .gs-ring svg { width: 230px; height: 230px; }
   .gs-next { align-self: center; text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; opacity: .8; }
   /* floating rest timer */
-  #rest-timer-overlay > div:first-child { flex: none !important; width: 108px; height: 108px; min-width: 108px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, #15151d 80%, transparent 82%), conic-gradient(var(--day) var(--p, 100%), #ffffff1a 0); box-shadow: 0 0 30px color-mix(in srgb, var(--day) 55%, transparent); }
+  #rest-timer-overlay > div:first-child { flex: none !important; width: 108px; height: 108px; min-width: 108px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, #15151d 80%, transparent 82%), conic-gradient(var(--focus-color) var(--p, 100%), #ffffff1a 0); box-shadow: 0 0 30px color-mix(in srgb, var(--focus-color) 55%, transparent); }
   #rest-timer-label, #rest-timer-bar { display: none; }
   /* celebration */
   #completion-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -5296,7 +5299,7 @@ function showGuidedDone() {
   .steps span.now { border-color: #fff; color: #fff; }
   .steps span.ok { border-color: #4ade80; color: #4ade80; }
   .meter { height: 10px; border-radius: 9px; background: #ffffff1f; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: var(--day); filter: brightness(1.4); transition: width .5s ease; }
+  .meter i { display: block; height: 100%; background: var(--focus-color); filter: brightness(1.4); transition: width .5s ease; }
   .meter-text { font-size: 13px; font-weight: 600; margin-top: -6px; }
   .start-btn { width: 100%; min-height: 56px; border: none; border-radius: 16px; font-size: 18px; font-weight: 700; background: #fff; color: #0d0d12 !important; }
   .links { display: flex; justify-content: space-between; flex-wrap: wrap; order: 1; }
@@ -5650,11 +5653,11 @@ function showGuidedDone() {
 
 
 <style>#app .day-header .day-title, #app .day-header.more .day-title { font-weight: 400 !important; }</style>
-<style>/* calm workout screen */
-#app .day-header, #app .bento > .exercise-card.exercise-card.exercise-card { background: #1b1b24 !important; border: 1px solid #ffffff14 !important; box-shadow: none !important; }
+<style>/* the day's colour, used the same way everywhere */
+#app .day-header { background: linear-gradient(145deg, color-mix(in srgb, var(--focus-color) 55%, #15151d), #1b1b24 90%) !important; border-color: var(--focus-color) !important; }
 #app .day-header .day-title { color: #fff !important; filter: none !important; }
-#app .bento > .exercise-card.exercise-card.up-next, #app .bento > .exercise-card.exercise-card.now { border-left: 4px solid #A78BFA !important; }
-#app .day-pills * { box-shadow: none !important; }
+#app .bento > .exercise-card.exercise-card.exercise-card { background: color-mix(in srgb, var(--focus-color) 10%, #1b1b24) !important; border-left: 4px solid var(--focus-color) !important; }
+#app .bento > .exercise-card.exercise-card.up-next, #app .bento > .exercise-card.exercise-card.now { background: color-mix(in srgb, var(--focus-color) 35%, #1b1b24) !important; }
 </style>
 </body>
 <!-- ========================================== -->
