@@ -557,7 +557,7 @@ function buildFoodTab() {
   <div class="panel"><div class="panel-title">Tap what you ate</div>
     <div class="r"><select aria-label="Meal" onchange="F.meal=this.value;render()">${MEALS.map(m => `<option ${m===F.meal?'selected':''}>${m}</option>`).join('')}</select><select id="serv" aria-label="Servings">${[.5,1,1.5,2,3].map(x => `<option value="${x}" ${x===1?'selected':''}>${x} serving${x>1?'s':''}</option>`).join('')}</select></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${myFoods().map((f,i) => `<button class="b" style="padding:14px 8px" onclick="addMine(${i})"><div style="font-size:30px">${EMO(f.name)}</div>${esc(f.name)}<div style="color:#FF6B35;margin-top:4px">+${f.protein} g protein</div></button>`).join('')}</div>
-    <div class="r"><button class="b" style="flex:1;background:#60B8FF55;padding:16px;font-size:16px" onclick="fsave(d=>d.water=(d.water||0)+24)">🍼 1 Owala (+24 oz)</button></div>
+    <div class="r"><button class="b" style="flex:1;background:#60B8FF55;padding:16px;font-size:16px" onclick="fsave(d=>d.water=(d.water||0)+24)">💧 1 Owala (+24 oz)</button></div>
     <div style="text-align:center;margin-top:6px;opacity:.7">${+((d.water||0)/24).toFixed(1)} of ${+(goal('water',64)/24).toFixed(1)} bottles</div>
     <div class="r">${[8,16].map(x => `<button class="b" style="flex:1;background:#60B8FF33;padding:14px" onclick="fsave(d=>d.water=(d.water||0)+${x})">💧 +${x} oz</button>`).join('')}<button class="b" onclick="fsave(d=>d.water=Math.max(0,(d.water||0)-8))">−8</button></div></div>
   <details class="panel" ${F.edit ? 'open' : ''}><summary class="panel-title">${F.edit ? 'Edit entry' : '➕ Something else'}</summary>
@@ -2151,8 +2151,9 @@ function buildProgressionOverview() {
   return `
   <div style="margin-bottom:20px">
     <div class="micro-label" style="margin-bottom:10px">Progression tracker</div>
-    ${card('pullup', 'Pull-up bar · Wed & Fri', PULLUP_PHASES)}
-    ${card('pushup', 'Push-up · Mon & Fri', PUSHUP_PHASES)}
+    ${card('pullup', 'Pull-up bar · Thu & Sat', PULLUP_PHASES)}
+    ${card('pushup', 'Push-up · Mon & Sat', PUSHUP_PHASES)}
+    ${card('pike', 'Dips · Mon', PIKE_PHASES)}
   </div>`;
 }
 
@@ -5648,6 +5649,7 @@ function showGuidedDone() {
 </script>
 
 
+<style>#app .day-header .day-title, #app .day-header.more .day-title { font-weight: 400 !important; }</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
