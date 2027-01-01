@@ -522,7 +522,7 @@ async function nimp(file) {
 }
 const GOALS = [['Protein','protein',90,'totalProtein','g','#FF6B35'],['Fiber','fiber',25,'totalFiber','g','#34D399'],['Water','water',64,'water','oz','#60B8FF']];
 const bars = d => GOALS.map(([l,k,def,f,u,c]) => `<div>${l}: <b>${Math.round(d[f]||0)}</b> / ${goal(k,def)} ${u}</div><div class="bar"><i style="width:${Math.min(100,(d[f]||0)/goal(k,def)*100)}%;background:${c}"></i></div>`).join('');
-const foodSummary = () => `<div class="panel fd" onclick="setView('food')"><div class="micro-label">Today's nutrition</div>${bars(fday(fdata(), 0))}</div>`;
+const foodSummary = () => { const d = fday(fdata(), 0); return `<div onclick="setView('food')" style="text-align:center;font-size:13px;opacity:.65;padding:4px 0 12px;cursor:pointer">Protein ${Math.round(d.totalProtein||0)}/${goal('protein',90)} g · Water ${Math.round(d.water||0)}/${goal('water',64)} oz ›</div>`; };
 const EMO = n => [['smoothie','🥤'],['shake','🥤'],['yogurt','🥣'],['chicken','🍗'],['egg','🥚'],['salmon','🐟'],['tuna','🐟'],['beef','🥩'],['bean','🫘'],['lentil','🫘'],['milk','🥛'],['berr','🫐']].find(x => n.toLowerCase().includes(x[0]))?.[1] || '🍽️';
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
 F.meal = mealNow();
@@ -5650,6 +5650,12 @@ function showGuidedDone() {
 
 
 <style>#app .day-header .day-title, #app .day-header.more .day-title { font-weight: 400 !important; }</style>
+<style>/* calm workout screen */
+#app .day-header, #app .bento > .exercise-card.exercise-card.exercise-card { background: #1b1b24 !important; border: 1px solid #ffffff14 !important; box-shadow: none !important; }
+#app .day-header .day-title { color: #fff !important; filter: none !important; }
+#app .bento > .exercise-card.exercise-card.up-next, #app .bento > .exercise-card.exercise-card.now { border-left: 4px solid #A78BFA !important; }
+#app .day-pills * { box-shadow: none !important; }
+</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
