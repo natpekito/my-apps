@@ -524,7 +524,14 @@ const GOALS = [['Protein','protein',90,'totalProtein','g','#FF6B35'],['Fiber','f
 const bars = d => GOALS.map(([l,k,def,f,u,c]) => `<div>${l}: <b>${Math.round(d[f]||0)}</b> / ${goal(k,def)} ${u}</div><div class="bar"><i style="width:${Math.min(100,(d[f]||0)/goal(k,def)*100)}%;background:${c}"></i></div>`).join('');
 const focusLine = () => { const d = state.activeDay, c = planColor(d), p = PLAN[d]; document.documentElement.style.setProperty('--focus-color', c);
   return `<div style="border-left:4px solid ${c};background:${c}22;border-radius:10px;padding:9px 12px;font:600 14px 'DM Sans',sans-serif">${d}: ${d === 'Sunday' || !p ? 'Recovery · Stretch' : p.focus}</div>`; };
-const foodSummary = () => { const d = fday(fdata(), 0); return `<div onclick="setView('food')" style="text-align:center;font-size:13px;opacity:.65;padding:4px 0 12px;cursor:pointer">Protein ${Math.round(d.totalProtein||0)}/${goal('protein',90)} g · Water ${Math.round(d.water||0)}/${goal('water',64)} oz ›</div>`; };
+const foodSummary = () => { const d = fday(fdata(), 0), took = jget('natalia-creatine', {})[fkey(0)];
+  const tile = (label, text, pc, c) => `<button onclick="setView('food')" style="flex:1;border:1px solid ${c}88;border-radius:14px;color:#fff;padding:9px 4px;font:600 12px 'DM Sans',sans-serif;background:linear-gradient(0deg,${c}77 ${pc}%,#ffffff10 ${pc}%)">${label}<div style="font-size:16px">${text}</div></button>`;
+  return `<div style="display:flex;gap:8px;margin:0 0 12px">${tile('Protein today', Math.round(d.totalProtein||0)+'/'+goal('protein',90)+' g', Math.min(100,(d.totalProtein||0)/goal('protein',90)*100), '#FF8A5C')}${tile('Water today', Math.round(d.water||0)+'/'+goal('water',64)+' oz', Math.min(100,(d.water||0)/goal('water',64)*100), '#60B8FF')}${tile('Creatine', took ? '✓' : '—', took ? 100 : 0, '#34D399')}</div>`; };
+function todayCard() { const d = state.activeDay, now = new Date(), c = planColor(d), p = PLAN[d];
+  document.documentElement.style.setProperty('--focus-color', c);
+  const date = new Date(now); date.setDate(now.getDate() + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(d) - now.getDay());
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 2px 0"><div><div style="font:600 13px 'DM Sans',sans-serif;opacity:.75">${shortDate(date, { weekday: 'long', month: 'short', day: 'numeric' })}</div><div style="font:700 24px 'DM Sans',sans-serif">${d === 'Sunday' || !p ? 'Recovery + Stretch' : p.focus}</div></div>
+    <div style="text-align:right;white-space:nowrap;font-weight:700">🔥 ${weekStreak()} wk${d === todayDayName() ? '' : '<br><button class="b" style="margin-top:4px;background:#ffffff1f;border:0;border-radius:99px;color:#fff;padding:6px 10px" onclick="goToToday()">Back to today</button>'}</div></div>`; }
 const EMO = n => [['smoothie','🥤'],['shake','🥤'],['yogurt','🥣'],['chicken','🍗'],['egg','🥚'],['salmon','🐟'],['tuna','🐟'],['beef','🥩'],['bean','🫘'],['lentil','🫘'],['milk','🥛'],['berr','🫐']].find(x => n.toLowerCase().includes(x[0]))?.[1] || '🍽️';
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
 F.meal = mealNow();
@@ -4043,10 +4050,11 @@ function lighterWeight(ex, weight) {
   return owned.filter(x => x < w).pop() || '';
 }
 
+function ackComeback() { try { localStorage.setItem('natalia-comeback-ack', appPrefs.comebackUntil); } catch (e) {} render(); }
 function buildComebackBanner() {
   if (comebackActive()) {
-    return `<div class="note-banner">Comeback mode is on until ${new Date(appPrefs.comebackUntil).toLocaleDateString('en-US', {month:'short', day:'numeric'})}: lighter weight hints and one progression phase back.
-      <button class="link-btn" onclick="setComeback(false)">Turn off</button></div>`;
+    if (localStorage.getItem('natalia-comeback-ack') === String(appPrefs.comebackUntil)) return '';
+    return `<div style="position:fixed;inset:0;z-index:3000;background:#000b;display:grid;place-items:center;padding:24px"><div role="dialog" aria-modal="true" style="background:#1e1b33;border-radius:18px;padding:22px;max-width:320px;text-align:center"><b style="font-size:18px">Comeback mode is on</b><p style="margin:10px 0 16px;opacity:.85">You can check it or turn it off anytime in Setup.</p><button class="primary-soft" style="width:100%;padding:12px" onclick="ackComeback()">Okay</button></div></div>`;
   }
   const days = daysSinceLastWorkout();
   if (days < 14 || appPrefs.comebackDismissed === completedKeys().pop()) return '';
@@ -4214,6 +4222,7 @@ function buildSetupTab() {
     <div class="micro-label" style="margin-bottom:10px">App</div>
     <button class="text-btn" onclick="appPrefs.keepAwake=!appPrefs.keepAwake;savePrefs();render()"><span>Keep screen on during workouts</span><span>${appPrefs.keepAwake ? 'On' : 'Off'}</span></button>
     <button class="text-btn" onclick="setComeback(${!comebackActive()})"><span>Comeback mode (2 weeks)</span><span>${comebackActive() ? 'On' : 'Off'}</span></button>
+    ${comebackActive() ? `<div class="note-banner">Comeback mode is on until ${new Date(appPrefs.comebackUntil).toLocaleDateString('en-US', {month:'short', day:'numeric'})}: lighter weight hints and one progression phase back. Tap the switch above to turn it off.</div>` : ''}
     <button class="text-btn" onclick="showOnboarding()"><span>Run first-time setup again</span><span>›</span></button>
     <div class="ex-toolbar" style="margin:12px 0 0">
       <button class="ghost-btn" onclick="exportData()">Back up data</button>
@@ -4304,7 +4313,7 @@ function buildApp() {
   </header>
   <main class="content">
     ${hint}
-    ${state.view === 'food' ? buildFoodTab() : state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : foodSummary() + focusLine() + buildWorkoutTab()}
+    ${state.view === 'food' ? buildFoodTab() : state.view === 'calendar' ? buildCalendar() : state.view === 'stats' ? buildStatsTab() : state.view === 'setup' ? buildSetupTab() : todayCard() + buildWorkoutTab().replace('</div><div>', '</div>' + foodSummary() + '<div>')}
   </main>
   <nav class="bottom-nav">${tabs}</nav>`;
 }
@@ -5697,6 +5706,7 @@ body::before, body::after { opacity: 0 !important; }
 #app .pick .choices button.band.on::after { content: "✓"; margin-left: auto; }
 </style>
 <style>#app .exercise-card .phase-target { color: #fff !important; background: #00000040 !important; border-radius: 8px; padding: 3px 10px; }</style>
+<style>body.on-workout .top { display: none; } #app .day-pills { padding: 12px 0 10px; }</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
