@@ -5378,6 +5378,8 @@ function showGuidedDone() {
     see.onclick = () => { moves = !moves; tidy(); };
     skip.onclick = () => { lsSet(WARM, todayKey()); moves = false; tidy(); };
     change.onclick = () => { more = !more; head.classList.toggle('more', more); tidy(); };
+    const reset = head.querySelector('.timer-reset');
+    if (reset) links.append(reset);   // bottom row, so the title and time keep their space
     links.append(change);
     head.append(steps, meter, text, start, links, warmList);
     const title = head.querySelector('.day-title');
@@ -5424,7 +5426,7 @@ function showGuidedDone() {
     const change = head.querySelector('.change-pill');
     put(see, 'textContent', moves ? 'Hide warm-up moves' : 'See warm-up moves');
     put(skip, 'hidden', warm || all);
-    put(change, 'textContent', more ? '✕ Close' : '⇄ Change workout');
+    put(change, 'textContent', more ? '✕ Close' : begun() && !skip.hidden ? '⇄ Change' : '⇄ Change workout');
     put(head.querySelector('.warm-list'), 'hidden', !moves);
     head.classList.toggle('paused', !!state.sessionPaused);
     focus(cards);
@@ -5870,9 +5872,14 @@ body::before, body::after { opacity: 0 !important; }
 .mz-list.secondary div { font-weight: 500; }
 </style>
 <style>
-#session-timer .timer-reset { display: none; }
-#app .day-header.tidy.begun #session-timer .timer-reset { display: block; order: 3; min-height: 32px; margin-top: 4px; padding: 0 12px; border-radius: 99px; border: 1px solid #ffffff80; background: #00000040; color: #fff; font: 700 12px 'DM Sans', sans-serif; cursor: pointer; }
+.timer-reset { display: none; }
+#app .day-header.tidy.begun .links .timer-reset { display: block; margin: 0 0 0 auto; min-height: 32px; padding: 0 10px; border: 0; background: none; color: #fff; font: 600 13px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; }
+#app .day-header.tidy.begun .links .timer-reset + .change-pill { margin-left: 8px; }
 </style>
+<style>
+#app .day-header.tidy.begun .links button { padding: 0 8px !important; white-space: nowrap; }
+</style>
+<style>@media (max-width: 340px) { #app .day-header.tidy.begun .links button { font-size: 12px !important; padding: 0 5px !important; } }</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
