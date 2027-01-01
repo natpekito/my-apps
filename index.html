@@ -5687,19 +5687,36 @@ body::before, body::after { opacity: 0 !important; }
 <script>
 /* Guided warm-up / stretch player: one screen, one clock */
 (() => {
-  const VOICE_KEY = 'natalia-warmup-voice', READY = 5, SWITCH = 3;
+  const VOICE_KEY = 'natalia-warmup-voice', READY = 7, SWITCH = 3;
   const box = () => document.getElementById('guided-stretch-overlay');
   const gs = guidedStretch;
   let voice = true, open = false;
   try { voice = localStorage.getItem(VOICE_KEY) !== 'off'; } catch (e) {}
 
-  const say = text => {
-    if (!voice || !window.speechSynthesis) return;
-    try {
-      speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/[←→\/]/g, ' ')));
-    } catch (e) {}
+  let talk = null;
+  const hush = () => { clearTimeout(talk); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} };
+  const bestVoice = () => {
+    const en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+    for (const want of [/premium/i, /enhanced/i, /natural/i, /\b(ava|zoe|allison)\b/i, /samantha/i, /google us english/i]) {
+      const hit = en.find(v => want.test(v.name)); if (hit) return hit;
+    }
+    return en.find(v => v.default) || null;
   };
+  const say = (text, wait = 0) => {
+    if (!voice || !window.speechSynthesis) return;
+    hush();
+    talk = setTimeout(() => {
+      try {
+        const u = new SpeechSynthesisUtterance(text.replace(/[←→\/]/g, ' '));
+        const v = bestVoice(); if (v) u.voice = v;
+        u.lang = v ? v.lang : 'en-US'; u.rate = 0.95;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }, wait);
+  };
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const tipFor = m => (m.tips && m.tips[gs.segmentIndex]) || m.tip || '';
+  try { speechSynthesis.getVoices(); } catch (e) {}
   const move = () => gs.stretches[gs.index];
   const parts = m => m.segments ? m.segments.length : 1;
   const partSecs = m => Math.floor(m.secs / parts(m));
@@ -5712,17 +5729,17 @@ body::before, body::after { opacity: 0 !important; }
     draw(); update();
   }
   function load() {
-    if (gs.index >= gs.stretches.length) { stop(); say('All done. Nice work.'); showGuidedDone(); return; }
+    if (gs.index >= gs.stretches.length) { stop(); say('All done. Nice work.', 600); showGuidedDone(); return; }
     gs.segmentIndex = 0; open = false;
     phase('ready', READY);
     const m = move();
-    say((gs.index ? 'Next, ' : 'First, ') + m.name + (m.segments ? '. ' + m.segments[0] : ''));
+    say([gs.index ? pick(['Next up', 'Now', 'Coming up']) : 'First up', m.name, m.segments && m.segments[0], tipFor(m)].filter(Boolean).join('. '));
   }
   function run() {
     phase('run', partSecs(move()));
     playBeep('start');
     const m = move();
-    say(m.flow ? m.flow[0] : 'Go');
+    say(m.flow ? m.flow[0] : pick(['Go', 'Begin', 'Here we go']), 600);
     if (gs.index === 0 && !state.sessionStart && !state.sessionElapsedBeforePause) startSessionTimer();
   }
   function finishPhase() {
@@ -5732,11 +5749,11 @@ body::before, body::after { opacity: 0 !important; }
       gs.segmentIndex++;
       playBeep('switch'); if (navigator.vibrate) navigator.vibrate([80]);
       phase('switch', SWITCH);
-      say('Switch. ' + m.segments[gs.segmentIndex]);
+      say(pick(['Nice, switch', 'Good, switch', 'Switch now']) + '. ' + m.segments[gs.segmentIndex], 600);
       return;
     }
     playBeep('done'); if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-    if (m.name === 'Jump Rope') { phase('rest', 0); say('Jump rope done. Catch your breath, then tap continue.'); return; }
+    if (m.name === 'Jump Rope') { phase('rest', 0); say('Nice work. Catch your breath, then tap continue.', 700); return; }
     gs.index++; load();
   }
   function tick() {
@@ -5750,13 +5767,13 @@ body::before, body::after { opacity: 0 !important; }
     const m = move();
     if (gs.mode === 'run' && m.flow) {
       const at = Math.floor((gs.totalSecs - s) / m.every);
-      if (at !== gs.flowAt) { gs.flowAt = at; playBeep('switch'); say(m.flow[at % m.flow.length]); }
+      if (at !== gs.flowAt) { gs.flowAt = at; playBeep('switch'); say(m.flow[at % m.flow.length], 600); }
     }
     update();
   }
   function stop() {
     clearInterval(gs.interval); gs.interval = null;
-    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+    hush();
   }
 
   function draw() {
@@ -5820,7 +5837,7 @@ body::before, body::after { opacity: 0 !important; }
   window.guidedPrevStep = () => { if (gs.index > 0) gs.index--; load(); };
   window.pauseGuidedTimer = () => {
     if (gs.paused) { gs.endTime += Date.now() - gs.pausedAt; gs.paused = false; gs.pausedAt = null; }
-    else { gs.pausedAt = Date.now(); gs.paused = true; try { speechSynthesis.cancel(); } catch (e) {} }
+    else { gs.pausedAt = Date.now(); gs.paused = true; hush(); }
     draw(); update();
   };
   window.guidedAdd = () => { gs.endTime += 15000; gs.totalSecs += 15; update(); };
@@ -5828,7 +5845,7 @@ body::before, body::after { opacity: 0 !important; }
   window.guidedVoice = () => {
     voice = !voice;
     try { localStorage.setItem(VOICE_KEY, voice ? 'on' : 'off'); } catch (e) {}
-    if (voice) say('Voice on'); else try { speechSynthesis.cancel(); } catch (e) {}
+    if (voice) say('Voice on'); else hush();
     draw(); update();
   };
   window.closeGuidedStretch = () => {
