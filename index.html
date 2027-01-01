@@ -1092,6 +1092,13 @@ const PLAN = {
   day('Thursday','Pull','Back · Biceps',[pull,g('Dumbbell Bent-over Rows',3,'8–12'),g('Band Face Pulls',3,'12–15'),rear(3),g('Dumbbell Bicep Curls',3,'8–12'),g('Hammer Curls',3,'8–12')]);
   day('Friday','Shoulders + Arms','Shoulders · Arms (lighter)',[g('Lateral Raises',3,'12–15'),rear(2),g('Dumbbell Bicep Curls',3,'10–12'),g('Overhead Tricep Extension',3,'10–12'),g('Plank',3,'30 sec')],'50–60 min');
   day('Saturday','Upper + Legs','Upper body · Legs',[pull,push,g('Dumbbell Incline Press',3,'8–12'),g('Arnold Press',2,'10'),g('Inverted Rows',2,'8–10'),g('Bodyweight Lunges',2,'8 each')]);
+  const incline = mk('Incline Dumbbell Curls',3,'10–12','DB','Biceps','Sit back on the incline bench, let your arms hang, and curl without swinging your elbows forward.');
+  PLAN.Friday.exercises = PLAN.Friday.exercises.map(e => e.name === 'Dumbbell Bicep Curls' ? incline : e);
+  PLAN.Saturday.exercises.push(g('Kettlebell Romanian Deadlifts',2,'8–12'));
+  Object.values(PLAN).forEach(d => (d.exercises||[]).forEach(e => {
+    if (/Curl|Raise|Extension|Face Pull/.test(e.name) && e.name !== 'Leg Raises') e.rest = '90 sec';
+    else if (/Pull-up|Push-up|Dips|Press|Deadlift|Row|Squat|Thrust/.test(e.name)) e.rest = '2 min';
+  }));
   if (Date.now() < new Date(2027,0,13)) {   // welcome back: 2 sets for 2 weeks
     Object.values(PLAN).forEach(d => (d.exercises||[]).forEach(e => { if (e.sets > 2) e.sets = 2; }));
     [PULLUP_PHASES,PUSHUP_PHASES,PIKE_PHASES].forEach(p => p.forEach(x => x.exercises.forEach(e => e.sets = '2')));
