@@ -1782,13 +1782,13 @@ function wrapNote(b) {
   saveNoteForDay(todayKey());
 }
 function buildWrapUp(day) {
-  const feel = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}')[todayKey()];
-  return `<div class="wrap-card"><div class="wrap-title">How did it feel?</div>
-    <div class="wrap-feel">${[['😮‍💨','Tough'],['🙂','Good'],['💪','Strong'],['⚡','Easy']].map(([i,l]) => `<button data-v="${l}" class="${feel===l?'on':''}" aria-pressed="${feel===l}" onclick="wrapFeel(this)"><span>${i}</span>${l}</button>`).join('')}</div>
-    <div class="wrap-chips">${['New PR','Go heavier next time','Form felt solid','Something ached'].map(t => `<button onclick="wrapNote(this)">${t}</button>`).join('')}</div>
-    <textarea id="session-notes-area" class="notes-area" rows="2" placeholder="Anything to remember for next time?" oninput="saveNoteForDay('${todayKey()}')">${state.sessionNotes[todayKey()] || ''}</textarea></div>
-  ${day.post ? '<div class="wrap-card"><div class="wrap-title">Cool down</div>' + buildVideoCard(day.post, 'post') + '</div>' : ''}
-  <details class="wrap-card"><summary class="wrap-title">💡 Quick tips</summary><p>Add weight when you hit the top of the rep range with clean form.</p><p>Rest about 90 sec for curls and raises, 2 min for hard lifts.</p></details>`;
+  const feel = JSON.parse(localStorage.getItem('natalia-session-feel') || '{}')[todayKey()], note = state.sessionNotes[todayKey()] || '', v = day.post;
+  const step = (n, title, body) => `<div class="step"><i>${n}</i><b>${title}</b>${body}</div>`;
+  return `<div class="finish-line"><div class="fl-head">Finish strong 🏁</div>
+    ${v ? step(1, 'Cool down', `<a class="fl-video" href="${v.url}" target="_blank" rel="noopener"><span>▶</span><div>${v.title}<small>${v.dur}</small></div></a>`) : ''}
+    ${step(v ? 2 : 1, 'Rate it', `<div class="wrap-feel">${[['😮‍💨','Tough'],['🙂','Good'],['💪','Strong'],['⚡','Easy']].map(([i,l]) => `<button data-v="${l}" aria-label="${l}" class="${feel===l?'on':''}" aria-pressed="${feel===l}" onclick="wrapFeel(this)"><span>${i}</span>${l}</button>`).join('')}</div>
+      <details ${note ? 'open' : ''}><summary>+ Add a note</summary><textarea id="session-notes-area" class="notes-area" rows="2" placeholder="Anything to remember for next time?" oninput="saveNoteForDay('${todayKey()}')">${note}</textarea></details>`)}
+    ${step(v ? 3 : 2, 'Log it', '')}</div>`;
 }
 
 function buildPhaseBar(phases, idx) {
@@ -5741,6 +5741,25 @@ body::before, body::after { opacity: 0 !important; }
 #app .wrap-card .video-meta { color: #ffffffb0; }
 #app .complete-btn:not(.done) { background: var(--focus-color) !important; color: #fff !important; border: 0 !important; opacity: 1 !important; font-size: 16px; }
 </style>
+<style>
+#app .finish-line { margin: 22px 0 0; }
+#app .fl-head { font: 700 22px 'DM Sans', sans-serif; margin-bottom: 14px; }
+#app .step { position: relative; padding: 0 0 20px 42px; }
+#app .step::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: #ffffff33; }
+#app .step:last-child { padding-bottom: 8px; }
+#app .step:last-child::before { display: none; }
+#app .step > i { position: absolute; left: 0; top: -4px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--focus-color); font-style: normal; font-weight: 700; }
+#app .step > b { display: block; margin-bottom: 10px; }
+#app .fl-video { display: flex; gap: 12px; align-items: center; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; }
+#app .fl-video span { flex: 0 0 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--focus-color); }
+#app .fl-video small { display: block; opacity: .65; }
+#app .finish-line .wrap-feel button { border: 0; background: none; opacity: .6; }
+#app .finish-line .wrap-feel button.on { background: #ffffff26; opacity: 1; }
+#app .finish-line summary { cursor: pointer; font-size: 13px; opacity: .75; margin-top: 10px; list-style: none; }
+#app .finish-line textarea { margin-top: 8px; }
+#app .complete-btn { margin-left: 42px !important; width: calc(100% - 42px) !important; }
+</style>
+<style>#app .hub-open.hub-open { background: none !important; border: 1px solid #ffffff40 !important; box-shadow: none !important; color: #fff !important; font-size: 13px; animation: none !important; margin-top: 14px; }</style>
 </body>
 <!-- ========================================== -->
 <!--   MOBILE-FIRST SEGMENTED OVERHAUL          -->
